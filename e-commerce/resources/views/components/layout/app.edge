@@ -1,39 +1,42 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="csrf-token" content="{{ csrfToken }}">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="csrf-token" content="{{ csrfToken }}" />
 
-    <title>{{ title || "PetBuy" }}</title>
+    <title>
+      {{ title || "Lipe Show" }}
+    </title>
 
     @if ($slots.meta)
-    {{{ await $slots.meta() }}}
+      {{{ await $slots.meta() }}}
     @endif
-
+    
     @vite('resources/css/app.css','resources/js/app.js')
 
     @if($slots.headScripts)
-    {{{await $slots.headScripts() }}}
+      {{{ await $slots.headScripts() }}}
     @endif
+    
+  </head>
 
-</head>
+  <body class="min-h-screen flex flex-col">
 
-<body>
+    @include('components/toast')
 
     @include('components/header')
 
-    <main>
-        {{{ await $slots.main() }}}
+    <main class="flex-1">
+      {{{ await $slots.main() }}}
     </main>
-
 
     @include('components/footer')
 
     @if ($slots.scripts)
-    {{{ await $slots.scripts() }}}
+      {{{ await $slots.scripts() }}}
     @endif
-</body>
+  </body>
 
 </html>

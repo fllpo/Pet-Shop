@@ -1,8 +1,11 @@
 <button
   type="{{ type || 'button' }}"
-  class="{{ classes || '' }}"  <-- CORRIGIDO
+  class="{{ classes || (variant === 'secundario' ? 'cursor-pointer font-bold inline-block rounded-sm bg-orange-600 px-5 py-2 text-white hover:bg-orange-700' : 'cursor-pointer font-bold inline-block rounded-sm bg-blue-800 px-5 py-2 text-white hover:bg-blue-900') }}"
   style="{{ style || '' }}"
-  onclick="{{ onclick || ''}}"
+  onclick="{{ onclick || '' }}"
 >
+  @if($slots.icon)
+    {{{ await $slots.icon() }}}
+  @endif
   {{ text || '' }}
 </button>

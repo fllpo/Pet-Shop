@@ -1,51 +1,73 @@
-@layout.app({ title: "Meus Pedidos" })
+@layout.app({ title: "Sucesso do Pedido" })
 
 @slot('main')
 
-<div style="max-width: 600px; margin: 3rem auto; text-align: center;">
-    <h1 style="color: green;">Pedido Realizado com Sucesso!</h1>
+<div class="mx-auto max-w-2xl px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+  <div class="text-center">
+    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+      class="mx-auto h-16 w-16 text-green-600">
+      <path stroke-linecap="round" stroke-linejoin="round"
+        d="M9 12.75L11.25 15 15 9.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
 
-    <p style="font-size: 1.2rem; margin: 2rem 0;">
-        Seu pedido <strong>#{{ pedido.id.substring(0, 8) }}</strong> foi confirmado!
+    <h1 class="mt-6 text-3xl font-bold text-gray-900">
+      Pedido Realizado com Sucesso!
+    </h1>
+
+    <p class="mt-4 text-lg text-gray-600">
+      Seu pedido <strong>#{{ pedido.id.substring(0, 8) }}</strong> foi confirmado!
     </p>
+  </div>
 
-    <div style="background: #f5f5f5; padding: 2rem; border-radius: 8px; margin: 2rem 0;">
-        <h2>Resumo do Pedido</h2>
+  <div class="mt-12 rounded-lg bg-gray-50 p-6">
+    <h2 class="text-lg font-semibold text-gray-900">
+      Resumo do Pedido
+    </h2>
 
-        <div style="display: flex; justify-content: space-between; margin: 1rem 0;">
-            <span>Subtotal:</span>
-            <span>R$ {{ pedido.subtotal }}</span>
+    <div class="mt-6 space-y-2">
+      <div class="flex justify-between">
+        <span class="text-gray-600">Subtotal:</span>
+        <span class="text-gray-900">R$ {{ pedido.subtotal }}</span>
+      </div>
+      <div class="flex justify-between">
+        <span class="text-gray-600">Frete:</span>
+        <span class="text-gray-900">R$ {{ pedido.frete }}</span>
+      </div>
+
+
+      <div class="border-t border-gray-300 pt-2">
+        <div class="flex justify-between text-lg font-bold text-gray-900">
+          <span>Total:</span>
+          <span>R$ {{ pedido.total.replace(".",",") }}</span>
         </div>
-
-        <div style="display: flex; justify-content: space-between; margin: 1rem 0;">
-            <span>Frete:</span>
-            <span>R$ {{ pedido.frete }}</span>
-        </div>
-
-        <hr>
-
-        <div
-            style="display: flex; justify-content: space-between; font-size: 1.3rem; font-weight: bold; margin: 1rem 0;">
-            <span>Total:</span>
-            <span>R$ {{ pedido.total }}</span>
-        </div>
+      </div>
     </div>
+  </div>
 
-    <div style="background: #e3f2fd; padding: 1.5rem; border-radius: 8px; margin: 2rem 0;">
-        <p><strong>Endereço de Entrega:</strong></p>
-        <p>{{ pedido.enderecoLogradouro }}, {{ pedido.enderecoNumero }}</p>
-        <p>{{ pedido.enderecoBairro }} - {{ pedido.enderecoCidade }}/{{ pedido.enderecoEstado }}</p>
-        <p>CEP: {{ pedido.enderecoCep }}</p>
+  <div class="mt-8 rounded-lg bg-blue-50 p-6 border border-blue-100">
+    <h3 class="text-base font-semibold text-gray-900">
+      Endereço de Entrega
+    </h3>
+    <div class="mt-4 space-y-2 text-sm text-gray-600">
+      <p>
+        {{ pedido.enderecoLogradouro }}, {{ pedido.enderecoNumero }}
+      </p>
+      <p>
+        {{ pedido.enderecoBairro }} - {{ pedido.enderecoCidade }}/{{ pedido.enderecoEstado }}
+      </p>
+      <p>
+        CEP: {{ pedido.enderecoCep }}
+      </p>
     </div>
+  </div>
 
-    <p>Acompanhe seu pedido em <a href="{{ route('pedidos.meus') }}">Meus Pedidos</a></p>
+  <div class="mt-8">
+    <p class="text-center text-sm text-gray-600">
+      Acompanhe seu pedido em <a href="{{ route('pedidos.meus') }}"
+        class="font-semibold text-blue-800 hover:text-blue-900">Meus Pedidos</a>
+    </p>
+  </div>
 
-    <div style="margin-top: 2rem;">
-        <a href="/"
-            style="background: #2463eb; color: white; padding: 1rem 2rem; text-decoration: none; border-radius: 8px; display: inline-block;">
-            Continuar Comprando
-        </a>
-    </div>
 </div>
 
 @end

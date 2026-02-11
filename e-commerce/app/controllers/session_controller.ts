@@ -14,6 +14,7 @@ export default class SessionController {
       await auth.use('web').login(usuario)
       response.redirect().toRoute('produto.listar')
     } catch (error) {
+      console.log(error)
       return response.unauthorized('Credenciais inválidas.')
     }
   }

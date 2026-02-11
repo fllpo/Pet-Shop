@@ -1,112 +1,158 @@
 @layout.app({title: produto.nome})
 
-@slot('main')
-<div class="pagina-produto-container">
+  @slot('main')
+    <div class="container mx-auto px-4 py-12">
+      <div class="max-w-5xl mx-auto">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+          <!-- Imagem -->
+          <div>
+            <div class="p-4 md:p-6">
+              @if(produto.imagem)
+                <img
+                  src="{{ asset('resources/images/uploads/produtos/') + produto.imagem }}"
+                  alt="Imagem do Produto {{ produto.nome }}"
+                  class="w-full object-cover rounded"
+                />
+              @else
+                <img
+                  src="https://placehold.co/600x600"
+                  alt="Imagem do Produto {{ produto.nome }}"
+                  class="w-full object-cover rounded"
+                />
+              @endif
+            </div>
+          </div>
 
-    <div class="produto-detalhe">
+          <!-- Informações -->
+          <div class="flex flex-col justify-start pt-2">
+            <p class="text-3xl md:text-4xl font-bold text-gray-900">
+              {{ produto.nome }}
+            </p>
 
-        <div class="produto-imagem-wrapper">
-            @if(produto.imagem)
-            <img src="{{asset('resources/images/uploads/produtos/') + produto.imagem }}"
-                alt="Imagem do Produto {{ produto.nome }}" />
-            @else
-            <img src="https://placehold.co/600x600" alt="Imagem do Produto {{ produto.nome }}" />
-            @endif
-        </div>
+            @if(produto.tipo)
+              <p class="text-2xl text-gray-500 mb-6">
+                {{ produto.tipo }}
+              </p>
+            @end
+            
+            <!-- Preço -->
+            <p class="text-5xl font-bold text-gray-900 mb-8">
+              R$ {{ produto.preco_pix.toString().replace(".",",") }}
+            </p>
 
-        <div class="produto-info-wrapper">
-            <h2>
-                {{ produto.nome }}
-            </h2>
-            <h3>
-                @if(produto.tipo)
-
-                <p class="tipo">{{ produto.tipo }}</p>
-                @end
-            </h3>
-            <div class="product-info">
-                <p class="preco">R$ {{ produto.preco_pix }}</p>
-                <div class="info">
-                    @if(produto.tipo)
-                    @endif
-                    @if(produto.animal)
-                    <p><strong>Animal:</strong> {{produto.animal}}</p>
-                    @endif
-                    @if(produto.peso_saco)
-                    <p><strong>Peso do Saco:</strong> {{produto.peso_saco}} KG</p>
-                    @endif
-                </div>
+            <!-- Características -->
+            <div class="space-y-2 mb-8 pb-8 border-b border-gray-200">
+              @if(produto.peso_saco)
+                <p class="text-base text-gray-600">
+                  <span class="font-semibold">Peso:</span>{{ produto.peso_saco }}Kg
+                </p>
+              @endif
+              @if(produto.animal)
+                <p class="text-base text-gray-600">
+                  <span class="font-semibold">Para:</span>{{ produto.animal }}
+                </p>
+              @endif
+              
             </div>
 
-            <div class="produto-acoes">
-                @!button({
-                text:"Adicionar ao carrinho",
-                onclick:`adicionarAoCarrinho('${produto.id}')`
-                })
+            <!-- Botões -->
+            <div class="flex flex-col gap-3">
+              <button
+                type="button"
+                id="btn-carrinho"
+                data-produto-id="{{ produto.id }}"
+                data-produto-nome="{{ produto.nome }}"
+                data-produto-tipo="{{ produto.tipo || '' }}"
+                data-produto-preco="{{ produto.preco_pix }}"
+                data-produto-imagem="{{ asset('resources/images/uploads/produtos/') + produto.imagem }}"
+                class="cursor-pointer w-full bg-blue-800 hover:bg-blue-900 text-white font-bold py-3 px-4 rounded-lg text-lg transition"
+              >
+                Adicionar ao Carrinho
+                    </button>
 
-                @if(auth.user && auth.user.is_admin)
-                <a href="{{ route('produto.editar', { id: produto.id }) }}">
-                    @!button({
-                    text: "Editar Produto",
-                    class: "btn-editar"
-                    })
+              @if(auth.user && auth.user.is_admin)
+                <a href="{{ route('produto.editar', { id: produto.id }) }}" class="w-full">
+                  <button
+                    type="button"
+                    class="w-full bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold py-3 px-4 rounded-lg text-lg transition"
+                  >
+                    Editar Produto
+                        </button>
                 </a>
-                @endif
+              @endif
             </div>
-
+          </div>
         </div>
+      </div>
     </div>
-</div>
 
+  @end
 @end
-@end
-
-
 <script>
-
-    async function adicionarAoCarrinho(produtoId) {
-
-        try {
-            const csrfToken = document
-                .querySelector('meta[name="csrf-token"]')
-                .getAttribute('content');
-
-            const response = await fetch('/carrinho/adicionar', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json',
-                    'X-CSRF-TOKEN': csrfToken
-                },
-                body: JSON.stringify({ produtoId, quantidade: 1 })
-            });
-            console.log(produtoId);
-            const data = await response.json();
-
-            if (response.ok) {
-                alert('Produto adicionado ao carrinho!');
-                atualizarCarrinho();
-            } else {
-                alert(data.message);
-            }
-        } catch (error) {
-            alert('Erro ao adicionar ao carrinho');
-        }
+  // Botão de adicionar ao carrinho
+  document.addEventListener("DOMContentLoaded", function() {
+    const btnCarrinho = document.getElementById("btn-carrinho");
+    if (btnCarrinho) {
+      btnCarrinho.addEventListener("click", function() {
+        const produtoId = this.getAttribute("data-produto-id");
+        const produtoNome = this.getAttribute("data-produto-nome");
+        const produtoTipo = this.getAttribute("data-produto-tipo");
+        const produtoPreco = parseFloat(this.getAttribute("data-produto-preco"));
+        const produtoImagem = this.getAttribute("data-produto-imagem");
+        adicionarAoCarrinho(produtoId, produtoNome, produtoTipo, produtoPreco, produtoImagem);
+      });
     }
-    async function atualizarCarrinho() {
-        try {
-            const response = await fetch('/carrinho/total');
-            const data = await response.json();
+  });
 
-            const carrinhoElement = document.querySelector('[data-carrinho-total]');
-            if (carrinhoElement) {
-                carrinhoElement.textContent = `Carrinho (${data.total})`;
-            }
-        } catch (error) {
-            console.error('Erro ao atualizar carrinho:', error);
-        }
+  async function adicionarAoCarrinho(produtoId, nomeProduto, tipoProduto, precoProduto, imagemProduto) {
+    try {
+      const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
+      const response = await fetch("/carrinho/adicionar", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRF-TOKEN": csrfToken
+        },
+        body: JSON.stringify({
+          produtoId: produtoId,
+          quantidade: 1
+        })
+      });
+      const data = await response.json();
+      if (response.ok) {
+        Toast.addedToCart(nomeProduto, tipoProduto, precoProduto, imagemProduto, 1);
+        atualizarCarrinho();
+      } else {
+        Toast.error(data.message || "Erro ao adicionar ao carrinho");
+      }
+    } catch (error) {
+      console.error("Erro:", error);
+      Toast.error("Erro ao adicionar ao carrinho");
     }
+  }
 
-
-
-
+  async function atualizarCarrinho() {
+    try {
+      const response = await fetch("/carrinho/total");
+      const data = await response.json();
+      const carrinhoElement = document.querySelector("[data-carrinho-total]");
+      if (carrinhoElement) {
+        let badgeElement = carrinhoElement.querySelector("span");
+        if (data.total > 0) {
+          if (!badgeElement) {
+            badgeElement = document.createElement("span");
+            badgeElement.className = "inline-flex items-center justify-center w-6 h-6 bg-red-600 text-white rounded-full text-xs font-bold";
+            carrinhoElement.appendChild(badgeElement);
+          }
+          badgeElement.textContent = data.total;
+        } else {
+          if (badgeElement) {
+            badgeElement.remove();
+          }
+        }
+      }
+    } catch (error) {
+      console.error("Erro ao atualizar carrinho:", error);
+    }
+  }
 </script>

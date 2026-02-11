@@ -1,0 +1,131 @@
+@layout.app({title:"Gerenciar produtos"})
+  @slot('main')
+
+    <div class="flex justify-center font-bold text-4xl">
+      Gerenciar produtos
+    </div>
+    <div class="mt-10 flex justify-center">
+
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y-2 divide-gray-200">
+          <thead class="ltr:text-left rtl:text-right">
+            <tr class="*:font-medium *:text-gray-900">
+              <th class="px-3 py-2 whitespace-nowrap">
+                Editar
+              </th>
+              <th class="px-3 py-2 whitespace-nowrap">
+                Produto
+              </th>
+
+              <th class="px-3 py-2 whitespace-nowrap">
+                Preço de custo
+              </th>
+              <th class="px-3 py-2 bg-green-400 whitespace-nowrap">
+                Preço no PIX
+              </th>
+              <th class="px-3 py-2 bg-green-400 whitespace-nowrap">
+                Margem de lucro
+              </th>
+              <th class="px-3 py-2 bg-amber-300 whitespace-nowrap">
+                Preço no Cartão
+              </th>
+              <th class="px-3 py-2 bg-amber-300 whitespace-nowrap">
+                Margem de lucro
+              </th>
+
+              <th class="px-3 py-2 whitespace-nowrap">
+                Animal
+              </th>
+              <th class="px-3 py-2 whitespace-nowrap">
+                Peso do saco
+              </th>
+              <th class="px-3 py-2 whitespace-nowrap">
+                Quantidade em estoque
+              </th>
+
+            </tr>
+          </thead>
+
+          <tbody class="divide-y divide-gray-200">
+            @each(produto in produtos)
+              <tr id="produtos-{{ produto.id }}" class="*:text-gray-900 *:font-mono *:text-xl">
+
+                <td class="px-3 py-2 whitespace-nowrap">
+                  <button
+                    class="cursor-pointer -ml-px rounded-sm border border-yellow-400 bg-yellow-400 px-1 py-1 text-gray-700 transition-colors hover:bg-yellow-500"
+                    onclick="editarProduto('{{ produto.id }}')"
+                  >
+                    <svg
+                      xmlns="http://www.w3.org/2000/svg"
+                      fill="white"
+                      viewBox="0 0 24 24"
+                      stroke-width="1.5"
+                      stroke="currentColor"
+                      class="size-5"
+                    >
+                      <path
+                        stroke-linecap="round"
+                        stroke-linejoin="round"
+                        d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125"
+                      />
+
+                    </svg>
+                  </button>
+                </td>
+
+                <td class="px-3 py-2 whitespace-nowrap">
+                  {{ produto.nome }}
+                  @if(produto.tipo==null)
+                  @else
+                    {{ produto.tipo }}
+                  @end
+                </td>
+
+                <td class="px-3 py-2 whitespace-nowrap">
+                  0
+                </td>
+                <td class="px-3 py-2 bg-green-100 whitespace-nowrap">
+                  R${{produto.precoPix}}
+                </td>
+                <td class="px-3 py-2 bg-green-100 whitespace-nowrap">
+                  {{ produto.margemPix.toFixed(2) }}%
+                </td>
+                <td class="px-3 py-2 bg-amber-100 whitespace-nowrap">
+                  R${{produto.precoCartao}}
+                </td>
+                <td class="px-3 py-2 bg-amber-100 whitespace-nowrap">
+                  {{ produto.margemCartao.toFixed(2) }}%
+                </td>
+                <td class="px-3 py-2 whitespace-nowrap">
+                  {{ produto.animal }}
+                </td>
+                <td class="px-3 py-2 whitespace-nowrap">
+                  {{ produto.pesoSaco }}kg
+                </td>
+                <td class="px-3 py-2 whitespace-nowrap">
+                  {{ produto.quantidade }} sacos
+                </td>
+
+              </td>
+            </tr>
+          @endeach
+        </table>
+
+      </div>
+
+    </div>
+
+    <div class="flex justify-center p-5">
+      <a href="{{ route('produto.novo') }}">
+        @button({
+        text: "Cadastar novo produto"
+        })
+        @end
+      </a>
+    </div>
+
+    <script>
+
+    </script>
+  @end
+@end

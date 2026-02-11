@@ -1,5 +1,86 @@
 @layout.app({title:"Login"})
-@slot('main')
-@include('components/usuario/formulario_login')
-@end
-@end
+  @slot('main')
+    <form action="{{ route('usuario.autenticar') }}" method="POST" class="sm:w-lg m-auto mt-20">
+
+      {{ csrfField() }}
+      @input({
+      id:'email', name:'email', for:'email', text:'e-mail',
+      
+      type:'email', autocomplete:'email', required:true,
+      
+      
+      
+      })
+
+        @slot('icon')
+          <span class="absolute inset-y-0 right-0 grid w-8 place-content-center text-gray-800/60">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke-width="1.5"
+              stroke="currentColor"
+              class="size-4"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                d="M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0Zm0 0c0 1.657 1.007 3 2.25 3S21 13.657 21 12a9 9 0 1 0-2.636 6.364M16.5 12V8.25"
+              />
+
+            </svg>
+          </span>
+        @endslot
+        
+      @endinput
+      
+      
+      @input({
+      id: 'senha', name: 'senha', for: 'senha', text: 'senha',
+      
+      type: 'password', autocomplete: 'current-password', required: true,
+      
+      })
+        @slot('icon')
+
+          <span class="absolute inset-y-0 right-0 grid w-8 place-content-center text-gray-800/60">
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              width="14"
+              fill="currentColor"
+              class="bi bi-asterisk"
+              viewBox="0 0 16 16"
+            >
+              <path
+                d="M8 0a1 1 0 0 1 1 1v5.268l4.562-2.634a1 1 0 1 1 1 1.732L10 8l4.562 2.634a1 1 0 1 1-1 1.732L9 9.732V15a1 1 0 1 1-2 0V9.732l-4.562 2.634a1 1 0 1 1-1-1.732L6 8 1.438 5.366a1 1 0 0 1 1-1.732L7 6.268V1a1 1 0 0 1 1-1"
+              />
+            </svg>
+
+          </span>
+        @endslot
+        
+      @endinput
+      
+      <!-- Botões -->
+      <div class="mt-5 font-bold flex gap-2 justify-center lowercase">
+
+        @button(
+        {
+        text:'entrar',
+        type:'submit'
+        }
+        )
+        @end
+        
+        <a href="{{ route('usuario.cadastrar') }}">
+          @button(
+            {
+            text:'criar conta',
+            variant:'secundario'
+            }
+          )
+          @end
+        </a>
+      </form>
+    @end
+  @end

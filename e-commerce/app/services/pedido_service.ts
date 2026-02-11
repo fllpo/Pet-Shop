@@ -1,37 +1,21 @@
 import Pedido from '#models/pedido'
+import Usuario from '#models/usuario'
 import PedidoItem from '#models/pedido_item'
-import TabelaFrete from '#models/tabela_frete'
 import { CarrinhoService, type ItemCarrinho } from './carrinho_service.js'
 
 export class PedidoService {
   private carrinhoService = new CarrinhoService()
 
-  // Calcular frete baseado no CEP
-  async calcularFrete(cep: string): Promise<{ valor: number; prazo: number } | null> {
-    const cepLimpo = cep.replace(/\D/g, '')
-    /*
-    // Busca na tabela de frete
-    const frete = await TabelaFrete.query()
-      .where('ativo', true)
-      .where((query) => {
-        query
-          .whereBetween('cepInicio', [cepLimpo, cepLimpo])
-          .orWhereBetween('cepFim', [cepLimpo, cepLimpo])
-      })
-      .first()
-
-    if (frete) {
+  async calcularFrete(preco: number) {
+    console.log('Calculando frete para preço:', preco)
+    if (preco < 100) {
       return {
-        valor: frete.valor,
-        prazo: frete.prazoDias,
+        valor: 15,
       }
-    }*/
-
-    // Frete padrão se não encontrar
-    return {
-      valor: 15.0,
-      prazo: 5,
-    }
+    } else
+      return {
+        valor: 0,
+      }
   }
 
   // Criar pedido a partir do carrinho
@@ -53,12 +37,11 @@ export class PedidoService {
       throw new Error('Carrinho vazio')
     }
 
-    // Calcular frete
-    const freteInfo = await this.calcularFrete(enderecoEntrega.cep)
+    const subtotal = this.carrinhoService.calcularTotal(carrinho)
+
+    const freteInfo = await this.calcularFrete(subtotal)
     const valorFrete = freteInfo?.valor || 0
 
-    // Calcular totais
-    const subtotal = this.carrinhoService.calcularTotal(carrinho)
     const total = subtotal + valorFrete
 
     // Criar pedido
@@ -101,9 +84,21 @@ export class PedidoService {
       .orderBy('createdAt', 'desc')
   }
 
-  // Listar todos os pedidos (admin)
+  // Listar todos os pedidos (admin) com nomes dos usuários
   async listarTodos() {
-    return await Pedido.query().preload('itens').orderBy('createdAt', 'desc')
+    const pedidos = await Pedido.query().preload('itens').orderBy('createdAt', 'desc')
+
+    // Buscar nomes dos usuários em uma única query
+    const usuarioIds = [...new Set(pedidos.map((p) => p.usuarioId))]
+    const usuarios = await Usuario.query().whereIn('id', usuarioIds).select('id', 'nome')
+    const usuariosMap = new Map(usuarios.map((u) => [u.id, u.nome]))
+
+    // Adicionar nome do usuário a cada pedido
+    for (const pedido of pedidos) {
+      ;(pedido as any).nomeUsuario = usuariosMap.get(pedido.usuarioId) || 'Usuário não encontrado'
+    }
+
+    return pedidos
   }
 
   // Buscar pedido por ID

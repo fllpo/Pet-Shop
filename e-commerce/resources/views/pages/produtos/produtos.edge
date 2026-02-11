@@ -1,14 +1,14 @@
 @layout.app({ title: "E-commerce" })
 
-@slot('main')
+  @slot('main')
 
-@if(produtos && produtos.length > 0)
+    @if(produtos && produtos.length > 0)
 
-@include('components/produto_card')
-@include ('components/produto_paginacao')
+      @include('components/produto_card')
+      <!--@include ('components/produto_paginacao')-->
 
-@endif
-
-@endslot
-
+    @endif
+    
+  @endslot
+  
 @end

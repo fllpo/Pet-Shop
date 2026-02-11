@@ -20,11 +20,9 @@ router
 
 router
   .group(() => {
-    router.get('/novo', [ProdutosController, 'create']).as('produto.novo')
-    router.post('/novo', [ProdutosController, 'store']).as('produto.criar')
+    //    router.put('/:id', [ProdutosController, 'update']).as('produto.atualizar')
+    router.post('/:id', [ProdutosController, 'update']).as('produto.atualizar')
 
-    router.get('/:id/editar', [ProdutosController, 'edit']).as('produto.editar')
-    router.put('/:id', [ProdutosController, 'update']).as('produto.atualizar')
     router.delete('/:id', [ProdutosController, 'destroy']).as('produto.deletar')
   })
   .prefix('/produtos')
@@ -50,8 +48,8 @@ router.group(() => {
 router
   .group(() => {
     router.get('/', [PerfilsController, 'show']).as('profile.show')
-    router.get('/edit', [PerfilsController, 'edit']).as('profile.edit')
-    router.post('/edit', [PerfilsController, 'update']).as('profile.update')
+    router.get('/editar', [PerfilsController, 'edit']).as('profile.edit')
+    router.post('/editar', [PerfilsController, 'update']).as('profile.update')
   })
   .prefix('/perfil')
   .use(middleware.auth())
@@ -96,6 +94,11 @@ router
     router
       .put('/pedidos/:id/status', [PedidosController, 'atualizarStatus'])
       .as('admin.pedidos.status')
+    router.get('/produtos', [ProdutosController, 'gerenciar']).as('admin.produtos')
+
+    router.get('/produtos/novo', [ProdutosController, 'create']).as('produto.novo')
+    router.post('/produtos/novo', [ProdutosController, 'store']).as('produto.criar')
+    router.get('/:id/editar', [ProdutosController, 'edit']).as('produto.editar')
   })
   .prefix('/admin')
   .use(middleware.auth())

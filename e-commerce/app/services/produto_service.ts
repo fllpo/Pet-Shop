@@ -7,7 +7,7 @@ import sharp from 'sharp'
 
 export class ProdutoService {
   async listarTodos() {
-    return await Produto.all()
+    return await Produto.query().orderBy('animal', 'asc').orderBy('nome', 'asc')
   }
 
   async listarPaginado(pagina: number, limite: number) {

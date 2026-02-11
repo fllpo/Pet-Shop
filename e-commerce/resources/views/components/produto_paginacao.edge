@@ -1,18 +1,97 @@
 @if(produtos.hasPages)
-<div class="paginacao">
+  <ul class="flex justify-center gap-1 text-gray-900">
 
     @if(produtos.currentPage > 1)
-    <a href="{{ route('produto.listar', {}, { qs: { page: produtos.currentPage - 1 } }) }}"
-        class="btn-paginacao">Anterior</a>
-    @else
-    <span class="btn-paginacao disabled">Anterior</span>
+      <li>
+        <a
+          href="{{ route('produto.listar', {}, { qs: { page: produtos.currentPage - 1 } }) }}"
+          class="grid size-8 place-content-center rounded border border-gray-200 transition-colors hover:bg-gray-50 rtl:rotate-180"
+          aria-label="Página anterior"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z"
+              clip-rule="evenodd"
+            />
+
+          </svg>
+        </a>
+      </li>
     @endif
+    
+    
+    <li>
+      @if(produtos.currentPage == 1)
+        <a
+          href="{{ route('produto.listar', {}, { qs: { page: 1 } }) }}"
+          class="block size-8 rounded border border-indigo-600 bg-indigo-600 text-center text-sm/8 font-medium text-white"
+        >
+          1
+            </a>
+      @else
+        <a
+          href="{{ route('produto.listar', {}, { qs: { page: 1 } }) }}"
+          class="block size-8 rounded border border-gray-200 text-center text-sm/8 font-medium transition-colors hover:bg-gray-50"
+        >
+          1
+            </a>
+      @endif
+    </li>
+
+    <li>
+      @if (produtos.currentPage == 2)
+        <a
+          href="{{ route('produto.listar', {}, { qs: { page: 2 } }) }}"
+          class="block size-8 rounded border border-indigo-600 bg-indigo-600 text-center text-sm/8 font-medium text-white"
+        >
+          2
+            </a>
+      @else
+        <a
+          href="{{ route('produto.listar', {}, { qs: { page: 2 } }) }}"
+          class="block size-8 rounded border border-gray-200 text-center text-sm/8 font-medium transition-colors hover:bg-gray-50"
+        >
+          2
+            </a>
+      @endif
+    </li>
+
+    <li>
+      @if (produtos.currentPage == 3)
+        <a
+          href="{{ route('produto.listar', {}, { qs: { page: 3 } }) }}"
+          class="block size-8 rounded border border-indigo-600 bg-indigo-600 text-center text-sm/8 font-medium text-white"
+        >
+          3
+            </a>
+      @else
+        <a
+          href="{{ route('produto.listar', {}, { qs: { page: 3 } }) }}"
+          class="block size-8 rounded border border-gray-200 text-center text-sm/8 font-medium transition-colors hover:bg-gray-50"
+        >
+          3
+            </a>
+      @endif
+    </li>
 
     @if(produtos.hasMorePages)
-    <a href="{{ route('produto.listar', {}, { qs: { page: produtos.currentPage + 1 } }) }}"
-        class="btn-paginacao">Próximo</a>
-    @else
-    <span class="btn-paginacao disabled">Próximo</span>
+      <li>
+        <a
+          href="{{ route('produto.listar', {}, { qs: { page: produtos.currentPage + 1 } }) }}"
+          class="grid size-8 place-content-center rounded border border-gray-200 transition-colors hover:bg-gray-50 rtl:rotate-180"
+          aria-label="Next page"
+        >
+          <svg xmlns="http://www.w3.org/2000/svg" class="size-4" viewBox="0 0 20 20" fill="currentColor">
+            <path
+              fill-rule="evenodd"
+              d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z"
+              clip-rule="evenodd"
+            />
+
+          </svg>
+        </a>
+      </li>
     @endif
-</div>
+  </ul>
 @endif

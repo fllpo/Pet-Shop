@@ -1,0 +1,125 @@
+<div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-3 pointer-events-none">
+</div>
+
+<style>
+  @keyframes slideIn {
+    from {
+      transform: translateX(400px);
+      opacity: 0;
+    }
+  
+    to {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  }
+  
+  @keyframes slideOut {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+  
+    to {
+      transform: translateX(400px);
+      opacity: 0;
+    }
+  }
+  
+  .toast {
+    animation: slideIn 0.3s ease-out;
+  }
+  
+  .toast.removing {
+    animation: slideOut 0.3s ease-out forwards;
+  }
+</style>
+
+<script>
+  window.Toast = {
+    show(message, type = "success", duration = 3e3, title = null) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      const borderColor = {
+        success: "border-l-4 border-l-green-500",
+        error: "border-l-4 border-l-red-500",
+        warning: "border-l-4 border-l-yellow-500"
+      }[type] || "border-l-4 border-l-green-500";
+      const icons = {
+        success: `<svg class="w-6 h-6 text-green-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.061l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25z" clip-rule="evenodd" /></svg>`,
+        error: `<svg class="w-6 h-6 text-red-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M12 2.25c-5.385 0-9.75 4.365-9.75 9.75s4.365 9.75 9.75 9.75 9.75-4.365 9.75-9.75S17.385 2.25 12 2.25zm-1.72 6.97a.75.75 0 1 0-1.06 1.06L10.94 12l-1.72 1.72a.75.75 0 1 0 1.06 1.06L12 13.06l1.72 1.72a.75.75 0 1 0 1.06-1.06L13.06 12l1.72-1.72a.75.75 0 1 0-1.06-1.06L12 10.94l-1.72-1.72z" clip-rule="evenodd" /></svg>`,
+        warning: `<svg class="w-6 h-6 text-yellow-500" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path fill-rule="evenodd" d="M9.401 3.003c1.492-2.283 5.106-2.283 6.598 0a6.75 6.75 0 0 1 .578.652 6.46 6.46 0 0 1 .898 2.386 6.75 6.75 0 0 1-12.228 3.126 6.75 6.75 0 0 1 4.154-6.164zM12 9a.75.75 0 1 0 0 1.5.75.75 0 0 0 0-1.5zm0 2.25a.75.75 0 0 0-.75.75v3a.75.75 0 0 0 1.5 0v-3a.75.75 0 0 0-.75-.75z" clip-rule="evenodd" /></svg>`
+      };
+      const titleHtml = title ? `<p class="font-semibold text-gray-900">${title}</p>` : "";
+      const messageHtml = message ? `<p class="text-sm text-gray-600 mt-1">${message}</p>` : "";
+      toast.innerHTML = `
+                  <div class="flex gap-3 bg-white rounded-lg shadow-lg p-4 pointer-events-auto max-w-sm ${borderColor}">
+                      ${icons[type] || icons.success}
+                      <div class="flex-1">
+                          ${titleHtml}
+                          ${messageHtml}
+                      </div>
+                      <button class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors" onclick="this.closest('.toast').remove()">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <line x1="18" y1="6" x2="6" y2="18"></line>
+                              <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                      </button>
+                  </div>
+              `;
+      container.appendChild(toast);
+      if (duration > 0) {
+        setTimeout(() => {
+          if (toast.parentElement) {
+            toast.classList.add("removing");
+            setTimeout(() => toast.remove(), 300);
+          }
+        }, duration);
+      }
+    },
+    success(message, title = "Sucesso!", duration = 3e3) {
+      this.show(message, "success", duration, title);
+    },
+    error(message, title = "Erro", duration = 3e3) {
+      this.show(message, "error", duration, title);
+    },
+    warning(message, title = "Aviso", duration = 3e3) {
+      this.show(message, "warning", duration, title);
+    },
+    addedToCart(productName, productType, productPrice, productImage, quantity = 1, duration = 4e3) {
+      const container = document.getElementById("toast-container");
+      const toast = document.createElement("div");
+      toast.className = "toast";
+      const priceFormatted = parseFloat(productPrice).toFixed(2).replace(".", ",");
+      toast.innerHTML = `
+                  <div class="flex gap-3 bg-white rounded-lg shadow-lg p-3 pointer-events-auto max-w-md border-l-4 border-l-green-500">
+                      <img src="${productImage}" alt="${productName}" class="w-20 h-20 object-cover rounded-md flex-shrink-0" />
+                      <div class="flex-1 min-w-0">
+                          <p class="font-semibold text-gray-900 text-sm">Produto adicionado ao carrinho!</p>
+                          <span class="text-gray-700 font-medium text-sm truncate mt-1">${productName} ${productType}</span>
+
+                          <div class="flex justify-between items-center mt-2">
+                              <p class="font-bold text-green-600">R$ ${priceFormatted}</p>
+                          </div>
+                      </div>
+                      <button class="flex-shrink-0 text-gray-400 hover:text-gray-600 transition-colors" onclick="this.closest('.toast').remove()">
+                          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <line x1="18" y1="6" x2="6" y2="18"></line>
+                              <line x1="6" y1="6" x2="18" y2="18"></line>
+                          </svg>
+                      </button>
+                  </div>
+              `;
+      container.appendChild(toast);
+      if (duration > 0) {
+        setTimeout(() => {
+          if (toast.parentElement) {
+            toast.classList.add("removing");
+            setTimeout(() => toast.remove(), 300);
+          }
+        }, duration);
+      }
+    }
+  };
+</script>

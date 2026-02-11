@@ -5,16 +5,40 @@ import { criarProdutoValidator } from '#validators/produto'
 export default class ProdutosController {
   private produtoService = new ProdutoService()
 
-  async index({ view, request }: HttpContext) {
+  async index({ view }: HttpContext) {
     try {
-      //const produtos = await this.produtoService.listarTodos()
-      const pagina = request.input('page', 1)
-      const limite = 8
-      const produtos = await this.produtoService.listarPaginado(pagina, limite)
+      const produtos = await this.produtoService.listarTodos()
+
+      //const pagina = request.input('page', 1)
+      //const limite = 8
+      //const produtos = await this.produtoService.listarPaginado(pagina, limite)
 
       return view.render('pages/produtos/produtos', { produtos })
     } catch (error) {
       return view.render('pages/produtos/produtos', { produtos: [] })
+    }
+  }
+
+  async gerenciar({ view }: HttpContext) {
+    try {
+      const produtos = await this.produtoService.listarTodos()
+
+      const produtosMargem = produtos.map((p) => {
+        const custo = 0
+        const margemPix = custo ? ((p.preco_pix - custo) / custo) * 100 : 0
+        const margemCartao = custo ? ((p.preco_cartao - custo) / custo) * 100 : 0
+        return {
+          ...p.serialize(),
+          margemPix,
+          margemCartao,
+        }
+      })
+
+      return view.render('pages/admin/produtos', {
+        produtos: produtosMargem,
+      })
+    } catch (error) {
+      console.log(error)
     }
   }
 
@@ -23,7 +47,14 @@ export default class ProdutosController {
   }
 
   // Cria um novo produto OK
-  async store({ request, response }: HttpContext) {
+  async store({ request, response, auth }: HttpContext) {
+    if (!auth.user || !auth.user.isAdmin) {
+      return response.status(403).json({
+        status: 'error',
+        message: 'Acesso negado',
+      })
+    }
+
     try {
       const dados = await request.validateUsing(criarProdutoValidator)
 
@@ -84,7 +115,14 @@ export default class ProdutosController {
     }
   }
   // TODO
-  async edit({ params, view, response }: HttpContext) {
+  async edit({ params, view, response, auth }: HttpContext) {
+    if (!auth.user || !auth.user.isAdmin) {
+      return response.status(403).json({
+        status: 'error',
+        message: 'Acesso negado',
+      })
+    }
+
     try {
       const produto = await this.produtoService.buscarPorID(params.id)
 
@@ -98,61 +136,50 @@ export default class ProdutosController {
     }
   }
 
-  //TODO Atualiza um produto
-  async update({ params, request, response }: HttpContext) {
+  async update({ params, request, response, session, auth }: HttpContext) {
+    if (!auth.user || !auth.user.isAdmin) {
+      return response.status(403).json({
+        status: 'error',
+        message: 'Acesso negado',
+      })
+    }
+
     try {
       const produto = await this.produtoService.buscarPorID(params.id)
 
       if (!produto) {
-        return response.status(404).json({
-          status: 'error',
-          message: 'Produto não encontrado',
-        })
+        session.flash('error', 'Produto não encontrado')
+        return response.redirect().toRoute('produto.listar')
       }
 
-      const dados = request.only([
-        'nome',
-        'tipo',
-        'animal',
-        'peso_saco',
-        'quantidade',
-        'preco_pix',
-        //'preco_cartao',
-      ])
-
-      //TODO
-      /*
-      const erros = this.produtoService.validarDados(dados)
-      if (erros.length > 0) {
-        return response.status(422).json({
-          status: 'error',
-          message: 'Erro de validação',
-          errors: erros,
-        })
-      }*/
+      const dados = request.only(['nome', 'tipo', 'animal', 'peso_saco', 'quantidade', 'preco_pix'])
 
       const imagem = request.file('imagem', {
         size: '2mb',
         extnames: ['jpg', 'jpeg', 'png', 'webp'],
       })
 
-      if (imagem && imagem.isValid) {
-        return response.status(422).json({
-          status: 'error',
-          message: 'Arquivo inválido',
-          erros: imagem.errors,
-        })
+      if (imagem && !imagem.isValid) {
+        session.flash('error', 'Arquivo de imagem inválido')
+        session.flashAll()
+        return response.redirect().back()
       }
 
       let nomeImagem: string | null | undefined = produto.imagem
 
-      if (imagem) {
+      if (imagem && imagem.isValid) {
         try {
           if (produto.imagem) {
+            // Substitui a imagem antiga
             nomeImagem = await this.produtoService.substituirImagemProduto(produto.imagem, imagem)
+          } else {
+            // Salva uma nova imagem
+            nomeImagem = await this.produtoService.salvarImagem(imagem)
           }
         } catch (error) {
-          console.log(error)
+          console.error('Erro ao processar imagem:', error)
+          session.flash('error', 'Erro ao processar a imagem')
+          session.flashAll()
           return response.redirect().back()
         }
       }
@@ -162,20 +189,29 @@ export default class ProdutosController {
         tipo: dados.tipo,
         animal: dados.animal,
         preco_pix: Number(dados.preco_pix),
-        //preco_cartao: Number(dados.preco_cartao),
         peso_saco: Number(dados.peso_saco),
         quantidade: Number(dados.quantidade),
         imagem: nomeImagem || undefined,
       })
 
-      response.redirect().toRoute('produto.detalhe', { id: params.id })
+      session.flash('success', 'Produto atualizado com sucesso!')
+      return response.redirect().toRoute('produto.detalhe', { id: params.id })
     } catch (error) {
-      console.log(error)
+      console.error('Erro ao atualizar produto:', error)
+      session.flash('error', 'Erro ao atualizar produto')
+      session.flashAll()
       return response.redirect().back()
     }
   }
 
-  async destroy({ params, response }: HttpContext) {
+  async destroy({ params, response, auth }: HttpContext) {
+    if (!auth.user || !auth.user.isAdmin) {
+      return response.status(403).json({
+        status: 'error',
+        message: 'Acesso negado',
+      })
+    }
+
     try {
       const deletado = await this.produtoService.deletarProduto(params.id)
 

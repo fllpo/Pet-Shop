@@ -18,13 +18,13 @@ export default class PedidosController {
 
     // Calcular frete baseado no CEP do usuário
     let frete = 0
-    let prazoEntrega = 0
+    //let prazoEntrega = 0
 
     if (usuario?.cep) {
-      const freteInfo = await this.pedidoService.calcularFrete(usuario.cep)
+      const freteInfo = await this.pedidoService.calcularFrete(subtotal)
       if (freteInfo) {
         frete = freteInfo.valor
-        prazoEntrega = freteInfo.prazo
+        //prazoEntrega = freteInfo.prazo
       }
     }
 
@@ -34,7 +34,7 @@ export default class PedidosController {
       carrinho,
       subtotal,
       frete,
-      prazoEntrega,
+      //prazoEntrega,
       total,
       usuario,
     })

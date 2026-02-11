@@ -1,42 +1,48 @@
 @component('components/layout/app', { title: "Perfil" })
-@slot('main')
-<div class="profile-page">
-  <div class="profile-card">
-    <h1 class="profile-title">{{ usuario.nome }}</h1>
+  @slot('main')
+    <div class="flex justify-center ">
 
-    @if(flashMessages.has('success'))
-    <div class="alert alert-success">
-      {{ flashMessages.get('success') }}
-    </div>
-    @endif
+      <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full sm:w-auto">
+        @if(usuario.fotoPerfil)
 
-    <div class="profile-image-container">
-      @if(usuario.fotoPerfil)
-      <img src="/resources/images/uploads/usuarios/{{ auth.user.fotoPerfil }}" alt="Imagem de Perfil {{ usuario.nome }}"
-        class="profile-avatar-img" />
-      @else
-      <img src="https://placehold.co/150" alt="Imagem de Perfil {{ usuario.nome }}" class="profile-avatar-img" />
-      @endif
-    </div>
+          <img
+            src="/resources/images/uploads/usuarios/{{ auth.user.fotoPerfil }}"
+            alt="Imagem de Perfil {{ usuario.nome }}"
+            class="w-60 h-60 sm:w-55 sm:h-55 rounded-xl object-cover flex-shrink-0"
+          />
+        @else
+          <img
+            src="https://placehold.co/150"
+            alt="Imagem de Perfil {{ usuario.nome }}"
+            class="w-50 h-50 sm:w-40 sm:h-40 rounded-xl object-cover flex-shrink-0"
+          />
+        @endif
+        
+        <div class="text-center sm:text-left flex-1">
+          <p class="font-bold text-gray-900 text-lg sm:text-xl">
+            {{ usuario.nome }}
+          </p>
 
-    <div class="profile-details">
-      <p><strong>Nome:</strong> {{ usuario.nome || 'Não informado' }}</p>
-      <p><strong>Email:</strong> {{ usuario.email }}</p>
-      <p><strong>Telefone:</strong> {{ usuario.telefone || 'Não informado' }}</p>
-      <p><strong>Logradouro:</strong> {{ usuario.logradouro || 'Não informado' }}</p>
-      <p><strong>Número:</strong> {{ usuario.numero || 'Não informado' }}</p>
-      <p><strong>Cidade:</strong> {{ usuario.cidade || 'Não informado' }}</p>
-      <p><strong>Estado:</strong> {{ usuario.estado || 'Não informado' }}</p>
-      <p><strong>Bairro:</strong> {{ usuario.bairro || 'Não informado' }}</p>
-      <p><strong>Cep:</strong> {{ usuario.cep || 'Não informado' }}</p>
-    </div>
+          <p class="mt-2 text-sm sm:text-base text-gray-700">
+            {{ usuario.email }}<br />
+            {{ usuario.telefone || 'Telefone não informado' }}<br />
+            {{ usuario.logradouro || 'Não informado' }}, {{ usuario.numero || 'Nº não informado' }}.<br />
+            {{ usuario.bairro || 'Bairro não informado' }}, {{ usuario.cidade || 'Cidade não informada' }} -
+        {{ usuario.estado || 'Estado não informado' }}<br />{{ usuario.cep || 'CEP não informado' }}
+          </p>
+          <div class="mt-4 flex justify-center sm:justify-start">
+            <a href="{{ route('profile.edit') }}">
+              @button({
+              text:"editar perfil"
+              })
+              @end
+            </a>
 
-    <div class="profile-actions">
-      <a href="{{ route('profile.edit') }}" class="btn btn-primary">
-        Editar Perfil
-      </a>
+          </div>
+        </div>
+
+      </div>
+
     </div>
-  </div>
-</div>
-@end
+  @end
 @end
