@@ -29,7 +29,7 @@ export class ProdutoService {
 
     try {
       const novoNome = `${cuid()}.webp`
-      const caminho = path.join(app.makePath('resources/images/uploads/produtos'), novoNome)
+      const caminho = path.join(app.makePath('public/images/uploads/produtos'), novoNome)
 
       await sharp(arquivo.tmpPath!)
         .resize(800, 800, {
@@ -72,7 +72,7 @@ export class ProdutoService {
   private async deletarImagemProduto(nomeArquivo: string): Promise<void> {
     try {
       const caminhoImagem = path.join(
-        app.makePath('resources/images/uploads/produtos'),
+        app.makePath('public/images/uploads/produtos'),
         nomeArquivo
       )
       await fs.unlink(caminhoImagem)

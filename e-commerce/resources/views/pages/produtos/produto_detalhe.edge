@@ -1,99 +1,86 @@
 @layout.app({title: produto.nome})
 
-  @slot('main')
-    <div class="container mx-auto px-4 py-12">
-      <div class="max-w-5xl mx-auto">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
-          <!-- Imagem -->
-          <div>
-            <div class="p-4 md:p-6">
-              @if(produto.imagem)
-                <img
-                  src="{{ asset('resources/images/uploads/produtos/') + produto.imagem }}"
-                  alt="Imagem do Produto {{ produto.nome }}"
-                  class="w-full object-cover rounded"
-                />
-              @else
-                <img
-                  src="https://placehold.co/600x600"
-                  alt="Imagem do Produto {{ produto.nome }}"
-                  class="w-full object-cover rounded"
-                />
-              @endif
-            </div>
-          </div>
+@slot('main')
+<div class="container mx-auto px-4 py-12">
+  <div class="max-w-5xl mx-auto">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+      <!-- Imagem -->
+      <div>
+        <div class="p-4 md:p-6">
+          @if(produto.imagem)
+          <img src="{{ asset('public/images/uploads/produtos/') + produto.imagem }}"
+            alt="Imagem do Produto {{ produto.nome }}" class="w-full object-cover rounded" />
+          @else
+          <img src="https://placehold.co/600x600" alt="Imagem do Produto {{ produto.nome }}"
+            class="w-full object-cover rounded" />
+          @endif
+        </div>
+      </div>
 
-          <!-- Informações -->
-          <div class="flex flex-col justify-start pt-2">
-            <p class="text-3xl md:text-4xl font-bold text-gray-900">
-              {{ produto.nome }}
-            </p>
+      <!-- Informações -->
+      <div class="flex flex-col justify-start pt-2">
+        <p class="text-3xl md:text-4xl font-bold text-gray-900">
+          {{ produto.nome }}
+        </p>
 
-            @if(produto.tipo)
-              <p class="text-2xl text-gray-500 mb-6">
-                {{ produto.tipo }}
-              </p>
-            @end
-            
-            <!-- Preço -->
-            <p class="text-5xl font-bold text-gray-900 mb-8">
-              R$ {{ produto.preco_pix.toString().replace(".",",") }}
-            </p>
+        @if(produto.tipo)
+        <p class="text-2xl text-gray-500 mb-6">
+          {{ produto.tipo }}
+        </p>
+        @end
 
-            <!-- Características -->
-            <div class="space-y-2 mb-8 pb-8 border-b border-gray-200">
-              @if(produto.peso_saco)
-                <p class="text-base text-gray-600">
-                  <span class="font-semibold">Peso:</span>{{ produto.peso_saco }}Kg
-                </p>
-              @endif
-              @if(produto.animal)
-                <p class="text-base text-gray-600">
-                  <span class="font-semibold">Para:</span>{{ produto.animal }}
-                </p>
-              @endif
-              
-            </div>
+        <!-- Preço -->
+        <p class="text-5xl font-bold text-gray-900 mb-8">
+          R$ {{ produto.preco_pix.toString().replace(".",",") }}
+        </p>
 
-            <!-- Botões -->
-            <div class="flex flex-col gap-3">
-              <button
-                type="button"
-                id="btn-carrinho"
-                data-produto-id="{{ produto.id }}"
-                data-produto-nome="{{ produto.nome }}"
-                data-produto-tipo="{{ produto.tipo || '' }}"
-                data-produto-preco="{{ produto.preco_pix }}"
-                data-produto-imagem="{{ asset('resources/images/uploads/produtos/') + produto.imagem }}"
-                class="cursor-pointer w-full bg-blue-800 hover:bg-blue-900 text-white font-bold py-3 px-4 rounded-lg text-lg transition"
-              >
-                Adicionar ao Carrinho
-                    </button>
+        <!-- Características -->
+        <div class="space-y-2 mb-8 pb-8 border-b border-gray-200">
+          @if(produto.peso_saco)
+          <p class="text-base text-gray-600">
+            <span class="font-semibold">Peso:</span>{{ produto.peso_saco }}Kg
+          </p>
+          @endif
+          @if(produto.animal)
+          <p class="text-base text-gray-600">
+            <span class="font-semibold">Para:</span>{{ produto.animal }}
+          </p>
+          @endif
 
-              @if(auth.user && auth.user.is_admin)
-                <a href="{{ route('produto.editar', { id: produto.id }) }}" class="w-full">
-                  <button
-                    type="button"
-                    class="w-full bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold py-3 px-4 rounded-lg text-lg transition"
-                  >
-                    Editar Produto
-                        </button>
-                </a>
-              @endif
-            </div>
-          </div>
+        </div>
+
+        <!-- Botões -->
+        <div class="flex flex-col gap-3">
+          <button type="button" id="btn-carrinho" data-produto-id="{{ produto.id }}"
+            data-produto-nome="{{ produto.nome }}" data-produto-tipo="{{ produto.tipo || '' }}"
+            data-produto-preco="{{ produto.preco_pix }}"
+            data-produto-imagem="{{ asset('public/images/uploads/produtos/') + produto.imagem }}"
+            class="cursor-pointer w-full bg-blue-800 hover:bg-blue-900 text-white font-bold py-3 px-4 rounded-lg text-lg transition">
+            Adicionar ao Carrinho
+          </button>
+
+          @if(auth.user && auth.user.is_admin)
+          <a href="{{ route('produto.editar', { id: produto.id }) }}" class="w-full">
+            <button type="button"
+              class="w-full bg-gray-200 hover:bg-gray-300 text-gray-900 font-semibold py-3 px-4 rounded-lg text-lg transition">
+              Editar Produto
+            </button>
+          </a>
+          @endif
         </div>
       </div>
     </div>
+  </div>
+</div>
 
-  @end
+@end
 @end
 <script>
   // Botão de adicionar ao carrinho
-  document.addEventListener("DOMContentLoaded", function() {
+  document.addEventListener("DOMContentLoaded", function () {
     const btnCarrinho = document.getElementById("btn-carrinho");
     if (btnCarrinho) {
-      btnCarrinho.addEventListener("click", function() {
+      btnCarrinho.addEventListener("click", function () {
         const produtoId = this.getAttribute("data-produto-id");
         const produtoNome = this.getAttribute("data-produto-nome");
         const produtoTipo = this.getAttribute("data-produto-tipo");

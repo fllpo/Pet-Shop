@@ -1,0 +1,16 @@
+:root {
+  --azul-principal: #2463eb;
+  --azul-secundario: #132a76;
+  --azul-sombra: #2563eb33;
+  --laranja-principal: #f97415;
+  --laranja-secundario: #c75605;
+  --verde: rgb(127, 182, 127);
+  --branco: #ffffff;
+  --cinza-claro: #f8fafc;
+  --cinza-borda: #e2e8f0;
+  --cinza-escuro: #62616d;
+  --texto-principal: #1e293b;
+  --sombra: rgba(0, 0, 0, 0.08);
+  --radius: 1rem;
+  --transicao: all 0.25s ease;
+}

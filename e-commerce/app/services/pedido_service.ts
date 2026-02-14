@@ -8,7 +8,7 @@ export class PedidoService {
 
   async calcularFrete(preco: number) {
     console.log('Calculando frete para preço:', preco)
-    if (preco < 100) {
+    if (preco < 30) {
       return {
         valor: 15,
       }

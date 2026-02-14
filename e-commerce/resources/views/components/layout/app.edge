@@ -1,42 +1,42 @@
 <!DOCTYPE html>
 <html lang="pt-br">
 
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="csrf-token" content="{{ csrfToken }}" />
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="csrf-token" content="{{ csrfToken }}" />
 
-    <title>
-      {{ title || "Lipe Show" }}
-    </title>
+  <title>
+    {{ title || "Lipe Show" }}
+  </title>
 
-    @if ($slots.meta)
-      {{{ await $slots.meta() }}}
-    @endif
-    
-    @vite('resources/css/app.css','resources/js/app.js')
+  @if ($slots.meta)
+  {{{ await $slots.meta() }}}
+  @endif
 
-    @if($slots.headScripts)
-      {{{ await $slots.headScripts() }}}
-    @endif
-    
-  </head>
+  @vite('resources/css/app.css','resources/js/app.js')
 
-  <body class="min-h-screen flex flex-col">
+  @if($slots.headScripts)
+  {{{ await $slots.headScripts() }}}
+  @endif
 
-    @include('components/toast')
+</head>
 
-    @include('components/header')
+<body class="min-h-screen flex flex-col">
 
-    <main class="flex-1">
-      {{{ await $slots.main() }}}
-    </main>
+  @include('components/toast')
 
-    @include('components/footer')
+  @include('components/header')
 
-    @if ($slots.scripts)
-      {{{ await $slots.scripts() }}}
-    @endif
-  </body>
+  <main class="flex-1 p-8">
+    {{{ await $slots.main() }}}
+  </main>
+
+  @include('components/footer')
+
+  @if ($slots.scripts)
+  {{{ await $slots.scripts() }}}
+  @endif
+</body>
 
 </html>

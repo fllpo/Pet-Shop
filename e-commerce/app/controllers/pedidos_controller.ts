@@ -91,8 +91,9 @@ export default class PedidosController {
   }
 
   // Página de sucesso
-  async sucesso({ params, view }: HttpContext) {
+  async sucesso({ params, view, auth }: HttpContext) {
     const pedido = await this.pedidoService.buscarPorId(params.id)
+    const usuario = auth.user
 
     if (!pedido) {
       return view.render('pages/errors/not_found', {
@@ -100,7 +101,7 @@ export default class PedidosController {
       })
     }
 
-    return view.render('pages/pedidos/sucesso', { pedido })
+    return view.render('pages/pedidos/sucesso', { pedido, usuario })
   }
 
   // Listar pedidos do usuário

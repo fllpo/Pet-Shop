@@ -12,6 +12,10 @@ const PedidosController = () => import('#controllers/pedidos_controller')
 // ROTAS - PRODUTOS
 // ========================================================================
 
+router.get('/teste', ({ view }) => {
+  return view.render('pages/teste')
+})
+
 router.get('/', [ProdutosController, 'index']).as('produto.listar').use(middleware.silentAuth())
 router
   .get('produto/:id', [ProdutosController, 'show'])

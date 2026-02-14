@@ -42,7 +42,7 @@ export default class PerfilsController {
     if (foto && foto.isValid) {
       const novoNome = `${cuid()}.${foto.extname}`
 
-      await foto.move(app.makePath('resources/images/uploads/usuarios'), {
+      await foto.move(app.makePath('public/images/uploads/usuarios'), {
         name: novoNome,
       })
 

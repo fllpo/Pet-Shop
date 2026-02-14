@@ -11,12 +11,29 @@
     </svg>
 
     <h1 class="mt-6 text-3xl font-bold text-gray-900">
-      Pedido Realizado com Sucesso!
+      Seu pedido #{{ pedido.id.substring(0, 8) }} foi confirmado!
     </h1>
 
     <p class="mt-4 text-lg text-gray-600">
-      Seu pedido <strong>#{{ pedido.id.substring(0, 8) }}</strong> foi confirmado!
+      Copie a chave PIX abaixo para
+      realizar o pagamento e envie o comprovante para o nosso <a id="whatsapp-comprovante"
+        class=" cursor-pointer font-semibold text-green-600 hover:text-green-700">WhatsApp</a>.
     </p>
+
+    <div class="mt-4 flex items-center justify-center">
+
+
+      <span class="inline-block bg-gray-100 px-4 py-2 text-sm text-gray-700 rounded-md">
+        51fcc1fd-20aa-41fc-a309-5f9c5e3a6ccc
+      </span>
+
+      <button id="copiar-pix"
+        class="cursor-pointer ml-2 rounded-md bg-blue-800 px-4 py-2 text-sm font-bold text-white hover:bg-blue-900">
+        copiar chave PIX
+      </button>
+    </div>
+
+
   </div>
 
   <div class="mt-12 rounded-lg bg-gray-50 p-6">
@@ -66,9 +83,46 @@
       Acompanhe seu pedido em <a href="{{ route('pedidos.meus') }}"
         class="font-semibold text-blue-800 hover:text-blue-900">Meus Pedidos</a>
     </p>
+
   </div>
 
 </div>
 
 @end
 @end
+
+
+<script>
+
+  const botao = document.getElementById("copiar-pix");
+
+  botao.addEventListener("click", () => {
+    const chavePix = "51fcc1fd-20aa-41fc-a309-5f9c5e3a6ccc"
+    navigator.clipboard.writeText(chavePix).then(() => {
+      botao.textContent = "chave PIX copiada!"
+      botao.classList.remove("bg-blue-800")
+      botao.classList.add("bg-green-600")
+      botao.classList.remove("hover:bg-blue-900")
+      botao.classList.add("hover:bg-green-700")
+    })
+  })
+
+
+
+  function mensagemWhatsappFormatada(nome, pedidoId) {
+
+    const numero = 21981711470
+    const mensagem = `Olá! Meu nome é ${nome.split(' ')[0]} e acabei de fazer um pedido (#${pedidoId.substring(0, 8)}) no site.\nSegue o comprovante do pagamento.`
+
+    return `https://wa.me/55${numero}?text=${encodeURIComponent(mensagem)}`
+  }
+
+  const whatsappLink = document.getElementById("whatsapp-comprovante");
+  whatsappLink.addEventListener("click", (event) => {
+    event.preventDefault();
+    const url = mensagemWhatsappFormatada("{{ usuario.nome }}", "{{ pedido.id }}")
+
+    window.open(url, "_blank");
+  });
+
+</script>

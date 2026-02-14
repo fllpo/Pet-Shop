@@ -13,7 +13,7 @@
       @each(item in carrinho)
       <div class="flex gap-4 items-start bg-white rounded-lg  p-4 mb-4">
 
-        <img src="/resources/images/uploads/produtos/{{ item.imagem }}" alt="{{ item.nome }}"
+        <img src="/public/images/uploads/produtos/{{ item.imagem }}" alt="{{ item.nome }}"
           class="w-24 h-24 object-cover rounded-md" />
 
         <div class="flex-1">
@@ -33,33 +33,91 @@
       </div>
       @end
 
-      <h2 class="text-xl font-medium mt-6 mb-3">
-        Endereço de Entrega
-      </h2>
-      <div class="p-4">
-        <p class="font-semibold">
-          {{ usuario.nome }}
-        </p>
-        <p class="text-sm text-gray-700">
-          {{ usuario.logradouro }}, {{ usuario.numero }}
-        </p>
-        <p class="text-sm text-gray-700">
-          {{ usuario.bairro }} - {{ usuario.cidade }}/{{ usuario.estado }}
-        </p>
-        <p class="text-sm text-gray-700">
-          CEP: {{ usuario.cep }}
-        </p>
+      <div>
+        <span class="text-lg font-medium mb-4">
+          Forma de Pagamento
+        </span>
+        <div class="mt-2">
+          <label class="inline-flex items-center">
+            <input type="radio" name="pagamento" value="pix" checked class="cursor-pointer form-radio text-black">
+          </label>
+          <!-- Futuras formas de pagamento podem ser adicionadas aqui -->
+
+          <img src="/public/images/pix.png" class="w-36 inline-block ml-2" alt="Pix" />
+        </div>
       </div>
 
-      <form action="{{ route('pedidos.finalizar') }}" method="POST" id="formCheckout" class="mt-6">
+
+
+      <div class="mt-8">
+
+
+        <h2 class="text-lg font-medium ">
+          Endereço de Entrega
+        </h2>
+        <div class="mt-3 text-sm p-2 w-fit bg-gray-100 mb-3">
+          <p>
+            {{ usuario.logradouro }}, {{ usuario.numero }}
+          </p>
+          <p>
+            {{ usuario.bairro }} - {{ usuario.cidade }}/{{ usuario.estado }}
+          </p>
+          <p>
+            CEP: {{ usuario.cep }}
+          </p>
+        </div>
+        <a href="{{ route('profile.edit') }}">
+
+          @button(
+          {
+          text:'alterar endereço',
+          variant:'secundario'
+          }
+          )
+          @end
+        </a>
+
+      </div>
+
+
+      <form action="{{ route('pedidos.finalizar') }}" method="POST" id="formCheckout" class="mt-1">
         {{ csrfField() }}
-        <h3 class="text-lg font-medium mb-2">
+
+        <!--<h3 class="text-lg font-medium mb-2">
           Observações (opcional)
         </h3>
         <textarea name="observacoes" rows="4" placeholder="Ex: Deixar com porteiro, bater palmas..."
-          class="w-full border p-3 "></textarea>
+          class="w-full border p-3 "></textarea> -->
 
-        <div class="mt-4">
+        <div class="sticky top-24">
+          <div class="bg-white rounded-lg p-5">
+            <h2 class="text-lg font-semibold mb-4">
+              Resumo
+            </h2>
+
+            <div class="flex justify-between text-gray-700 mb-2">
+              <span>Subtotal:</span>
+              <span class="font-medium">R$ {{ subtotal.toFixed(2) }}</span>
+            </div>
+
+
+            <div class="flex justify-between text-gray-700 mb-2">
+              <span>Frete:</span>
+              <span class="font-medium">R$ {{ frete.toFixed(2) }}</span>
+            </div>
+
+            <div class="border-t pt-3 mt-3 flex justify-between items-center">
+              <span class="text-lg font-semibold">Total:</span>
+              <span class="text-xl font-bold text-indigo-600">R$ {{ total.toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+
+
+
+
+
+        <div class="mt-1">
           @button(
           {
           text:'finalizar pedido',
@@ -73,29 +131,7 @@
       </form>
     </div>
 
-    <div class="sticky top-24">
-      <div class="bg-white rounded-lg p-5">
-        <h2 class="text-lg font-semibold mb-4">
-          Resumo
-        </h2>
 
-        <div class="flex justify-between text-gray-700 mb-2">
-          <span>Subtotal:</span>
-          <span class="font-medium">R$ {{ subtotal.toFixed(2) }}</span>
-        </div>
-
-
-        <div class="flex justify-between text-gray-700 mb-2">
-          <span>Frete:</span>
-          <span class="font-medium">R$ {{ frete.toFixed(2) }}</span>
-        </div>
-
-        <div class="border-t pt-3 mt-3 flex justify-between items-center">
-          <span class="text-lg font-semibold">Total:</span>
-          <span class="text-xl font-bold text-indigo-600">R$ {{ total.toFixed(2) }}</span>
-        </div>
-      </div>
-    </div>
   </div>
 </div>
 
