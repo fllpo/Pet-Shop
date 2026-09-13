@@ -26,6 +26,7 @@ server.use([
   () => import('@adonisjs/static/static_middleware'),
   () => import('@adonisjs/vite/vite_middleware'),
   () => import('#middleware/carrinho_middleware'),
+  () => import('#middleware/current_route_middleware'),
 ])
 
 /**
@@ -37,6 +38,7 @@ router.use([
   () => import('@adonisjs/session/session_middleware'),
   () => import('@adonisjs/shield/shield_middleware'),
   () => import('@adonisjs/auth/initialize_auth_middleware'),
+  () => import('#middleware/current_route_middleware'),
   () => import('#middleware/carrinho_middleware'),
 ])
 

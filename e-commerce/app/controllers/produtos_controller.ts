@@ -13,12 +13,45 @@ export default class ProdutosController {
       //const limite = 8
       //const produtos = await this.produtoService.listarPaginado(pagina, limite)
 
-      return view.render('pages/produtos/produtos', { produtos })
+      return view.render('pages/index', { produtos })
     } catch (error) {
       return view.render('pages/produtos/produtos', { produtos: [] })
     }
   }
 
+  // Mostra um produto específico
+  async show({ params, view, response }: HttpContext) {
+    try {
+      const produto = await this.produtoService.buscarPorID(params.id)
+
+      if (!produto) {
+        return view.render('pages/errors/not_found', {
+          message: 'Produto não encontrado',
+        })
+      }
+      return view.render('pages/produtos/produto_detalhe', { produto })
+    } catch (error) {
+      console.log(error)
+      return response.redirect().back()
+    }
+  }
+
+  /********************************* */
+  /*
+  async index({ view }: HttpContext) {
+    try {
+      const produtos = await this.produtoService.listarTodos()
+
+      //const pagina = request.input('page', 1)
+      //const limite = 8
+      //const produtos = await this.produtoService.listarPaginado(pagina, limite)
+
+      return view.render('pages/produtos/produtos', { produtos })
+    } catch (error) {
+      return view.render('pages/produtos/produtos', { produtos: [] })
+    }
+  }
+*/
   async gerenciar({ view }: HttpContext) {
     try {
       const produtos = await this.produtoService.listarTodos()
@@ -99,7 +132,7 @@ export default class ProdutosController {
   }
 
   // Mostra um produto específico
-  async show({ params, view, response }: HttpContext) {
+  /*async show({ params, view, response }: HttpContext) {
     try {
       const produto = await this.produtoService.buscarPorID(params.id)
 
@@ -113,7 +146,8 @@ export default class ProdutosController {
       console.log(error)
       return response.redirect().back()
     }
-  }
+  }*/
+
   // TODO
   async edit({ params, view, response, auth }: HttpContext) {
     if (!auth.user || !auth.user.isAdmin) {

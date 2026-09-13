@@ -1,0 +1,151 @@
+@layout.app({title:"Gerenciar pedidos"})
+@slot('main')
+
+
+<div class="mt-10 flex justify-center ">
+
+    @if(pedidos.length === 0)
+    <div class="max-w-md mx-auto text-center">
+
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor"
+            class="size-20 text-gray-400 mx-auto">
+            <path stroke-linecap="round" stroke-linejoin="round"
+                d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
+        </svg>
+
+        <h2 class="mt-6 text-2xl font-bold text-gray-900">Seu histórico de pedidos está vazio</h2>
+
+        <p class="mt-4 text-pretty text-gray-700">
+            Parece que você ainda não fez um pedido. Que tal explorar a nossa loja e
+            encontrar algo que você goste?
+        </p>
+        <a href="/"
+            class="mt-6 block w-full rounded-lg bg-blue-800 px-6 py-3 font-medium text-white transition-colors hover:bg-blue-900">
+            Continuar comprando
+        </a>
+    </div>
+    @else
+
+
+    <div class=" w-full space-y-4">
+        @each(pedido in pedidos)
+        <div class="bg-white rounded-lg p-4 shadow-sm mx-auto">
+            <div class="flex justify-between items-start mb-2">
+                <h3 class="font-semibold text-gray-900">#{{ pedido.id.substring(0, 8) }}</h3>
+                <span class="text-sm text-gray-500">{{ pedido.createdAt.toFormat('dd/MM/yyyy') }}</span>
+            </div>
+            <div class="mb-2">
+                @if(pedido.status === 'pendente')
+                <span class="bg-yellow-100 font-bold text-yellow-800 px-2 py-1 rounded text-sm flex justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-stopwatch mr-1 translate-y-0.5" viewBox="0 0 16 16">
+                        <path d="M8.5 5.6a.5.5 0 1 0-1 0v2.9h-3a.5.5 0 0 0 0 1H8a.5.5 0 0 0 .5-.5z" />
+                        <path
+                            d="M6.5 1A.5.5 0 0 1 7 .5h2a.5.5 0 0 1 0 1v.57c1.36.196 2.594.78 3.584 1.64l.012-.013.354-.354-.354-.353a.5.5 0 0 1 .707-.708l1.414 1.415a.5.5 0 1 1-.707.707l-.353-.354-.354.354-.013.012A7 7 0 1 1 7 2.071V1.5a.5.5 0 0 1-.5-.5M8 3a6 6 0 1 0 .001 12A6 6 0 0 0 8 3" />
+                    </svg>
+                    pedido pendente (aguardando pagamento)</span>
+                @elseif(pedido.status === 'em_separacao')
+                <span class="bg-blue-100 font-bold text-blue-800 px-2 py-1 rounded text-sm flex justify-center">
+
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-box-seam mr-1 translate-y-0.5" viewBox="0 0 16 16">
+                        <path
+                            d="M8.186 1.113a.5.5 0 0 0-.372 0L1.846 3.5l2.404.961L10.404 2zm3.564 1.426L5.596 5 8 5.961 14.154 3.5zm3.25 1.7-6.5 2.6v7.922l6.5-2.6V4.24zM7.5 14.762V6.838L1 4.239v7.923zM7.443.184a1.5 1.5 0 0 1 1.114 0l7.129 2.852A.5.5 0 0 1 16 3.5v8.662a1 1 0 0 1-.629.928l-7.185 2.874a.5.5 0 0 1-.372 0L.63 13.09a1 1 0 0 1-.63-.928V3.5a.5.5 0 0 1 .314-.464z" />
+                    </svg>
+
+                    pedido em separação</span>
+                @elseif(pedido.status === 'em_transito')
+                <span class="bg-orange-100 font-bold text-orange-800 px-2 py-1 rounded text-sm flex justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                        class="bi bi-bicycle mr-1 -translate-y-0.5" viewBox="0 0 16 16">
+                        <path
+                            d="M4 4.5a.5.5 0 0 1 .5-.5H6a.5.5 0 0 1 0 1v.5h4.14l.386-1.158A.5.5 0 0 1 11 4h1a.5.5 0 0 1 0 1h-.64l-.311.935.807 1.29a3 3 0 1 1-.848.53l-.508-.812-2.076 3.322A.5.5 0 0 1 8 10.5H5.959a3 3 0 1 1-1.815-3.274L5 5.856V5h-.5a.5.5 0 0 1-.5-.5m1.5 2.443-.508.814c.5.444.85 1.054.967 1.743h1.139zM8 9.057 9.598 6.5H6.402zM4.937 9.5a2 2 0 0 0-.487-.877l-.548.877zM3.603 8.092A2 2 0 1 0 4.937 10.5H3a.5.5 0 0 1-.424-.765zm7.947.53a2 2 0 1 0 .848-.53l1.026 1.643a.5.5 0 1 1-.848.53z" />
+                    </svg>
+                    pedido em trânsito</span>
+                @elseif(pedido.status === 'entregue')
+                <span
+                    class="bg-green-100 font-bold text-green-800 px-2 py-1 rounded text-sm w-full flex justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" fill="currentColor"
+                        class="bi bi-check-all -translate-y-0.25" viewBox="0 0 16 16">
+                        <path
+                            d="M8.97 4.97a.75.75 0 0 1 1.07 1.05l-3.99 4.99a.75.75 0 0 1-1.08.02L2.324 8.384a.75.75 0 1 1 1.06-1.06l2.094 2.093L8.95 4.992zm-.92 5.14.92.92a.75.75 0 0 0 1.079-.02l3.992-4.99a.75.75 0 1 0-1.091-1.028L9.477 9.417l-.485-.486z" />
+                    </svg>
+                    pedido entregue</span>
+                @elseif(pedido.status === 'cancelado')
+                <span class="bg-red-100 font-bold text-red-800 px-2 py-1 rounded text-sm w-full flex justify-center">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                        class="bi bi-x-circle mr-1 translate-y-0.5" viewBox="0 0 16 16">
+                        <path d="M8 15A7 7 0 1 1 8 1a7 7 0 0 1 0 14m0 1A8 8 0 1 0 8 0a8 8 0 0 0 0 16" />
+                        <path
+                            d="M4.646 4.646a.5.5 0 0 1 .708 0L8 7.293l2.646-2.647a.5.5 0 0 1 .708.708L8.707 8l2.647 2.646a.5.5 0 0 1-.708.708L8 8.707l-2.646 2.647a.5.5 0 0 1-.708-.708L7.293 8 4.646 5.354a.5.5 0 0 1 0-.708" />
+                    </svg>
+                    pedido cancelado
+                </span>
+
+                @end
+            </div>
+            <div class="space-y-2">
+                <div class="bg-gray-50 rounded p-2 ">
+                    @each(item in pedido.itens)
+
+                    <div class="flex justify-between text-lg">
+
+                        <div class="inline-block text-xl ">{{ item.quantidade }}x {{ item.produtoNome }}</div>
+
+                        <div class="inline-block">
+                            (R$ {{ item.subtotal.replace('.',',') }})
+                        </div>
+
+
+                    </div>
+
+
+                    @endeach
+                </div>
+                <div class="flex justify-between font-medium">
+                    <span class="font-semibold text-lg text-gray-800">Total:</span>
+                    <span class="font-bold text-2xl">R$ {{ pedido.total.replace('.',',') }}</span>
+                </div>
+                <div class="pt-2 flex gap-2">
+
+                    @if(pedido.status !== 'entregue' && pedido.status !== 'cancelado' && pedido.status !==
+                    'em_transito')
+                    <button onclick="cancelarPedido('{{ pedido.id }}')"
+                        class="cursor-pointer bg-red-600 font-bold text-white px-3 py-1 rounded text-sm hover:bg-red-700 transition">
+                        cancelar pedido
+                    </button>
+                    @end
+                </div>
+            </div>
+        </div>
+        @endeach
+    </div>
+
+    @end
+</div>
+@end
+
+</div>
+@end
+
+<script>
+    async function cancelarPedido(pedidoId) {
+        if (!confirm('Tem certeza que deseja cancelar este pedido?')) return;
+
+        try {
+            const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute('content');
+
+            const response = await fetch(`/pedidos/${pedidoId}/cancelar`, { method: 'DELETE', headers: { 'X-CSRF-TOKEN': csrfToken } });
+            const data = await response.json();
+
+            if (response.ok) {
+                Toast.success(data.message);
+                location.reload();
+            } else {
+                Toast.error(data.message);
+            }
+        } catch (error) {
+            Toast.error('Erro ao cancelar pedido');
+        }
+    }
+</script>

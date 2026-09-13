@@ -1,0 +1,41 @@
+@layout.app()
+@slot('main')
+<div class="flex justify-center ">
+
+  <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full sm:w-auto">
+    @if(usuario.fotoPerfil)
+
+    <img src="/public/images/uploads/usuarios/{{ auth.user.fotoPerfil }}" alt="Imagem de Perfil {{ usuario.nome }}"
+      class="w-60 h-60 sm:w-55 sm:h-55 rounded-xl object-cover flex-shrink-0" />
+    @else
+    <img src="https://placehold.co/150" alt="Imagem de Perfil {{ usuario.nome }}"
+      class="w-50 h-50 sm:w-40 sm:h-40 rounded-xl object-cover flex-shrink-0" />
+    @endif
+
+    <div class="text-center sm:text-left flex-1">
+      <p class="font-bold text-gray-900 text-lg sm:text-xl">
+        {{ usuario.nome }}
+      </p>
+
+      <p class="mt-2 text-sm sm:text-base text-gray-700">
+        {{ usuario.email }}<br />
+        {{ usuario.telefone || 'Telefone não informado' }}<br />
+        {{ usuario.logradouro || 'Não informado' }}, {{ usuario.numero || 'Nº não informado' }}.<br />
+        {{ usuario.bairro || 'Bairro não informado' }}, {{ usuario.cidade || 'Cidade não informada' }} -
+        {{ usuario.estado || 'Estado não informado' }}<br />{{ usuario.cep || 'CEP não informado' }}
+      </p>
+      <div class="mt-4 flex justify-center sm:justify-start">
+        <a href="{{ route('profile.edit') }}">
+          @button({
+          text:"editar perfil"
+          })
+          @end
+        </a>
+
+      </div>
+    </div>
+
+  </div>
+
+</div>
+@end

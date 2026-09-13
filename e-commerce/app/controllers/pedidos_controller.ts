@@ -54,6 +54,16 @@ export default class PedidosController {
 
       const carrinho = this.carrinhoService.obterCarrinho(session)
 
+      const endereco = {
+        cep: request.input('cep'),
+        logradouro: request.input('logradouro'),
+        numero: String(request.input('numero')),
+        bairro: request.input('bairro'),
+        cidade: request.input('cidade'),
+        estado: request.input('estado'),
+        complemento: request.input('complemento'),
+      }
+
       if (carrinho.length === 0) {
         return response.status(400).json({
           status: 'error',
@@ -61,22 +71,16 @@ export default class PedidosController {
         })
       }
 
-      const { observacoes } = request.only(['observacoes'])
-
       // Criar pedido usando endereço do usuário
-      const pedido = await this.pedidoService.criarPedido(
-        usuario.id,
-        carrinho,
-        {
-          cep: usuario.cep,
-          logradouro: usuario.logradouro,
-          numero: String(usuario.numero),
-          bairro: usuario.bairro,
-          cidade: usuario.cidade,
-          estado: usuario.estado,
-        },
-        observacoes
-      )
+      const pedido = await this.pedidoService.criarPedido(usuario.id, carrinho, {
+        cep: endereco.cep,
+        logradouro: endereco.logradouro,
+        numero: endereco.numero,
+        bairro: endereco.bairro,
+        cidade: endereco.cidade,
+        estado: endereco.estado,
+        complemento: endereco.complemento,
+      })
 
       // Limpar carrinho
       this.carrinhoService.limpar(session)

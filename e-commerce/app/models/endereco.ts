@@ -1,15 +1,24 @@
 import { DateTime } from 'luxon'
 import { BaseModel, column } from '@adonisjs/lucid/orm'
 
-export default class TabelaFrete extends BaseModel {
+export default class Endereco extends BaseModel {
   @column({ isPrimary: true })
-  declare id: string
+  declare id: number
 
   @column()
-  declare cepInicio: string
+  declare usuarioId: string
 
   @column()
-  declare cepFim: string
+  declare cep: string
+
+  @column()
+  declare logradouro: string
+
+  @column()
+  declare numero: string
+
+  @column()
+  declare bairro: string
 
   @column()
   declare cidade: string | null
@@ -18,10 +27,7 @@ export default class TabelaFrete extends BaseModel {
   declare estado: string | null
 
   @column()
-  declare valor: number
-
-  @column()
-  declare prazoDias: number
+  declare complemento: string | null
 
   @column()
   declare ativo: boolean

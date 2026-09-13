@@ -2,140 +2,254 @@
 
 @slot('main')
 
-<div class="max-w-6xl mx-auto p-6">
+<main class="pt-28 pb-20 px-6 md:px-12 max-w-screen-2xl mx-auto">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-12">
 
-  <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-    <div class="md:col-span-2">
-      <h2 class="text-xl font-medium mb-4">
-        Itens do Pedido
-      </h2>
+        <div class="lg:col-span-8 space-y-12">
+            <form action="{{route('pedidos.finalizar')}}" method="POST" id="formCheckout">
+                {{csrfField()}}
 
-      @each(item in carrinho)
-      <div class="flex gap-4 items-start bg-white rounded-lg  p-4 mb-4">
+                <!-- Section 1: Delivery Address -->
+                <section class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700" id="delivery-section">
+                    <div>
+                        <h2 class="text-3xl font-headline font-extrabold tracking-tight mb-2">Onde vamos entregar seus
+                            produtos?</h2>
+                        <!-- <p class="text-on-surface-variant">We'll ensure your pets receive their curated essentials with
+                        care.</p> -->
+                    </div>
+                    <div class="bg-surface-container-low p-8 rounded-lg space-y-6">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">CEP</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="00000-000" type="text" id="cep" name="cep" value="{{usuario.cep}}"
+                                    required />
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Logradouro</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="Rua das Flores" type="text" id="logradouro" name="logradouro"
+                                    value="{{usuario.logradouro}}" required />
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Bairro</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="Bairro Primavera" type="text" id="bairro" name="bairro"
+                                    value="{{usuario.bairro}}" required />
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Estado</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="RJ" type="text" id="estado" name="estado" value="{{usuario.estado}}"
+                                    required />
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Cidade</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="Nova Iguaçu" type="text" id="cidade" name="cidade"
+                                    value="{{usuario.cidade}}" required />
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Número</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="123" type="text" id="numero" name="numero" value="{{usuario.numero}}"
+                                    required />
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Complemento</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="" type="text" id="complemento" name="complemento" />
+                            </div>
+                        </div>
+                    </div>
+                </section>
+                <!-- Section 2: Payment Method -->
+                <section class="space-y-8" id="payment-section">
+                    <div>
+                        <h2 class="text-3xl font-headline font-extrabold tracking-tight mb-2">Selecione o Método de
+                            Pagamento</h2>
+                        <!--<p class="text-on-surface-variant">Choose the most convenient way for you to pay securely.</p>-->
+                    </div>
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <!-- Credit Card Option 
+                    <button
+                        class="payment-tab group bg-surface-container-lowest border-2 border-primary p-6 rounded-lg text-left transition-all hover:bg-primary/5 active:scale-95"
+                        id="tab-card" onclick="switchPayment('card')">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="material-symbols-outlined text-primary text-3xl">credit_card</span>
+                            <div class="w-5 h-5 rounded-full border-2 border-primary flex items-center justify-center">
+                                <div class="w-2.5 h-2.5 rounded-full bg-primary"></div>
+                            </div>
+                        </div>
+                        <p class="font-headline font-bold text-on-surface">Credit Card</p>
+                        <p class="text-xs text-on-surface-variant mt-1">Up to 12 installments</p>
+                    </button>-->
+                        <!-- PIX Option -->
 
-        <img src="/public/images/uploads/produtos/{{ item.imagem }}" alt="{{ item.nome }}"
-          class="w-24 h-24 object-cover rounded-md" />
+                        <button type="button"
+                            class="mb-8 cursor-pointer payment-tab group bg-surface-container-lowest border-2 border-primary p-6 rounded-lg text-left transition-all hover:bg-primary/5 active:scale-95"
+                            id="tab-pix" onclick="switchPayment('pix')">
+                            <div class="flex justify-end items-start mb-4">
+                                <div
+                                    class=" w-5 h-5 rounded-full border-2 border-primary flex items-center justify-center">
+                                    <div class="w-2.5 h-2.5 rounded-full bg-primary"></div>
+                                </div>
+                            </div>
+                            <img src="/images/pix.png" class="w-35 h-auto" />
+                        </button>
 
-        <div class="flex-1">
-          <h3 class="font-semibold text-lg">
-            {{ item.nome }}
-          </h3>
-          <p class="text-sm text-gray-600">
-            Quantidade: {{ item.quantidade }}
-          </p>
-          <p class="text-sm text-gray-600">
-            R$ {{ item.preco }} cada
-          </p>
-          <p class="mt-2 font-medium">
-            Subtotal: R$ {{ item.subtotal.toFixed(2) }}
-          </p>
+                    </div>
+                    <!-- Card Form Container 
+                <div class="payment-content bg-surface-container-low p-8 rounded-lg space-y-6" id="payment-card">
+                    <div class="space-y-6">
+                        <div class="space-y-2">
+                            <label class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Card
+                                Number</label>
+                            <div class="relative">
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="0000 0000 0000 0000" type="text" />
+                                <div class="absolute right-4 top-1/2 -translate-y-1/2 flex gap-1">
+                                    <div class="w-8 h-5 bg-surface-variant rounded-sm"></div>
+                                    <div class="w-8 h-5 bg-surface-variant rounded-sm"></div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-6">
+                            <div class="md:col-span-2 space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Full
+                                    Name on Card</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="JOHN DOE" type="text" />
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Expiry
+                                    Date</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="MM/YY" type="text" />
+                            </div>
+                            <div class="space-y-2">
+                                <label
+                                    class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">CVV</label>
+                                <input
+                                    class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
+                                    placeholder="123" type="text" />
+                            </div>
+                        </div>
+                    </div>
+                </div> -->
+                    <!-- PIX Container -->
+                    <!--
+                <div class="payment-content bg-surface-container-low p-8 rounded-lg text-center space-y-6"
+                    id="payment-pix">
+                    <div class="bg-surface-container-lowest p-6 inline-block rounded-lg shadow-sm">
+                        <div
+                            class="w-48 h-48 bg-slate-100 flex items-center justify-center border-2 border-dashed border-outline-variant rounded-sm mx-auto relative overflow-hidden">
+                            <span class="material-symbols-outlined text-4xl text-outline-variant">qr_code_2</span>
+                            <div class="absolute inset-0 bg-gradient-to-tr from-primary/5 to-transparent"></div>
+                        </div>
+                    </div>
+                    <div class="max-w-md mx-auto">
+                        <p class="font-headline font-bold text-lg mb-2">QR Code Indisponível temporariamente
+                        </p>
+                        <!--<p class="text-on-surface-variant text-sm mb-6">Abra o aplicativo do seu banco, selecione PIX e
+                            escaneie o código acima.</p>-->
+
         </div>
-      </div>
-      @end
-
-      <div>
-        <span class="text-lg font-medium mb-4">
-          Forma de Pagamento
-        </span>
-        <div class="mt-2">
-          <label class="inline-flex items-center">
-            <input type="radio" name="pagamento" value="pix" checked class="cursor-pointer form-radio text-black">
-          </label>
-          <!-- Futuras formas de pagamento podem ser adicionadas aqui -->
-
-          <img src="/public/images/pix.png" class="w-36 inline-block ml-2" alt="Pix" />
-        </div>
-      </div>
-
-
-
-      <div class="mt-8">
-
-
-        <h2 class="text-lg font-medium ">
-          Endereço de Entrega
-        </h2>
-        <div class="mt-3 text-sm p-2 w-fit bg-gray-100 mb-3">
-          <p>
-            {{ usuario.logradouro }}, {{ usuario.numero }}
-          </p>
-          <p>
-            {{ usuario.bairro }} - {{ usuario.cidade }}/{{ usuario.estado }}
-          </p>
-          <p>
-            CEP: {{ usuario.cep }}
-          </p>
-        </div>
-        <a href="{{ route('profile.edit') }}">
-
-          @button(
-          {
-          text:'alterar endereço',
-          variant:'secundario'
-          }
-          )
-          @end
-        </a>
-
-      </div>
-
-
-      <form action="{{ route('pedidos.finalizar') }}" method="POST" id="formCheckout" class="mt-1">
-        {{ csrfField() }}
-
-        <!--<h3 class="text-lg font-medium mb-2">
-          Observações (opcional)
-        </h3>
-        <textarea name="observacoes" rows="4" placeholder="Ex: Deixar com porteiro, bater palmas..."
-          class="w-full border p-3 "></textarea> -->
-
-        <div class="sticky top-24">
-          <div class="bg-white rounded-lg p-5">
-            <h2 class="text-lg font-semibold mb-4">
-              Resumo
-            </h2>
-
-            <div class="flex justify-between text-gray-700 mb-2">
-              <span>Subtotal:</span>
-              <span class="font-medium">R$ {{ subtotal.toFixed(2) }}</span>
-            </div>
-
-
-            <div class="flex justify-between text-gray-700 mb-2">
-              <span>Frete:</span>
-              <span class="font-medium">R$ {{ frete.toFixed(2) }}</span>
-            </div>
-
-            <div class="border-t pt-3 mt-3 flex justify-between items-center">
-              <span class="text-lg font-semibold">Total:</span>
-              <span class="text-xl font-bold text-indigo-600">R$ {{ total.toFixed(2) }}</span>
-            </div>
-          </div>
-        </div>
-
-
-
-
-
-        <div class="mt-1">
-          @button(
-          {
-          text:'finalizar pedido',
-          type:'submit'
-          }
-          )
-          @end
-
-
-        </div>
-      </form>
     </div>
 
 
-  </div>
-</div>
+    </section>
 
+    </div>
+    <!-- Right Column: Order Summary -->
+    <div class="lg:col-span-4">
+        <div class="sticky top-28 space-y-6">
+            <div class="bg-surface-container-lowest rounded-lg p-8 shadow-sm border border-outline-variant/10">
+                <h3 class="text-xl font-headline font-extrabold mb-8">Resumo do Pedido</h3>
+                <!-- Item List -->
 
+                @each(item in carrinho)
+
+                <div class="space-y-6 mb-8">
+
+                    <div class="flex gap-4">
+                        <div class="w-20 h-20 bg-surface-container-low rounded overflow-hidden flex-shrink-0">
+                            <img class="w-full h-full object-cover"
+                                alt="Close-up studio shot of premium organic salmon-flavored dog kibble in a minimalist ceramic bowl, soft warm lighting, high-end commercial pet photography, vibrant blue and energetic orange accents in the background."
+                                src="/public/images/uploads/produtos/{{ item.imagem }}" />
+                        </div>
+                        <div class="flex-grow">
+                            <p class="font-headline font-bold text-sm leading-tight"> {{item.nome}}
+                                @if(item.tipo)
+                                {{item.tipo}}
+                                @end
+                                ({{item.peso}}kg)</p>
+                            <p class="text-xs text-on-surface-variant mt-1">Qtd: {{item.quantidade}}</p>
+                            <p class="font-bold text-primary mt-1">R$ {{item.preco.replace('.', ',')}}
+                            </p>
+                        </div>
+                    </div>
+                    @end
+
+                </div>
+                <!-- Price Breakdown -->
+                <div class="space-y-4 pt-6 border-t border-outline-variant/20">
+                    <div class="flex justify-between text-sm text-on-surface-variant">
+                        <span>Subtotal</span>
+                        <span>R${{subtotal.toFixed(2).replace('.', ',')}}</span>
+                    </div>
+                    <div class="flex justify-between text-sm text-on-surface-variant">
+                        <span>Frete</span>
+                        <span>GRÁTIS</span>
+                    </div>
+                    <div class="flex justify-between pt-4 text-xl font-headline font-black text-on-surface">
+                        <span>Total</span>
+                        <span class="text-primary">R${{total.toFixed(2).replace('.', ',')}}</span>
+                    </div>
+                </div>
+                <!-- Promo Code 
+                    <div class="mt-8 pt-6 border-t border-outline-variant/20">
+                        <div class="relative">
+                            <input
+                                class="w-full bg-surface-container-low border-none rounded-full px-4 py-3 text-sm pr-20 input-focus-ring"
+                                placeholder="código promocional" type="text" />
+                            <button
+                                class="absolute right-2 top-1/2 -translate-y-1/2 text-primary font-bold text-sm px-3">Aplicar</button>
+                        </div> -->
+            </div>
+
+            <div
+                class=" pt-8 flex flex-col md:flex-row items-center justify-between gap-6 border-t border-outline-variant/20">
+                <button type="submit"
+                    class="cursor-pointer w-full md:w-auto bg-gradient-to-r from-primary to-primary-container text-on-primary px-12 py-5 rounded-full font-headline font-bold text-lg shadow-lg hover:scale-[1.02] active:scale-95 transition-all">
+                    Finalizar Pedido
+                </button>
+            </div>
+            </form>
+        </div>
+    </div>
+    </div>
+    </div>
+</main>
 
 @end
 @end

@@ -1,42 +1,265 @@
-@component('components/layout/app', { title: "Perfil" })
+@layout.app({title:'Meu Perfil'})
 @slot('main')
-<div class="flex justify-center ">
 
-  <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-6 w-full sm:w-auto">
-    @if(usuario.fotoPerfil)
+<main
+    class="flex-grow max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 py-8 md:py-12 flex flex-col md:flex-row gap-8 lg:gap-12">
 
-    <img src="/public/images/uploads/usuarios/{{ auth.user.fotoPerfil }}" alt="Imagem de Perfil {{ usuario.nome }}"
-      class="w-60 h-60 sm:w-55 sm:h-55 rounded-xl object-cover flex-shrink-0" />
-    @else
-    <img src="https://placehold.co/150" alt="Imagem de Perfil {{ usuario.nome }}"
-      class="w-50 h-50 sm:w-40 sm:h-40 rounded-xl object-cover flex-shrink-0" />
-    @endif
+    <div class="flex-grow max-w-3xl space-y-8">
+        <div class="mb-2">
+            <h1 class="font-headline font-bold text-3xl md:text-4xl text-on-surface tracking-tight">Detalhes da Conta
+            </h1>
+            <!--<p class="text-on-surface-variant mt-2 text-lg">Gerencie sua informação pessoal your personal information and pet profiles to
+                receive tailored recommendations.</p>-->
+        </div>
+        <!-- Section 1: Personal Information -->
+        <form method="POST" action="{{route('profile.update')}}" enctype="multipart/form-data">
+            {{csrfField()}}
 
-    <div class="text-center sm:text-left flex-1">
-      <p class="font-bold text-gray-900 text-lg sm:text-xl">
-        {{ usuario.nome }}
-      </p>
+            <section class="bg-surface-container-lowest rounded-DEFAULT p-6 md:p-8 ambient-shadow ghost-border">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="font-headline font-semibold text-xl text-on-surface">Informações pessoais</h2>
+                </div>
+                <div class="flex flex-col md:flex-row gap-8 items-start mb-8">
 
-      <p class="mt-2 text-sm sm:text-base text-gray-700">
-        {{ usuario.email }}<br />
-        {{ usuario.telefone || 'Telefone não informado' }}<br />
-        {{ usuario.logradouro || 'Não informado' }}, {{ usuario.numero || 'Nº não informado' }}.<br />
-        {{ usuario.bairro || 'Bairro não informado' }}, {{ usuario.cidade || 'Cidade não informada' }} -
-        {{ usuario.estado || 'Estado não informado' }}<br />{{ usuario.cep || 'CEP não informado' }}
-      </p>
-      <div class="mt-4 flex justify-center sm:justify-start">
-        <a href="{{ route('profile.edit') }}">
-          @button({
-          text:"editar perfil"
-          })
-          @end
-        </a>
+                    <div class="relative group">
+                        @if(auth.user.fotoPerfil)
+                        <img id="preview" alt="Foto de Perfil"
+                            class="w-24 h-24 rounded-full object-cover border-4 border-surface-container-lowest shadow-sm"
+                            src="/public/images/uploads/usuarios/{{auth.user.fotoPerfil}}" />
 
-      </div>
+                        <label for="foto_perfil" class="cursor-pointer absolute bottom-0 right-0 bg-surface-container-lowest rounded-full p-2
+                                            shadow-md hover:scale-105
+                                            transition-transform text-primary border border-outline-variant/20">
+                            <span class="material-symbols-outlined text-sm" data-icon="photo_camera">photo_camera</span>
+
+                        </label>
+                        <input type="file" id="foto_perfil" name="foto_perfil"
+                            accept="image/png, image/jpeg, image/webp" class="hidden" />
+                        @else
+
+                        <img id="preview" alt="Foto de Perfil"
+                            class="w-24 h-24 rounded-full object-cover border-4 border-surface-container-lowest shadow-sm"
+                            src="https://placehold.co/400" />
+
+                        <label for="foto_perfil" class="cursor-pointer absolute bottom-0 right-0 bg-surface-container-lowest rounded-full p-2
+                        shadow-md hover:scale-105
+                        transition-transform text-primary border border-outline-variant/20">
+                            <span class="material-symbols-outlined text-sm" data-icon="photo_camera">photo_camera</span>
+
+                        </label>
+                        <input type="file" id="foto_perfil" name="foto_perfil"
+                            accept="image/png, image/jpeg, image/webp" class="hidden" />
+                        @end
+
+                    </div>
+                    <div class="flex-grow space-y-1">
+                        <h3 class="font-medium text-on-surface">Foto do perfil</h3>
+                        <p class="text-sm text-on-surface-variant">Nós recomendamos uma imagem de no máximo 2MB.
+                            Formato JPG ou PNG.</p>
+                        <!--<div class="pt-2 space-x-3">
+                        <button
+                            class="cursor-pointer text-sm font-medium text-error hover:text-on-error-container transition-colors">Remover</button>
+                    </div>-->
+                    </div>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Nome
+                            Completo</label>
+                        <input for="nome" id="nome" name="nome"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="Fulano Sicrano Beltrano" type="text" value="{{auth.user.nome}}" />
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Endereço
+                            de e-mail
+                        </label>
+                        <input disabled="true"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="seu@email.com" type="email" value="{{auth.user.email}}" />
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Número
+                            de Telefone</label>
+                        <input for="telefone" id="telefone" name="telefone"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="(21) 00000-0000" type="tel" value="{{auth.user.telefone}}" />
+                    </div>
+                </div>
+            </section>
+            <!--
+        <section class="bg-surface-container-lowest rounded-DEFAULT p-6 md:p-8 ambient-shadow ghost-border">
+            <div class="flex items-center justify-between mb-6">
+                <h2 class="font-headline font-semibold text-xl text-on-surface">Alterar Senha</h2>
+            </div>
+
+            <form class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div class="space-y-2">
+                    <label
+                        class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Senha
+                        Atual</label>
+                    <input
+                        class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                        placeholder="********" type="password" />
+                </div>
+
+                <div class="space-y-2">
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">
+                            Nova Senha
+                        </label>
+                        <input
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="********" type="password" />
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">
+                            Repita a Nova Senha
+                        </label>
+                        <input
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="********" type="password" />
+                    </div>
+                </div>
+
+            </form>
+        </section>
+-->
+
+            <!--
+        <section
+            class="bg-surface-container-lowest rounded-DEFAULT p-6 md:p-8 ambient-shadow ghost-border relative overflow-hidden">
+
+            <div
+                class="absolute -right-16 -top-16 w-32 h-32 bg-secondary-fixed rounded-full opacity-20 blur-2xl pointer-events-none">
+            </div>
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <h2 class="font-headline font-semibold text-xl text-on-surface">Endereço de Entrega</h2>
+                    <p class="text-sm text-on-surface-variant mt-1">Manage where your pet's deliveries are sent.</p>
     </div>
+    <button
+        class="flex items-center space-x-1 text-primary hover:text-primary-container font-medium text-sm transition-colors group">
+        <span class="material-symbols-outlined text-sm group-hover:scale-110 transition-transform"
+            data-icon="add">add</span>
+        <span>Add New</span>
+    </button>
+    </div>
+    <div
+        class="bg-surface-container-low rounded-DEFAULT p-5 flex justify-between items-start border border-outline-variant/10">
+        <div class="flex space-x-4">
+            <div
+                class="mt-1 text-primary bg-primary-fixed w-10 h-10 flex items-center justify-center rounded-full shrink-0">
+                <span class="material-symbols-outlined" data-icon="home" data-weight="fill"
+                    style="font-variation-settings: 'FILL' 1;">home</span>
+            </div>
+            <div>
+                <div class="flex items-center space-x-3 mb-1">
+                    <h3 class="font-headline font-semibold text-on-surface">Casa</h3>
+                    <span
+                                class="bg-secondary-container text-on-secondary-container font-label text-[10px] px-2 py-0.5 rounded-full uppercase tracking-widest">Default</span>
+    </div>
+    <p class="text-on-surface-variant text-sm leading-relaxed">
+        {{auth.user.nome}}<br />
+        {{auth.user.logradouro}}, {{auth.user.numero}}<br />
+        {{auth.user.bairro}}, {{auth.user.cidade}} - {{auth.user.estado}} <br />
+        {{auth.user.cep}}
+    </p>
+    </div>
+    </div>
+    <button
+        class="cursor-pointer p-2 text-on-surface-variant hover:text-secondary hover:bg-surface-container rounded-full transition-all">
+        <span class="material-symbols-outlined" data-icon="edit">edit</span>
+    </button>
+    </div>
+    </section>
+    -->
+            <section class="bg-surface-container-lowest rounded-DEFAULT p-6 md:p-8 ambient-shadow ghost-border">
+                <div class="flex items-center justify-between mb-6">
+                    <h2 class="font-headline font-semibold text-xl text-on-surface">Endereço de Entrega</h2>
+                </div>
 
-  </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">CEP</label>
+                        <input for="cep" id="cep" name="cep"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="00000-000" type="text" value="{{auth.user.cep}}" />
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Logradouro</label>
+                        <input for="logradouro" id="logradouro" name="logradouro"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="Rua das Flores" type="text" value="{{auth.user.logradouro}}" />
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Número
+                        </label>
+                        <input for="numero" id="numero" name="numero"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="00" type="number" value="{{auth.user.numero}}" />
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Bairro</label>
+                        <input for="bairro" id="bairro" name="bairro"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="Bairro Primavera" type="text" value="{{auth.user.bairro}}" />
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Cidade</label>
+                        <input for="cidade" id="cidade" name="cidade"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="Cidade da Primavera" type="text" value="{{auth.user.cidade}}" />
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Estado</label>
+                        <input for="estado" id="estado" name="estado"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="RJ" type="text" value="{{auth.user.estado}}" />
+                    </div>
+                </div>
+            </section>
+            <div
+                class="pt-8 pb-12 flex flex-col sm:flex-row justify-end items-center gap-4 border-t border-surface-container-high">
+                <button type="submit"
+                    class="cursor-pointer w-full sm:w-auto bg-primary text-on-primary px-8 py-3 rounded-full font-medium shadow-lg hover:shadow-xl hover:scale-[1.02] transition-all flex items-center justify-center space-x-2">
+                    <span>Salvar Mudanças</span>
+                </button>
+            </div>
+    </div>
+    </form>
+</main>
 
-</div>
+<script>
+    const imagemInput = document.getElementById("foto_perfil");
+
+    const preview = document.getElementById("preview");
+
+    imagemInput.addEventListener("change", function () {
+        const file = this.files[0];
+        if (file) {
+            const reader = new FileReader();
+            reader.onload = function (e) {
+                preview.src = e.target.result;
+                preview.style.display = "block";
+            };
+            reader.readAsDataURL(file);
+        } else {
+            preview.src = "";
+            preview.style.display = "none";
+        }
+    });
+</script>
 @end
 @end

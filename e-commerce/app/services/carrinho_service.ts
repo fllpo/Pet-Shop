@@ -7,12 +7,13 @@ export interface ItemCarrinho {
   quantidade: number
   imagem: string | null
   subtotal: number
+  tipo: string | null
+  peso: number | null
 }
 
 export class CarrinhoService {
   private produtoService = new ProdutoService()
 
-  // Obter carrinho da sessão
   obterCarrinho(session: any): ItemCarrinho[] {
     if (!session) return []
     try {
@@ -22,7 +23,6 @@ export class CarrinhoService {
     }
   }
 
-  // Adicionar produto ao carrinho
   async adicionar(session: any, produto_id: string, quantidade: number = 1) {
     const produto = await this.produtoService.buscarPorID(produto_id)
 
@@ -38,15 +38,15 @@ export class CarrinhoService {
     const itemExistente = carrinho.find((item) => item.produto_id === produto_id)
 
     if (itemExistente) {
-      // Atualizar quantidade
       itemExistente.quantidade += quantidade
       itemExistente.subtotal = itemExistente.quantidade * itemExistente.preco
     } else {
-      // Adicionar novo item
       carrinho.push({
         produto_id: produto.id,
         nome: produto.nome,
         preco: produto.preco_pix,
+        tipo: produto.tipo,
+        peso: produto.peso_saco,
         quantidade: quantidade,
         imagem: produto.imagem,
         subtotal: produto.preco_pix * quantidade,
@@ -62,7 +62,6 @@ export class CarrinhoService {
     if (quantidade <= 0) {
       throw new Error('Quantidade deve ser maior que zero')
     }
-    console.log('Atualizando quantidade no carrinho:', produto_id, quantidade)
     const produto = await this.produtoService.buscarPorID(produto_id)
 
     if (!produto) {

@@ -20,6 +20,15 @@ export default class PedidoItem extends BaseModel {
   declare produtoNome: string
 
   @column()
+  declare produtoTipo: string
+
+  @column()
+  declare produtoPeso: number
+
+  @column()
+  declare produtoImagem: string
+
+  @column()
   declare precoUnitario: number
 
   @column()

@@ -16,6 +16,9 @@ export default class extends BaseSchema {
 
       // Snapshot dos dados do produto no momento da compra
       table.string('produto_nome').notNullable()
+      table.string('produto_tipo').nullable()
+      table.decimal('produto_peso', 10, 2).nullable()
+      table.string('produto_imagem').nullable()
       table.decimal('preco_unitario', 10, 2).notNullable()
       table.integer('quantidade').notNullable()
       table.decimal('subtotal', 10, 2).notNullable()

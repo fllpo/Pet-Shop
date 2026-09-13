@@ -71,10 +71,7 @@ export class ProdutoService {
 
   private async deletarImagemProduto(nomeArquivo: string): Promise<void> {
     try {
-      const caminhoImagem = path.join(
-        app.makePath('public/images/uploads/produtos'),
-        nomeArquivo
-      )
+      const caminhoImagem = path.join(app.makePath('public/images/uploads/produtos'), nomeArquivo)
       await fs.unlink(caminhoImagem)
     } catch (error) {
       console.error(`Erro ao deletar imagem ${nomeArquivo}:`, error)
