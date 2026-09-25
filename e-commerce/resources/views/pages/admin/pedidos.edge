@@ -81,7 +81,7 @@
                 <p class="font-bold text-sm text-on-surface">{{pedido.nomeUsuario}}</p>
                 @each (item in pedido.itens)
                 <p class="text-xs text-on-surface-variant">
-                    {{item.quantidade}}x {{item.produtoNome}}
+                    {{item.quantidade}}x {{item.produtoMarca}}
                     @if (item.produtoTipo)
                     {{item.produtoTipo}}
                     @end
@@ -152,7 +152,7 @@
                                     <p class="font-bold text-sm text-on-surface">{{pedido.nomeUsuario}}</p>
                                     @each (item in pedido.itens)
                                     <p class="text-xs text-on-surface-variant">{{item.quantidade}}x
-                                        {{item.produtoNome}}
+                                        {{item.produtoMarca}}
                                         @if (item.produtoTipo)
                                         {{item.produtoTipo}}
                                         @end

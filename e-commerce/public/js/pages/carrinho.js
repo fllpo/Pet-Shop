@@ -20,7 +20,7 @@ export async function adicionarAoCarrinho(produto) {
     const data = await response.json();
 
     if (response.ok) {
-      //Toast.addedToCart(nomeProduto, tipoProduto, precoProduto, imagemProduto, 1);
+      Toast.addedToCart(produto.marca, produto.tipo, produto.preco, produto.imagem, 1);
       atualizarCarrinho();
     } else {
       console.error('Erro ao adicionar ao carrinho:', error);
@@ -28,7 +28,7 @@ export async function adicionarAoCarrinho(produto) {
     }
   } catch (error) {
     console.error('Erro na requisição:', error);
-    //Toast.error("Erro ao adicionar ao carrinho");
+    Toast.error("Erro ao adicionar ao carrinho");
   }
 }
 
@@ -57,17 +57,3 @@ async function atualizarCarrinho() {
   }
 }
 
-
-document.querySelectorAll(".add-cart").forEach(botao => {
-  botao.addEventListener("click", () => {
-    const produto = {
-      id: botao.dataset.id,
-      nome: botao.dataset.nome,
-      tipo: botao.dataset.tipo,
-      preco: Number(botao.dataset.preco),
-      imagem: botao.dataset.imagem
-    };
-
-    adicionarAoCarrinho(produto);
-  });
-});

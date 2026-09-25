@@ -9,7 +9,7 @@
             <form action="{{route('pedidos.finalizar')}}" method="POST" id="formCheckout">
                 {{csrfField()}}
 
-                <!-- Section 1: Delivery Address -->
+
                 <section class="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700" id="delivery-section">
                     <div>
                         <h2 class="text-3xl font-headline font-extrabold tracking-tight mb-2">Onde vamos entregar seus
@@ -24,8 +24,8 @@
                                     class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">CEP</label>
                                 <input
                                     class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
-                                    placeholder="00000-000" type="text" id="cep" name="cep" value="{{usuario.cep}}"
-                                    required />
+                                    placeholder="00000-000" type="text" id="cep" name="cep"
+                                    value="{{endereco?.cep ?? ''}}" required />
                             </div>
                             <div class="space-y-2">
                                 <label
@@ -33,7 +33,7 @@
                                 <input
                                     class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
                                     placeholder="Rua das Flores" type="text" id="logradouro" name="logradouro"
-                                    value="{{usuario.logradouro}}" required />
+                                    value="{{endereco?.logradouro??''}}" required />
                             </div>
                             <div class="space-y-2">
                                 <label
@@ -41,15 +41,15 @@
                                 <input
                                     class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
                                     placeholder="Bairro Primavera" type="text" id="bairro" name="bairro"
-                                    value="{{usuario.bairro}}" required />
+                                    value="{{endereco?.bairro ?? ''}}" required />
                             </div>
                             <div class="space-y-2">
                                 <label
                                     class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Estado</label>
                                 <input
                                     class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
-                                    placeholder="RJ" type="text" id="estado" name="estado" value="{{usuario.estado}}"
-                                    required />
+                                    placeholder="RJ" type="text" id="estado" name="estado"
+                                    value="{{endereco?.estado ?? ''}}" required />
                             </div>
                             <div class="space-y-2">
                                 <label
@@ -57,22 +57,23 @@
                                 <input
                                     class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
                                     placeholder="Nova Iguaçu" type="text" id="cidade" name="cidade"
-                                    value="{{usuario.cidade}}" required />
+                                    value="{{endereco?.cidade ?? ''}}" required />
                             </div>
                             <div class="space-y-2">
                                 <label
                                     class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Número</label>
                                 <input
                                     class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
-                                    placeholder="123" type="text" id="numero" name="numero" value="{{usuario.numero}}"
-                                    required />
+                                    placeholder="123" type="text" id="numero" name="numero"
+                                    value="{{endereco?.numero ?? ''}}" required />
                             </div>
                             <div class="space-y-2">
                                 <label
                                     class="text-xs font-label uppercase tracking-wider text-on-surface-variant ml-1">Complemento</label>
                                 <input
                                     class="w-full bg-surface-container-lowest border-none rounded-sm px-4 py-3 text-on-surface placeholder:text-outline-variant input-focus-ring transition-all"
-                                    placeholder="" type="text" id="complemento" name="complemento" />
+                                    placeholder="" type="text" id="complemento" name="complemento"
+                                    value="{{endereco?.complemento ?? ''}}" />
                             </div>
                         </div>
                     </div>
@@ -194,13 +195,15 @@
                     <div class="flex gap-4">
                         <div class="w-20 h-20 bg-surface-container-low rounded overflow-hidden flex-shrink-0">
                             <img class="w-full h-full object-cover"
-                                alt="Close-up studio shot of premium organic salmon-flavored dog kibble in a minimalist ceramic bowl, soft warm lighting, high-end commercial pet photography, vibrant blue and energetic orange accents in the background."
                                 src="/public/images/uploads/produtos/{{ item.imagem }}" />
                         </div>
                         <div class="flex-grow">
-                            <p class="font-headline font-bold text-sm leading-tight"> {{item.nome}}
+                            <p class="font-headline font-bold text-sm leading-tight"> {{item.marca}}
                                 @if(item.tipo)
                                 {{item.tipo}}
+                                @end
+                                @if(item.sabor)
+                                {{item.sabor}}
                                 @end
                                 ({{item.peso}}kg)</p>
                             <p class="text-xs text-on-surface-variant mt-1">Qtd: {{item.quantidade}}</p>

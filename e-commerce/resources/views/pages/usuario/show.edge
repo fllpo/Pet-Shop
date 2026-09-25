@@ -190,14 +190,14 @@
                             class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">CEP</label>
                         <input for="cep" id="cep" name="cep"
                             class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
-                            placeholder="00000-000" type="text" value="{{auth.user.cep}}" />
+                            placeholder="00000-000" type="text" value="{{endereco?.cep ??''}}" />
                     </div>
                     <div class="space-y-2">
                         <label
                             class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Logradouro</label>
                         <input for="logradouro" id="logradouro" name="logradouro"
                             class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
-                            placeholder="Rua das Flores" type="text" value="{{auth.user.logradouro}}" />
+                            placeholder="Rua das Flores" type="text" value="{{endereco?.logradouro ??''}}" />
                     </div>
                     <div class="space-y-2">
                         <label
@@ -205,28 +205,35 @@
                         </label>
                         <input for="numero" id="numero" name="numero"
                             class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
-                            placeholder="00" type="number" value="{{auth.user.numero}}" />
+                            placeholder="00" type="text" value="{{endereco?.numero ?? ''}}" />
                     </div>
                     <div class="space-y-2">
                         <label
                             class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Bairro</label>
                         <input for="bairro" id="bairro" name="bairro"
                             class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
-                            placeholder="Bairro Primavera" type="text" value="{{auth.user.bairro}}" />
+                            placeholder="Bairro Primavera" type="text" value="{{endereco?.bairro ?? ''}}" />
                     </div>
                     <div class="space-y-2">
                         <label
                             class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Cidade</label>
                         <input for="cidade" id="cidade" name="cidade"
                             class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
-                            placeholder="Cidade da Primavera" type="text" value="{{auth.user.cidade}}" />
+                            placeholder="Cidade da Primavera" type="text" value="{{endereco?.cidade ??''}}" />
                     </div>
                     <div class="space-y-2">
                         <label
                             class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Estado</label>
                         <input for="estado" id="estado" name="estado"
                             class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
-                            placeholder="RJ" type="text" value="{{auth.user.estado}}" />
+                            placeholder="RJ" type="text" value="{{endereco?.estado ?? '' }}" />
+                    </div>
+                    <div class="space-y-2">
+                        <label
+                            class="block font-label text-sm font-medium text-on-surface-variant uppercase tracking-wider">Complemento</label>
+                        <input for="complemento" id="complemento" name="complemento"
+                            class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-colors text-on-surface"
+                            placeholder="" type="text" value="{{endereco?.complemento ?? '' }}" />
                     </div>
                 </div>
             </section>

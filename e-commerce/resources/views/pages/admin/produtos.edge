@@ -98,7 +98,8 @@
 
             @each (produto in produtos)
 
-            <tr class="produto-item hover:bg-surface-container-low/30 transition-colors" data-nome="{{ produto.nome }}">
+            <tr class="produto-item hover:bg-surface-container-low/30 transition-colors"
+              data-marca="{{ produto.marca }}">
 
               <!-- Produto -->
               <td class="px-6 py-4">
@@ -108,14 +109,14 @@
                   <div class="w-24 h-24 p-1 overflow-hidden">
 
                     <img class="w-full h-full object-cover" src="/public/images/uploads/produtos/{{produto.imagem}}"
-                      alt="{{produto.nome}}" />
+                      alt="{{produto.marca}}" />
 
                   </div>
 
                   <div>
 
                     <p class="nome-produto font-bold text-on-surface">
-                      {{produto.nome}}
+                      {{produto.marca}}
                     </p>
 
                     @if (produto.tipo)
@@ -249,7 +250,7 @@
 
         @each (produto in produtos)
 
-        <div class="produto-card p-4" data-nome="{{ produto.nome }}">
+        <div class="produto-card p-4" data-marca="{{ produto.marca }}">
 
           <div class="flex gap-4">
 
@@ -257,7 +258,7 @@
             <!-- Imagem -->
             <div class="w-20 h-20 shrink-0 overflow-hidden rounded-lg">
 
-              <img src="/public/images/uploads/produtos/{{produto.imagem}}" alt="{{produto.nome}}"
+              <img src="/public/images/uploads/produtos/{{produto.imagem}}" alt="{{produto.marca}}"
                 class="w-full h-full object-cover" />
 
             </div>
@@ -272,7 +273,7 @@
 
                   <p class="nome-produto font-bold text-on-surface truncate">
 
-                    {{produto.nome}}
+                    {{produto.marca}}
 
                   </p>
 

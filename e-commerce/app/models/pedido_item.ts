@@ -17,7 +17,7 @@ export default class PedidoItem extends BaseModel {
   declare produtoId: string
 
   @column()
-  declare produtoNome: string
+  declare produtoMarca: string
 
   @column()
   declare produtoTipo: string

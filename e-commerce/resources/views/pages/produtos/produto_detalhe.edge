@@ -1,4 +1,4 @@
-@layout.app({title: produto.nome})
+@layout.app({title: produto.marca})
 
 @slot('main')
 
@@ -17,9 +17,8 @@
             @if(auth.isAuthenticated && !auth.user.isAdmin)
             <button
                 class="cursor-pointer add-cart absolute bottom-4 right-4 bg-primary hover:bg-primary-container transition text-white p-3 rounded-full shadow-xl"
-                data-id="{{ produto.id }}" data-nome="{{ produto.nome }}" data-tipo="{{ produto.tipo || '' }}"
-                data-preco="{{ produto.preco_pix }}"
-                data-imagem="/public/images/uploads/produtos/{{ produto.imagem }}">adicionar ao carrinho
+                data-id="{{ produto.id }}" data-marca="{{ produto.marca }}" data-tipo="{{ produto.tipo || '' }}"
+                data-preco="{{ produto.preco_pix }}" data-imagem="/public/images/uploads/produtos/{{ produto.imagem }}">
                 <span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
             </button>
             @endif
@@ -28,14 +27,23 @@
         <div class="space-y-8">
             <div>
                 <span
-                    class="text-secondary-container font-label text-[11px] font-bold uppercase tracking-[0.2em] mb-2 block">Ração</span>
+                    class="text-secondary-container font-label text-[11px] font-bold uppercase tracking-[0.2em] mb-2 block">{{produto.animal}}</span>
                 <h1 class="font-headline text-4xl font-extrabold text-on-surface tracking-tight leading-tight">
-                    {{produto.nome}}</h1>
+                    {{produto.marca}}</h1>
                 @if(produto.tipo)
-                <h2> {{produto.tipo}}</h2>
+                <h2> {{produto.tipo}}
+                    @if(produto.sabor)
+                    | {{produto.sabor}}
+                    @end
+                    @if(produto.fase)
+                    | {{produto.fase}}
+                    @end
+                </h2>
                 @end
-                <div class="flex items-center gap-2 mt-4 text-tertiary">
-                    <!--<div class="flex">
+
+
+                <!--<div class="flex items-center gap-2 mt-4 text-tertiary">
+                    <div class="flex">
                         <span class="material-symbols-outlined text-[18px]"
                             style="font-variation-settings: 'FILL' 1;">star</span>
                         <span class="material-symbols-outlined text-[18px]"
@@ -48,17 +56,18 @@
                             style="font-variation-settings: 'FILL' 1;">star_half</span>
                     </div>
                     <span class="text-sm font-medium text-on-surface-variant">(128 reviews)</span>
-                </div>-->
                 </div>
-                <div class="space-y-4">
 
-                    <div class="flex gap-4">
+            </div>-->
+                <div class="space-y-4 gap-2 mt-4">
+                    <div class="gap-4">
                         <button
-                            class="flex-1 py-3 px-4 rounded-lg bg-primary text-on-primary font-bold transition-all border-none">{{produto.peso_saco}}kg</button>
+                            class=" py-3 mb-3 px-4 rounded-lg bg-primary text-on-primary font-bold transition-all border-none">{{produto.peso_saco}}kg</button>
                     </div>
                 </div>
-                <div class="p-6 bg-surface-container-low rounded-lg space-y-4">
-                    <div class="flex items-center gap-4">
+
+                <div class="p-6 bg-surface-container-low rounded-lg">
+                    <div class=" gap-4">
                         <span
                             class="text-3xl font-headline font-black text-on-surface">R${{produto.preco_pix.replace('.',
                             ',')}}
@@ -88,8 +97,8 @@
                             <span class="text-xs font-bold text-on-surface uppercase">Entrega Rápida</span>
                             <span class="text-[10px] text-on-surface-variant">Chega em 1-2 horas</span>
                         </div>
-                    </div>-->
-                <!--<div class="w-px h-8 bg-outline-variant/20"></div>
+                    </div>
+                <div class="w-px h-8 bg-outline-variant/20"></div>
                 <div class="flex items-center gap-3">
                     <span class="material-symbols-outlined text-secondary text-2xl">verified_user</span>
                     <div class="flex flex-col">

@@ -6,7 +6,7 @@ document.querySelectorAll(".add-cart").forEach(botao => {
 
     const produto = {
       id: botao.dataset.id,
-      nome: botao.dataset.nome,
+      marca: botao.dataset.marca,
       tipo: botao.dataset.tipo,
       preco: Number(botao.dataset.preco),
       imagem: botao.dataset.imagem

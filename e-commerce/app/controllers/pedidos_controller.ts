@@ -1,26 +1,27 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { PedidoService } from '#services/pedido_service'
 import { CarrinhoService } from '#services/carrinho_service'
+import { EnderecoService } from '#services/endereco_service'
 
 export default class PedidosController {
   private pedidoService = new PedidoService()
   private carrinhoService = new CarrinhoService()
+  private enderecoService = new EnderecoService()
 
-  // Página de checkout
   async checkout({ view, session, auth }: HttpContext) {
     const carrinho = this.carrinhoService.obterCarrinho(session)
     const subtotal = this.carrinhoService.calcularTotal(carrinho)
-    const usuario = auth.user
+    const usuario = auth.user!
+    const endereco = await this.enderecoService.obterEndereco(usuario.id)
 
     if (carrinho.length === 0) {
       return view.render('pages/carrinho/vazio')
     }
 
-    // Calcular frete baseado no CEP do usuário
     let frete = 0
     //let prazoEntrega = 0
 
-    if (usuario?.cep) {
+    if (endereco?.cep) {
       const freteInfo = await this.pedidoService.calcularFrete(subtotal)
       if (freteInfo) {
         frete = freteInfo.valor
@@ -37,6 +38,7 @@ export default class PedidosController {
       //prazoEntrega,
       total,
       usuario,
+      endereco,
     })
   }
 

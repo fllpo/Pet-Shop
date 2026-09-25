@@ -156,7 +156,7 @@
       });
       const data = await response.json();
       if (response.ok) {
-        Toast.addedToCart(nomeProduto, tipoProduto, precoProduto, imagemProduto, 1);
+        //Toast.addedToCart(nomeProduto, tipoProduto, precoProduto, imagemProduto, 1);
         atualizarCarrinho();
       } else {
         Toast.error(data.message || "Erro ao adicionar ao carrinho");

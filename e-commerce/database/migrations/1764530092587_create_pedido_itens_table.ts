@@ -15,7 +15,7 @@ export default class extends BaseSchema {
         .onDelete('RESTRICT')
 
       // Snapshot dos dados do produto no momento da compra
-      table.string('produto_nome').notNullable()
+      table.string('produto_marca').notNullable()
       table.string('produto_tipo').nullable()
       table.decimal('produto_peso', 10, 2).nullable()
       table.string('produto_imagem').nullable()

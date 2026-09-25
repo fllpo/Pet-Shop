@@ -46,7 +46,7 @@
                   src="/public/images/uploads/produtos/{{ item.produtoImagem }}" />
               </div>
               <div class="flex-1">
-                <h3 class="font-bold text-lg text-on-surface">{{item.produtoNome}}</h3>
+                <h3 class="font-bold text-lg text-on-surface">{{item.produtoMarca}}</h3>
                 <p class="text-sm text-on-surface-variant mb-2">Peso: {{item.produtoPeso.replace('.', ',')}} kg</p>
                 <div class="flex justify-between items-center">
                   <span class="text-primary font-bold">R$ {{item.precoUnitario.replace('.', ',')}}</span>
@@ -98,7 +98,7 @@
                 {{pedido.enderecoBairro}} - {{pedido.enderecoCidade}}, {{pedido.enderecoEstado}}<br />
                 {{pedido.enderecoCep}}
                 <br><br>
-                {{pedido.enderecoComplemento}}
+                {{pedido.enderecoComplemento?? ''}}
               </p>
             </div>
             <div>

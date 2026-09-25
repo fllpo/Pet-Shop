@@ -8,7 +8,7 @@ export default class extends BaseSchema {
       table.increments('id')
 
       table
-        .string('usuario_id')
+        .uuid('usuario_id')
         .notNullable()
         .references('id')
         .inTable('usuarios')

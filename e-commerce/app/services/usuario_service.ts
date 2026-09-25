@@ -1,4 +1,5 @@
 import Usuario from '#models/usuario'
+import Endereco from '#models/endereco'
 import app from '@adonisjs/core/services/app'
 import { cuid } from '@adonisjs/core/helpers'
 import path from 'node:path'
@@ -60,14 +61,8 @@ export class UsuarioService {
     dados: {
       nome?: string
       telefone?: string
-      cep?: string
-      logradouro?: string
-      numero?: number
-      cidade?: string
-      estado?: string
       email?: string
       senha?: string
-      bairro?: string
       fotoPerfil?: string
     }
   ) {
@@ -78,6 +73,7 @@ export class UsuarioService {
     }
 
     usuario.merge(dados)
+
     await usuario.save()
 
     return usuario

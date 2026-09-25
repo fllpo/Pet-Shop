@@ -1,10 +1,14 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { UsuarioService } from '#services/usuario_service'
+import { EnderecoService } from '#services/endereco_service'
 import { criarUsuarioValidator } from '#validators/usuario'
 import app from '@adonisjs/core/services/app'
 import { cuid } from '@adonisjs/core/helpers'
+import Endereco from '#models/endereco'
+import { criarEnderecoValidator } from '#validators/endereco'
 export default class UsuariosController {
   private usuarioService = new UsuarioService()
+  private enderecoService = new EnderecoService()
 
   async signin({ view }: HttpContext) {
     return view.render('pages/usuario/cadastrar')
@@ -45,14 +49,14 @@ export default class UsuariosController {
       await this.usuarioService.criar({
         nome: dados.nome,
         telefone: dados.telefone,
-        cep: dados.cep,
-        logradouro: dados.logradouro,
-        numero: dados.numero,
-        cidade: dados.cidade,
-        estado: dados.estado,
+        //cep: dados.cep,
+        //logradouro: dados.logradouro,
+        //numero: dados.numero,
+        //cidade: dados.cidade,
+        //estado: dados.estado,
         email: dados.email,
         senha: dados.senha,
-        bairro: dados.bairro,
+        //bairro: dados.bairro,
         fotoPerfil: nomeImagem || undefined,
       })
       return response.redirect().toRoute('usuario.login')
@@ -63,36 +67,27 @@ export default class UsuariosController {
   }
 
   public async show({ auth, view }: HttpContext) {
-    const usuario = auth.user
-    return view.render('pages/profile/show', { usuario })
-  }
+    const usuario = auth.user!
+    const endereco = await this.enderecoService.obterEndereco(usuario.id)
 
-  public async edit({ auth, view }: HttpContext) {
-    const usuario = auth.user
-    return view.render('pages/profile/edit', { usuario })
+    return view.render('pages/usuario/show', { usuario, endereco })
   }
 
   public async update({ auth, request, response, session }: HttpContext) {
-    const usuarioId = auth.user!.id
+    const usuario = auth.user!
 
-    const data = request.only([
-      'nome',
-      'email',
-      'telefone',
-      'logradouro',
-      'numero',
-      'bairro',
-      'cidade',
-      'estado',
-      'cep',
-    ])
-
-    const dadosParaAtualizar: any = data
+    const dadosUsuario = request.only(['nome', 'email', 'telefone'])
+    usuario.merge(dadosUsuario)
 
     const foto = request.file('foto_perfil', {
       size: '2mb',
       extnames: ['jpg', 'png', 'jpeg', 'webp'],
     })
+
+    if (foto && !foto.isValid) {
+      session.flash('error', `Erro no upload: ${foto.errors[0].message}`)
+      return response.redirect().back()
+    }
 
     if (foto && foto.isValid) {
       const novoNome = `${cuid()}.${foto.extname}`
@@ -101,14 +96,19 @@ export default class UsuariosController {
         name: novoNome,
       })
 
-      dadosParaAtualizar.fotoPerfil = novoNome
-    } else if (foto && !foto.isValid) {
-      session.flash('error', `Erro no upload: ${foto.errors[0].message}`)
-      return response.redirect().back()
+      usuario.fotoPerfil = novoNome
     }
 
+    const dadosEndereco = await request.validateUsing(criarEnderecoValidator)
+
+    const preencheuEndereco = Object.values(dadosEndereco).some((v) => v)
+
     try {
-      await this.usuarioService.atualizar(usuarioId, dadosParaAtualizar)
+      await usuario.save()
+
+      if (preencheuEndereco) {
+        await this.enderecoService.salvarEndereco(usuario.id, dadosEndereco)
+      }
 
       session.flash('success', 'Perfil atualizado com sucesso!')
       return response.redirect().toRoute('profile.show')

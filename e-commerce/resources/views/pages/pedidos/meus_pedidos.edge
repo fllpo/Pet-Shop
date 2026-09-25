@@ -61,16 +61,11 @@
                 @endif
 
                 <div class="flex items-start gap-4">
-                    <div class="w-14 h-14 rounded-DEFAULT bg-surface-container overflow-hidden flex-shrink-0 relative">
-                        <img alt="Product Image" class="w-full h-full object-cover"
-                            data-alt="A close-up shot of a stylish, modern cat scratching post made of light oak wood and natural sisal rope, positioned in a brightly lit, minimalist living room with a neutral color palette. The morning sun casts soft, diagonal shadows across the floor, emphasizing the clean lines and high-quality materials of the pet furniture. The image exudes a sense of serene, modern living."
-                            src="/public/images/uploads/produtos/{{pedido.itens[0].produtoImagem}}" />
-                    </div>
                     <div class="flex-1 pt-1">
                         <span class="text-xs font-label text-on-surface-variant tracking-wider block mb-1">PEDIDO
                             #{{pedido.id.substring(0, 8)}}</span>
                         @each (item in pedido.itens)
-                        <h4 class="font-headline font-semibold text-on-surface leading-tight">{{item.produtoNome}}
+                        <h4 class="font-headline font-semibold text-on-surface leading-tight">{{item.produtoMarca}}
                             @if(item.produtoTipo)
                             <span>
                                 {{item.produtoTipo}}
@@ -123,15 +118,11 @@
                 </div>
 
                 <div class="flex items-center gap-4 mt-2">
-                    <div
-                        class="w-14 h-14 mix-blend-multiply rounded-DEFAULT bg-surface-container overflow-hidden flex-shrink-0">
-                        <img alt="Product Image" class="w-full h-full object-cover "
-                            src="/public/images/uploads/produtos/{{pedido.itens[0].produtoImagem}}" />
-                    </div>
+                    @each (item in pedido.itens)
                     <div class="flex-1">
-                        @each (item in pedido.itens)
                         <h4 class="font-body text-sm font-medium text-on-surface leading-snug">
-                            {{item.produtoNome}}
+
+                            {{item.produtoMarca}}
                             @if(item.produtoTipo)
                             {{item.produtoTipo}}
                             @end

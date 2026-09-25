@@ -6,10 +6,16 @@ export default class Produto extends BaseModel {
   declare id: string
 
   @column()
-  declare nome: string
+  declare marca: string
 
   @column()
   declare tipo: string
+
+  @column()
+  declare sabor: string
+
+  @column()
+  declare fase: string
 
   @column()
   declare animal: string

@@ -2,7 +2,7 @@ import { ProdutoService } from '#services/produto_service'
 
 export interface ItemCarrinho {
   produto_id: string
-  nome: string
+  marca: string
   preco: number
   quantidade: number
   imagem: string | null
@@ -43,10 +43,10 @@ export class CarrinhoService {
     } else {
       carrinho.push({
         produto_id: produto.id,
-        nome: produto.nome,
-        preco: produto.preco_pix,
+        marca: produto.marca,
         tipo: produto.tipo,
         peso: produto.peso_saco,
+        preco: produto.preco_pix,
         quantidade: quantidade,
         imagem: produto.imagem,
         subtotal: produto.preco_pix * quantidade,

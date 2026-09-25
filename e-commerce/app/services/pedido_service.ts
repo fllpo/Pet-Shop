@@ -43,7 +43,7 @@ export class PedidoService {
 
     const itensParaCriar: {
       produtoId: string
-      produtoNome: string
+      produtoMarca: string
       precoUnitario: number
       produtoPeso: number
       produtoTipo: string | undefined
@@ -62,7 +62,7 @@ export class PedidoService {
       }
 
       if (produto.quantidade < item.quantidade) {
-        throw new Error(`Estoque insuficiente para ${produto.nome}`)
+        throw new Error(`Estoque insuficiente para ${produto.marca}`)
       }
 
       const precoAtual = produto.preco_pix
@@ -71,7 +71,7 @@ export class PedidoService {
 
       itensParaCriar.push({
         produtoId: produto.id,
-        produtoNome: produto.nome,
+        produtoMarca: produto.marca,
         precoUnitario: precoAtual,
         produtoPeso: produto.peso_saco || 0,
         produtoTipo: produto.tipo ?? undefined,
@@ -107,7 +107,7 @@ export class PedidoService {
       await PedidoItem.create({
         pedidoId: pedido.id,
         produtoId: item.produtoId,
-        produtoNome: item.produtoNome,
+        produtoMarca: item.produtoMarca,
         precoUnitario: item.precoUnitario,
         produtoPeso: item.produtoPeso,
         produtoTipo: item.produtoTipo,

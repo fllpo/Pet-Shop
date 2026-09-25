@@ -5,7 +5,7 @@ import { criarProdutoValidator } from '#validators/produto'
 export default class ProdutosController {
   private produtoService = new ProdutoService()
 
-  async index({ view }: HttpContext) {
+  async index({ view, auth }: HttpContext) {
     try {
       const produtos = await this.produtoService.listarTodos()
 
@@ -114,7 +114,7 @@ export default class ProdutosController {
       }
 
       await this.produtoService.criar({
-        nome: dados.nome,
+        marca: dados.nome,
         tipo: dados.tipo,
         animal: dados.animal,
         preco_pix: Number(dados.preco_pix),
@@ -186,7 +186,16 @@ export default class ProdutosController {
         return response.redirect().toRoute('produto.listar')
       }
 
-      const dados = request.only(['nome', 'tipo', 'animal', 'peso_saco', 'quantidade', 'preco_pix'])
+      const dados = request.only([
+        'marca',
+        'tipo',
+        'sabor',
+        'fase',
+        'animal',
+        'peso_saco',
+        'quantidade',
+        'preco_pix',
+      ])
 
       const imagem = request.file('imagem', {
         size: '2mb',
@@ -219,9 +228,11 @@ export default class ProdutosController {
       }
 
       await this.produtoService.atualizar(params.id, {
-        nome: dados.nome,
+        marca: dados.marca,
         tipo: dados.tipo,
+        sabor: dados.sabor,
         animal: dados.animal,
+        fase: dados.fase,
         preco_pix: Number(dados.preco_pix),
         peso_saco: Number(dados.peso_saco),
         quantidade: Number(dados.quantidade),
