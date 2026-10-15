@@ -47,7 +47,7 @@ router.group(() => {
 router
   .group(() => {
     router.get('/', [UsuariosController, 'show']).as('profile.show')
-    router.get('/editar', [UsuariosController, 'edit']).as('profile.edit')
+    //router.get('/editar', [UsuariosController, 'edit']).as('profile.edit')
     router.post('/editar', [UsuariosController, 'update']).as('profile.update')
   })
   .prefix('/perfil')

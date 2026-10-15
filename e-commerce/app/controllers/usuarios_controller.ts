@@ -4,7 +4,7 @@ import { EnderecoService } from '#services/endereco_service'
 import { criarUsuarioValidator } from '#validators/usuario'
 import app from '@adonisjs/core/services/app'
 import { cuid } from '@adonisjs/core/helpers'
-import Endereco from '#models/endereco'
+//import Endereco from '#models/endereco'
 import { criarEnderecoValidator } from '#validators/endereco'
 export default class UsuariosController {
   private usuarioService = new UsuarioService()

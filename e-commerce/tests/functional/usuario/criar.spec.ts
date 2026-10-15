@@ -8,13 +8,6 @@ test.group('Criar usuário', () => {
     const usuario = new Usuario()
     usuario.nome = 'Fulano'
     usuario.telefone = '123'
-    usuario.cep = '123'
-    usuario.logradouro = 'rua'
-    usuario.numero = 1
-    usuario.cidade = 'cidade'
-    usuario.estado = 'estado'
-    usuario.bairro = 'bairro'
-
     usuario.email = 'email@email.com'
     usuario.senha = 'segredo'
 

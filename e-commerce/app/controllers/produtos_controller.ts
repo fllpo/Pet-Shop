@@ -5,7 +5,7 @@ import { criarProdutoValidator } from '#validators/produto'
 export default class ProdutosController {
   private produtoService = new ProdutoService()
 
-  async index({ view, auth }: HttpContext) {
+  async index({ view }: HttpContext) {
     try {
       const produtos = await this.produtoService.listarTodos()
 

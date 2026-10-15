@@ -34,12 +34,6 @@ async function criarUsuario() {
   return Usuario.create({
     nome: 'Teste',
     telefone: '00000000000',
-    cep: '00000000',
-    logradouro: 'Avenida Teste',
-    numero: 10,
-    cidade: 'Nova Iguaçu',
-    bairro: 'Cacuia',
-    estado: 'RJ',
     email: `teste-${Date.now()}@example.com`,
     senha: 'senha', // ajuste o campo se o seu model usar outro nome
   })

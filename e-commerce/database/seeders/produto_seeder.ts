@@ -110,6 +110,7 @@ export default class extends BaseSeeder {
       },
       {
         marca: 'Finotrato',
+        imagem: 'dzeejvkb6br9ki3n1qv5uz9i.webp',
         tipo: 'Gold',
         fase: 'Adulto',
         animal: 'Cachorro',
@@ -120,6 +121,7 @@ export default class extends BaseSeeder {
       },
       {
         marca: 'Finotrato',
+        imagem: 'rvd3gygh269tkbgivcnqt4l3.webp',
         tipo: 'Gold',
         fase: 'Filhote',
         animal: 'Cachorro',

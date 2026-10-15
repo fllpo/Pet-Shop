@@ -2,10 +2,11 @@ import Pedido from '#models/pedido'
 import Usuario from '#models/usuario'
 import PedidoItem from '#models/pedido_item'
 import Produto from '#models/produto'
-import { CarrinhoService, type ItemCarrinho } from './carrinho_service.js'
+//import { CarrinhoService, type ItemCarrinho } from './carrinho_service.js'
+import { type ItemCarrinho } from './carrinho_service.js'
 
 export class PedidoService {
-  private carrinhoService = new CarrinhoService()
+  //private carrinhoService = new CarrinhoService()
 
   async calcularFrete(preco: number) {
     if (preco < 30) {

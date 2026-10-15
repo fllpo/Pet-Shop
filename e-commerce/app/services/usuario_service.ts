@@ -1,5 +1,5 @@
 import Usuario from '#models/usuario'
-import Endereco from '#models/endereco'
+//import Endereco from '#models/endereco'
 import app from '@adonisjs/core/services/app'
 import { cuid } from '@adonisjs/core/helpers'
 import path from 'node:path'
