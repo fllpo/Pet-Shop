@@ -24,7 +24,9 @@ yarn-error.log
 # Platform specific
 .DS_Store
 
-
+# Docker specific
 compose.yaml
 Dockerfile
 .dockerignore
+
+database/seeders/usuario_seeder.ts

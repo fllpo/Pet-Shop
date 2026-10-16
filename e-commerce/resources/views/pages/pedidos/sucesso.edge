@@ -40,10 +40,10 @@
             @each(item in pedido.itens)
 
             <div class="flex items-center gap-6">
-              <div class="w-24 h-24 bg-surface-container-low rounded-DEFAULT flex-shrink-0 relative overflow-hidden">
+              <div class="w-24 h-24 bg-surface-container-low rounded-DEFAULT shrink-0 relative overflow-hidden">
                 <img class="w-full h-full object-cover"
                   data-alt="A premium bag of organic grain-free dog food sitting on a clean white surface with natural soft sunlight hitting the packaging. The branding features vibrant blue and orange accents consistent with Paws &amp; Palette's luxury pet aesthetic. High-key studio lighting with a soft ambient shadow beneath the bag."
-                  src="/public/images/uploads/produtos/{{ item.produtoImagem }}" />
+                  src="/images/uploads/produtos/{{ item.produtoImagem }}" />
               </div>
               <div class="flex-1">
                 <h3 class="font-bold text-lg text-on-surface">{{item.produtoMarca}}</h3>
@@ -105,7 +105,7 @@
               <label class="text-xs font-bold uppercase text-outline tracking-widest block mb-1">Método de Pagamento
               </label>
               <div class="flex items-center gap-2">
-                <img class="w-5" src="/public/images/pix.svg" />
+                <img class="w-5" src="/images/pix.svg" />
                 <p class="text-sm ">PIX</p>
               </div>
             </div>

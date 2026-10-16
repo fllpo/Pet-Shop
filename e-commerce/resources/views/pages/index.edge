@@ -4,7 +4,7 @@
 <main class="pt-24 pb-20 px-8 max-w-screen-2xl mx-auto">
     <div class="flex gap-12">
         <!-- Sidebar Filters -->
-        <aside class="w-64 flex-shrink-0 hidden lg:block">
+        <aside class="w-64 shrink-0 hidden lg:block">
             <div class="sticky top-28 space-y-10">
                 <div>
                     <h3 class="text-lg font-bold mb-6 tracking-tight">Categoria</h3>
@@ -103,13 +103,12 @@
             <!-- Product Grid -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
                 @each(produto in produtos)
-
                 <div class="produto group flex flex-col cursor-pointer" data-animal="{{produto.animal}}">
                     <a href="{{ route('produto.detalhe', { id: produto.id }) }}">
                         <div
-                            class="relative aspect-[4/5] rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 ">
+                            class="relative aspect-4/5 rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 ">
                             <img class="w-full h-full object-cover mix-blend-multiply opacity-90 transition-transform duration-700 "
-                                src="/public/images/uploads/produtos/{{ produto.imagem }}" />
+                                src="/images/uploads/produtos/{{ produto.imagem }}" />
                             <div class="absolute top-4 left-4 flex flex-col gap-2">
                                 @if(produto.preco_cartao > produto.preco_pix)
                                 <span
@@ -140,7 +139,7 @@
                         class="cursor-pointer add-cart absolute bottom-4 right-4 bg-primary hover:bg-primary-container transition text-white p-3 rounded-full shadow-xl"
                         data-id="{{ produto.id }}" data-marca="{{ produto.marca }}" data-tipo="{{ produto.tipo || '' }}"
                         data-preco="{{ produto.preco_pix }}"
-                        data-imagem="/public/images/uploads/produtos/{{ produto.imagem }}">
+                        data-imagem="/images/uploads/produtos/{{ produto.imagem }}">
                         <span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
                     </button>
                     @endif
@@ -151,7 +150,7 @@
                             class="cursor-pointer add-cart absolute bottom-4 right-4 bg-primary hover:bg-primary-container transition text-white p-3 rounded-full shadow-xl"
                             data-id="{{ produto.id }}" data-marca="{{ produto.marca }}"
                             data-tipo="{{ produto.tipo || '' }}" data-preco="{{ produto.preco_pix }}"
-                            data-imagem="/public/images/uploads/produtos/{{ produto.imagem }}">
+                            data-imagem="/images/uploads/produtos/{{ produto.imagem }}">
                             <span class="material-symbols-outlined"
                                 data-icon="add_shopping_cart">add_shopping_cart</span>
                         </button>
@@ -163,7 +162,6 @@
                 <div class="mt-5 space-y-1">
                     <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">
                         {{produto.marca}}</h3>
-
                     @if(produto.tipo)
                     <p class="text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-widest">
                         {{produto.tipo}}</p>
@@ -172,6 +170,7 @@
                         &nbsp;
                     </p>
                     @endif
+
 
 
 

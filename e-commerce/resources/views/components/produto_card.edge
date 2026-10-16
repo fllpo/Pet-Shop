@@ -4,7 +4,7 @@
   <div class="">
     <a href="{{ route('produto.detalhe', { id: produto.id }) }}" class="group relative block overflow-hidden">
 
-      <img src="/public/images/uploads/produtos/{{ produto.imagem }}" alt="" class="w-full object-cover" />
+      <img src="/images/uploads/produtos/{{ produto.imagem }}" alt="" class="w-full object-cover" />
 
       <div class="p-2">
         <p class="text-2xl font-bold text-gray-900">
@@ -37,8 +37,8 @@
       @if(auth.isAuthenticated && !auth.user.isAdmin)
       <button
         class="w-full flex items-center justify-center gap-2 cursor-pointer font-bold rounded-md bg-blue-800 px-3 py-2 md:px-4 md:py-2.5 text-white hover:bg-blue-900 transition-colors"
-        onclick="adicionarAoCarrinho('{{ produto.id }}', '{{ produto.nome }}', '{{ produto.tipo || '' }}', {{ produto.preco_pix }}, '/public/images/uploads/produtos/{{ produto.imagem }}')">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5 flex-shrink-0">
+        onclick="adicionarAoCarrinho('{{ produto.id }}', '{{ produto.nome }}', '{{ produto.tipo || '' }}', {{ produto.preco_pix }}, '/images/uploads/produtos/{{ produto.imagem }}')">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="size-5 shrink-0">
           <path
             d="M2.25 2.25a.75.75 0 0 0 0 1.5h1.386c.17 0 .318.114.362.278l2.558 9.592a3.752 3.752 0 0 0-2.806 3.63c0 .414.336.75.75.75h15.75a.75.75 0 0 0 0-1.5H5.378A2.25 2.25 0 0 1 7.5 15h11.218a.75.75 0 0 0 .674-.421 60.358 60.358 0 0 0 2.96-7.228.75.75 0 0 0-.525-.965A60.864 60.864 0 0 0 5.68 4.509l-.232-.867A1.875_1_875_0_0_0_3_636_2_25H2_25ZM3_75_20_25a1_5_1_5_0_1_1_3_0_1_5_1_５_０ _０ _１_-３ _０ZM16_５_２０_２５a1_５_１_５_０ _１ _１ _３ _０ _１_５ _１ _５ _０ _０ _１_-３ _０Z" />
         </svg>
@@ -81,7 +81,7 @@
         <dialog class="m-auto rounded p-0 backdrop:bg-black/50 transition-all duration-200 open:scale-100 scale-95"
           id="teste">
 
-          <div class="flex min-w-[300px] max-w-sm flex-col gap-4 rounded bg-white p-6">
+          <div class="flex min-w-75 max-w-sm flex-col gap-4 rounded bg-white p-6">
 
             <p>Tem certeza que deseja deletar o produto?</p>
             <div class="flex gap-4 justify-end">

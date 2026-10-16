@@ -21,14 +21,13 @@
                 <div class="space-y-6">
 
                     @each(item in carrinho)
-                    <div class="cart-item group flex flex-col md:flex-row items-center gap-6 p-6 bg-surface-container-lowest rounded-lg custom-shadow transition-all duration-300 hover:scale-[1.01]"
+                    <div class="cart-item group flex flex-col md:flex-row items-center gap-6 p-6 bg-surface-container-lowest rounded-lg custom-shadow "
                         data-id="{{item.produto_id}}" data-preco="{{item.preco}}">
                         <div
-                            class="relative w-full md:w-32  flex-shrink-0 bg-surface-container-low rounded-DEFAULT overflow-hidden">
-                            <img class="w-full h-full object-cover"
-                                src="/public/images/uploads/produtos/{{ item.imagem }}" />
+                            class="relative w-full md:w-32  shrink-0 bg-surface-container-low rounded-DEFAULT overflow-hidden">
+                            <img class="w-full h-full object-cover" src="/images/uploads/produtos/{{ item.imagem }}" />
                         </div>
-                        <div class="flex-grow space-y-2">
+                        <div class="grow space-y-2">
                             <div class="flex justify-between items-start">
                                 <div>
                                     <h3
@@ -145,8 +144,7 @@
 
 
                 <div class="w-64 h-64 md:w-72 md:h-72 flex items-center justify-center mb-8">
-                    <img src="/public/images/walking-the-dog.svg" alt="Carrinho vazio"
-                        class="w-full h-full object-contain" />
+                    <img src="/images/walking-the-dog.svg" alt="Carrinho vazio" class="w-full h-full object-contain" />
                 </div>
 
                 <div class="space-y-3">
