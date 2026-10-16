@@ -1,21 +1,17 @@
 import Pedido from '#models/pedido'
 import Usuario from '#models/usuario'
 import PedidoItem from '#models/pedido_item'
-import { CarrinhoService, type ItemCarrinho } from './carrinho_service.js'
+import Produto from '#models/produto'
+//import { CarrinhoService, type ItemCarrinho } from './carrinho_service.js'
+import { type ItemCarrinho } from './carrinho_service.js'
 
 export class PedidoService {
-  private carrinhoService = new CarrinhoService()
+  //private carrinhoService = new CarrinhoService()
 
   async calcularFrete(preco: number) {
-    console.log('Calculando frete para preço:', preco)
     if (preco < 30) {
-      return {
-        valor: 15,
-      }
-    } else
-      return {
-        valor: 0,
-      }
+      return { valor: 15 }
+    } else return { valor: 0 }
   }
 
   // Criar pedido a partir do carrinho
@@ -37,11 +33,57 @@ export class PedidoService {
       throw new Error('Carrinho vazio')
     }
 
-    const subtotal = this.carrinhoService.calcularTotal(carrinho)
+    //const subtotal = this.carrinhoService.calcularTotal(carrinho)
+    //const freteInfo = await this.calcularFrete(subtotal)
+    //const valorFrete = freteInfo?.valor || 0
+    //const total = subtotal + valorFrete
+
+    const produtosIds = carrinho.map((item) => item.produto_id)
+    const produtos = await Produto.query().whereIn('id', produtosIds)
+    const produtosMap = new Map(produtos.map((p) => [p.id, p]))
+
+    const itensParaCriar: {
+      produtoId: string
+      produtoMarca: string
+      precoUnitario: number
+      produtoPeso: number
+      produtoTipo: string | undefined
+      produtoImagem: string | undefined
+      quantidade: number
+      subtotal: number
+    }[] = []
+
+    let subtotal = 0
+
+    for (const item of carrinho) {
+      const produto = produtosMap.get(item.produto_id)
+
+      if (!produto) {
+        throw new Error(`Produto ${item.produto_id} não encontrado`)
+      }
+
+      if (produto.quantidade < item.quantidade) {
+        throw new Error(`Estoque insuficiente para ${produto.marca}`)
+      }
+
+      const precoAtual = produto.preco_pix
+      const subtotalItem = precoAtual * item.quantidade
+      subtotal += subtotalItem
+
+      itensParaCriar.push({
+        produtoId: produto.id,
+        produtoMarca: produto.marca,
+        precoUnitario: precoAtual,
+        produtoPeso: produto.peso_saco || 0,
+        produtoTipo: produto.tipo ?? undefined,
+        produtoImagem: produto.imagem ?? undefined,
+        quantidade: item.quantidade,
+        subtotal: subtotalItem,
+      })
+    }
 
     const freteInfo = await this.calcularFrete(subtotal)
     const valorFrete = freteInfo?.valor || 0
-
     const total = subtotal + valorFrete
 
     // Criar pedido
@@ -62,12 +104,15 @@ export class PedidoService {
     })
 
     // Criar itens do pedido
-    for (const item of carrinho) {
+    for (const item of itensParaCriar) {
       await PedidoItem.create({
         pedidoId: pedido.id,
-        produtoId: item.produto_id,
-        produtoNome: item.nome,
-        precoUnitario: item.preco,
+        produtoId: item.produtoId,
+        produtoMarca: item.produtoMarca,
+        precoUnitario: item.precoUnitario,
+        produtoPeso: item.produtoPeso,
+        produtoTipo: item.produtoTipo,
+        produtoImagem: item.produtoImagem,
         quantidade: item.quantidade,
         subtotal: item.subtotal,
       })

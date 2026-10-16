@@ -1,0 +1,490 @@
+@layout.app({title:"Produtos"})
+@slot('main')
+
+<main class="pt-24 pb-20 px-8 max-w-screen-2xl mx-auto">
+    <div class="flex gap-12">
+        <!-- Sidebar Filters -->
+        <aside class="w-64 shrink-0 hidden lg:block">
+            <div class="sticky top-28 space-y-10">
+                <div>
+                    <h3 class="text-lg font-bold mb-6 tracking-tight">Categoria</h3>
+                    <div class="space-y-3">
+
+                        <label class="flex items-center group cursor-pointer">
+                            <input class="rounded-sm border-outline-variant text-primary focus:ring-primary h-4 w-4"
+                                type="checkbox" id="cachorro" value="cachorro" onchange="filtrarProdutos()" />
+                            <span
+                                class="ml-3 text-sm text-on-surface-variant group-hover:text-primary transition-colors">Cachorro</span>
+                        </label>
+
+                        <label class="flex items-center group cursor-pointer">
+                            <input class="rounded-sm border-outline-variant text-primary focus:ring-primary h-4 w-4"
+                                type="checkbox" id="gato" value="gato" onchange="filtrarProdutos()" />
+                            <span
+                                class="ml-3 text-sm text-on-surface-variant group-hover:text-primary transition-colors">Gato</span>
+                        </label>
+
+                        <label class="flex items-center group cursor-pointer">
+                            <input class="rounded-sm border-outline-variant text-primary focus:ring-primary h-4 w-4"
+                                type="checkbox" id="galinha" value="galinha" onchange="filtrarProdutos()" />
+                            <span
+                                class="ml-3 text-sm text-on-surface-variant group-hover:text-primary transition-colors">Galinha</span>
+                        </label>
+
+                        <label class="flex items-center group cursor-pointer">
+                            <input class="rounded-sm border-outline-variant text-primary focus:ring-primary h-4 w-4"
+                                type="checkbox" id="coelho" value="coelho" onchange="filtrarProdutos()" />
+                            <span
+                                class="ml-3 text-sm text-on-surface-variant group-hover:text-primary transition-colors">Coelho</span>
+                        </label>
+
+                    </div>
+                </div>
+
+                <!--
+                <div>
+                    <h3 class="text-lg font-bold mb-6 tracking-tight">Fase da vida</h3>
+                    <div class="space-y-3">
+                        <label class="flex items-center group cursor-pointer">
+                            <input class="border-outline-variant text-primary focus:ring-primary h-4 w-4"
+                                name="lifestage" type="radio" />
+                            <span
+                                class="ml-3 text-sm text-on-surface-variant group-hover:text-primary transition-colors">Filhote
+                            </span>
+                        </label>
+                        <label class="flex items-center group cursor-pointer">
+                            <input checked="" class="border-outline-variant text-primary focus:ring-primary h-4 w-4"
+                                name="lifestage" type="radio" />
+                            <span
+                                class="ml-3 text-sm text-on-surface-variant group-hover:text-primary transition-colors">Adulto</span>
+                        </label>
+                        <label class="flex items-center group cursor-pointer">
+                            <input class="border-outline-variant text-primary focus:ring-primary h-4 w-4"
+                                name="lifestage" type="radio" />
+                            <span
+                                class="ml-3 text-sm text-on-surface-variant group-hover:text-primary transition-colors">Sênior</span>
+                        </label>
+                    </div>
+                </div>-->
+                <div class="bg-primary/5 p-6 rounded-lg">
+                    <p class="text-primary font-bold text-sm mb-2">Precisa de Ajuda?</p>
+                    <p class="text-on-surface-variant text-xs leading-relaxed mb-4">Nossos atendentes podem te
+                        ajudar a encontrar o melhor produto para o seu pet.</p>
+                    <a class="text-primary font-bold text-xs flex items-center gap-1 group"
+                        href="https://wa.me/5521987461163?text=Ol%C3%A1%2C%20poderia%20me%20ajudar%3F">
+                        Converse com a gente
+
+                        <span class="material-symbols-outlined text-sm transition-transform group-hover:translate-x-1"
+                            data-icon="arrow_forward">arrow_forward</span>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+
+        <div class="flex-1">
+
+            <div class="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+                <div>
+                    <h1 class="text-4xl font-extrabold tracking-tight">Todos os Produtos</h1>
+                </div>
+
+                <div class="relative w-full md:w-96">
+                    <input
+                        class="w-full bg-surface-container-high border-none rounded-sm px-5 py-3 pr-12 focus:ring-2 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all"
+                        placeholder="Pesquise nossos produtos..." type="text" name="busca" id="busca"
+                        oninput="buscarProduto()" />
+                    <span
+                        class="material-symbols-outlined absolute right-4 top-1/2 -translate-y-1/2 text-on-surface-variant"
+                        data-icon="search">search</span>
+
+                </div>
+            </div>
+            <!-- Product Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8">
+                @each(produto in produtos)
+                <div class="produto group flex flex-col cursor-pointer" data-animal="{{produto.animal}}">
+                    <a href="{{ route('produto.detalhe', { id: produto.id }) }}">
+                        <div
+                            class="relative aspect-4/5 rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 ">
+                            <img class="w-full h-full object-cover mix-blend-multiply opacity-90 transition-transform duration-700 "
+                                src="/images/uploads/produtos/{{ produto.imagem }}" />
+                            <div class="absolute top-4 left-4 flex flex-col gap-2">
+                                @if(produto.preco_cartao > produto.preco_pix)
+                                <span
+                                    class="px-3 py-1 bg-secondary-container text-white text-[10px] font-bold rounded-full shadow-lg uppercase tracking-wider">Promoção</span>
+                                @endif
+
+                                <!--<span
+                                    class="px-3 py-1 bg-white/40 backdrop-blur-md text-on-surface text-[10px] font-bold rounded-full shadow-sm uppercase tracking-wider">Grain
+                                    Free</span>-->
+                            </div>
+                            <!--  TODO precisa diferenciar o botao de adicionar ao carrinho quando for mobile ou pc
+                        <button
+                            class="absolute bottom-4 right-4 bg-primary text-white p-3 rounded-full shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                            <span class="material-symbols-outlined"
+                                data-icon="add_shopping_cart">add_shopping_cart</span>
+                        </button>
+                        -->
+
+                    </a>
+
+
+
+
+
+
+                    @if(auth.isAuthenticated && !auth.user.isAdmin)
+                    <button
+                        class="cursor-pointer add-cart absolute bottom-4 right-4 bg-primary hover:bg-primary-container transition text-white p-3 rounded-full shadow-xl"
+                        data-id="{{ produto.id }}" data-marca="{{ produto.marca }}" data-tipo="{{ produto.tipo || '' }}"
+                        data-preco="{{ produto.preco_pix }}"
+                        data-imagem="/images/uploads/produtos/{{ produto.imagem }}">
+                        <span class="material-symbols-outlined" data-icon="add_shopping_cart">add_shopping_cart</span>
+                    </button>
+                    @endif
+
+                    @if(!auth.isAuthenticated)
+                    <a href="/login">
+                        <button
+                            class="cursor-pointer add-cart absolute bottom-4 right-4 bg-primary hover:bg-primary-container transition text-white p-3 rounded-full shadow-xl"
+                            data-id="{{ produto.id }}" data-marca="{{ produto.marca }}"
+                            data-tipo="{{ produto.tipo || '' }}" data-preco="{{ produto.preco_pix }}"
+                            data-imagem="/images/uploads/produtos/{{ produto.imagem }}">
+                            <span class="material-symbols-outlined"
+                                data-icon="add_shopping_cart">add_shopping_cart</span>
+                        </button>
+                    </a>
+                    @endif
+                </div>
+
+
+                <div class="mt-5 space-y-1">
+                    <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">
+                        {{produto.marca}}</h3>
+                    @if(produto.tipo)
+                    <p class="text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-widest">
+                        {{produto.tipo}}</p>
+                    @else
+                    <p class="text-medium text-gray-700">
+                        &nbsp;
+                    </p>
+                    @endif
+
+
+
+
+                    <div class="flex items-center gap-2 pt-1">
+                        <span class="text-primary font-bold">R$
+                            {{produto.preco_pix.replace('.',',')}}</span>
+                        @if(produto.preco_cartao > produto.preco_pix)
+                        <span
+                            class="text-on-surface-variant/40 line-through text-sm">{{produto.preco_cartao.replace('.',',')}}</span>
+                        @endif
+                    </div>
+                </div>
+            </div>
+
+            @end
+
+
+
+
+
+
+            <!--
+                    <div class="group flex flex-col">
+                        <div
+                            class="relative aspect-[4/5] rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 group-hover:-translate-y-2">
+                            <img class="w-full h-full object-cover mix-blend-multiply opacity-90 transition-transform duration-700 group-hover:scale-110"
+                                data-alt="Luxury wet cat food can with gold detailing"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAy-8ELU8YB5YkhpT6HItOYdVdSgBJBufVf6_k03yPZP27pH4ydQOd0gGOmilpE8Gej6BGcITblxdNCjUp0hWBYHQqCS88F73qrQSKb5_ODcIleetzmekiKNm1dX6V8gRakRiGVikJU_P2zZP4_McdB64gingXZi4TXob8sUD93Xeg1GpFuFpvZzk4BaqdWfp6Xx6C5DzEUrt4lxrnKz6KezuS3ZFi2VEEREaQWXIb1Mt4YoyCfcpxRRkjSqzY5zOLgHdFXPL18lCA" />
+                            <div class="absolute top-4 left-4">
+                                <span
+                                    class="px-3 py-1 bg-primary text-white text-[10px] font-bold rounded-full shadow-lg uppercase tracking-wider">Premium</span>
+                            </div>
+                            <button
+                                class="absolute bottom-4 right-4 bg-primary text-white p-3 rounded-full shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                <span class="material-symbols-outlined"
+                                    data-icon="add_shopping_cart">add_shopping_cart</span>
+                            </button>
+                        </div>
+                        <div class="mt-5 space-y-1">
+                            <p class="text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-widest">
+                                Coastal Cravings</p>
+                            <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">
+                                Tuna &amp; Shrimp Medley</h3>
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="text-primary font-bold">$24.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="group flex flex-col">
+                        <div
+                            class="relative aspect-[4/5] rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 group-hover:-translate-y-2">
+                            <img class="w-full h-full object-cover mix-blend-multiply opacity-90 transition-transform duration-700 group-hover:scale-110"
+                                data-alt="High protein kibble for active dogs"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuADKth7DgPV-JwLcjigAn2ZRnVEeOxFNMn30KqDSiSsSIDWn66PxrOgnaSdNN-wGdhfKUlOs0GuPeZjp2dVpRvM1G4jKz3iL5stvccflJhm6OK8N7QbzniWfhw6o4X3Jub5OQ18hTU-3UhCflNnWoRkaphOiO9G7YWi0FRNE53UVL3Z11T4LRcThnHoBuxZ9QVon-Vwy82aH_9TY_I8L85BW96ZM70eBwPw9B7VXJRyrwEtMsAV765RTJ7mdVi8pBBldpsHUr5gHBc" />
+                            <div class="absolute top-4 left-4">
+                                <span
+                                    class="px-3 py-1 bg-secondary text-white text-[10px] font-bold rounded-full shadow-lg uppercase tracking-wider">Sale</span>
+                            </div>
+                            <button
+                                class="absolute bottom-4 right-4 bg-primary text-white p-3 rounded-full shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                <span class="material-symbols-outlined"
+                                    data-icon="add_shopping_cart">add_shopping_cart</span>
+                            </button>
+                        </div>
+                        <div class="mt-5 space-y-1">
+                            <p class="text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-widest">
+                                Earth-First</p>
+                            <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">
+                                Grass-Fed Beef &amp; Superfoods</h3>
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="text-primary font-bold">$89.00</span>
+                                <span class="text-on-surface-variant/40 line-through text-sm">$110.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="group flex flex-col">
+                        <div
+                            class="relative aspect-[4/5] rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 group-hover:-translate-y-2">
+                            <img class="w-full h-full object-cover mix-blend-multiply opacity-90 transition-transform duration-700 group-hover:scale-110"
+                                data-alt="Organic bird seeds in eco-friendly packaging"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCwbJg_51NSzXRIQ2LAnH3CMsZdKul44rFqsTOn3GJRrc7WjcTW6rpbNErUI3PYbiJnicE2aaRP7FICRVRhBMJc8u8sKrjS6nz7l4bobDrlROCtBvQT_71c1O8bO_5GA7_lTRJ9EaEdT2QQtT9Po6nosnOiLBzGIS7Mmhws34T5FXmsQTdT9qCWfTAuFN59fHgdkJ3TCaXoz177v870dxg5SVY_bFIpI-J6gKwNrQtAxWS7isUDDDwggdcQ8LlDtc5sbv4d12RwudM" />
+                            <div class="absolute top-4 left-4">
+                                <span
+                                    class="px-3 py-1 bg-white/40 backdrop-blur-md text-on-surface text-[10px] font-bold rounded-full shadow-sm uppercase tracking-wider">Organic</span>
+                            </div>
+                            <button
+                                class="absolute bottom-4 right-4 bg-primary text-white p-3 rounded-full shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                <span class="material-symbols-outlined"
+                                    data-icon="add_shopping_cart">add_shopping_cart</span>
+                            </button>
+                        </div>
+                        <div class="mt-5 space-y-1">
+                            <p class="text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-widest">Aviary
+                                Gold</p>
+                            <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">
+                                Sun-Dried Nut &amp; Berry Mix</h3>
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="text-primary font-bold">$18.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    
+                    <div class="group flex flex-col">
+                        <div
+                            class="relative aspect-[4/5] rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 group-hover:-translate-y-2">
+                            <img class="w-full h-full object-cover mix-blend-multiply opacity-90 transition-transform duration-700 group-hover:scale-110"
+                                data-alt="Wellness supplements for pets in minimalist bottles"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuCr3SXgwFA-U1r67xPoIhSkCJCl4mPz2geA5I9Y7rTQaeZe0uhIfC4rcPlmdqixXkLCc0sZ9_E1u84Ue_sg67Ek3arM2_fNM0vD6sGXK7_e41kI-RchMf_qJGCO_8QhucQgE1IjccL71hRrYEGKUjtReisuLfK7n-RElDl1x0GWSWl17azkaVVpO9Uzf0RyE83M2wGIZFhMyjcLn8WUqgsM51keMo-u1C72KnCd1pdUAeAyqWRPt1qf2FWFxDnVHI4dPzp0ouUoICA" />
+                            <div class="absolute top-4 left-4 flex flex-col gap-2">
+                                <span
+                                    class="px-3 py-1 bg-primary text-white text-[10px] font-bold rounded-full shadow-lg uppercase tracking-wider">Premium</span>
+                            </div>
+                            <button
+                                class="absolute bottom-4 right-4 bg-primary text-white p-3 rounded-full shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                <span class="material-symbols-outlined"
+                                    data-icon="add_shopping_cart">add_shopping_cart</span>
+                            </button>
+                        </div>
+                        <div class="mt-5 space-y-1">
+                            <p class="text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-widest">
+                                Bio-Care</p>
+                            <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">
+                                Advanced Mobility Soft Chews</h3>
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="text-primary font-bold">$42.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="group flex flex-col">
+                        <div
+                            class="relative aspect-[4/5] rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 group-hover:-translate-y-2">
+                            <img class="w-full h-full object-cover mix-blend-multiply opacity-90 transition-transform duration-700 group-hover:scale-110"
+                                data-alt="Freeze-dried raw treats for small pets"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuB1jD246io4laldJvosrB3GyHhP_wzyjAIBUmVBu4vR9Eas9Ek6Q3jpvt6a_rfCnwJNQi8vgA-gaGsoyh-kAYt89h2hkeYf-yz3oW5nDG-lkAfpfgg0V1m-EjRnpnHB5Day_M4s59nwiuMO6Vb4Np9i2s2_dOW0mwzQ_BbrpumeBoImBQ03n51Vrk2nQ-eE12XlVo2GgpTp8UWJuOlr8vyHcgweMO9r5DkZThE7dKA0S3QKy5XJZo7TAFsINwLWpRki1CM6SMuvwSE" />
+                            <div class="absolute top-4 left-4">
+                                <span
+                                    class="px-3 py-1 bg-secondary text-white text-[10px] font-bold rounded-full shadow-lg uppercase tracking-wider">Sale</span>
+                            </div>
+                            <button
+                                class="absolute bottom-4 right-4 bg-primary text-white p-3 rounded-full shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                <span class="material-symbols-outlined"
+                                    data-icon="add_shopping_cart">add_shopping_cart</span>
+                            </button>
+                        </div>
+                        <div class="mt-5 space-y-1">
+                            <p class="text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-widest">
+                                Nurture</p>
+                            <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">
+                                Raw-Coated Chicken Morsels</h3>
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="text-primary font-bold">$15.50</span>
+                                <span class="text-on-surface-variant/40 line-through text-sm">$22.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="group flex flex-col">
+                        <div
+                            class="relative aspect-[4/5] rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 group-hover:-translate-y-2">
+                            <img class="w-full h-full object-cover mix-blend-multiply opacity-90 transition-transform duration-700 group-hover:scale-110"
+                                data-alt="Holistic dry cat food bag"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuDPtZfR6x6y6iwQ05giq_MlLSyL_PoC1rqyTMnBq2ZDMDFEt-pH9147f0VOdT9FHGO-diFiZn8swyHo_RMrCo9Cuo6XMZIlHqsfQhwFZggdeDKNNpY9UBlr0tLAvH6G8MzIzGrV5AXa8WbjbIH5x3vWm4aMRYD84V7X0QvGSQkStiQZStNrC3LuwpBHhBtGqBLEuk_3sWlcSY-jAua6kESmnbx047of6FqFRrVa906VwfcgqiD6hKe5yyIdOiFEjS3e2b3gz2u4FIM" />
+                            <div class="absolute top-4 left-4">
+                                <span
+                                    class="px-3 py-1 bg-white/40 backdrop-blur-md text-on-surface text-[10px] font-bold rounded-full shadow-sm uppercase tracking-wider">Holistic</span>
+                            </div>
+                            <button
+                                class="absolute bottom-4 right-4 bg-primary text-white p-3 rounded-full shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                <span class="material-symbols-outlined"
+                                    data-icon="add_shopping_cart">add_shopping_cart</span>
+                            </button>
+                        </div>
+                        <div class="mt-5 space-y-1">
+                            <p class="text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-widest">ZenCat
+                            </p>
+                            <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">
+                                Indoor Harmony Formula</h3>
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="text-primary font-bold">$55.00</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="group flex flex-col">
+                        <div
+                            class="relative aspect-[4/5] rounded-DEFAULT bg-surface-container-low overflow-hidden transition-transform duration-500 group-hover:-translate-y-2">
+                            <img class="w-full h-full object-cover mix-blend-multiply opacity-90 transition-transform duration-700 group-hover:scale-110"
+                                data-alt="High-end puppy growth nutrition bag"
+                                src="https://lh3.googleusercontent.com/aida-public/AB6AXuAuU8HHfovDSLH-J-VVmlRWfgOGcOl23_vrDcZdDKzou3sGquRlsQHhw3KiCEOkWEhVJ-nPLvwl-9AKHvSdFMud63hVkZxrVDTegHDgWE_5AK7OG5HDVpsWBT0fgJICqmv_KJPZNfRfObgjn-O2pdaidDXsSR6lALBWpjKXgXVSAZCadu8oof353UX-kxUJRk5S3ls_s5aRv0Qhh8tAswIBdWVsy-YyKUqYjYBeacQ83EQvNaL5V_P3WL3ZalqHtGVcTjcpGVTrh5A" />
+                            <div class="absolute top-4 left-4">
+                                <span
+                                    class="px-3 py-1 bg-primary text-white text-[10px] font-bold rounded-full shadow-lg uppercase tracking-wider">Premium</span>
+                            </div>
+                            <button
+                                class="absolute bottom-4 right-4 bg-primary text-white p-3 rounded-full shadow-xl opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-4 group-hover:translate-y-0">
+                                <span class="material-symbols-outlined"
+                                    data-icon="add_shopping_cart">add_shopping_cart</span>
+                            </button>
+                        </div>
+                        <div class="mt-5 space-y-1">
+                            <p class="text-[11px] font-bold text-on-surface-variant/60 uppercase tracking-widest">
+                                Alpha-Puppy</p>
+                            <h3 class="text-base font-bold text-on-surface group-hover:text-primary transition-colors">
+                                Venison &amp; Sweet Potato Growth</h3>
+                            <div class="flex items-center gap-2 pt-1">
+                                <span class="text-primary font-bold">$72.00</span>
+                            </div>
+                        </div>
+                    </div>
+
+                -->
+        </div>
+        <!-- 
+                <div class="mt-20 flex items-center justify-center gap-4">
+                    <button
+                        class="p-2 rounded-full border border-outline-variant text-on-surface-variant hover:bg-white hover:shadow-md transition-all">
+                        <span class="material-symbols-outlined" data-icon="chevron_left">chevron_left</span>
+                    </button>
+                    <div class="flex items-center gap-2">
+                        <button class="w-10 h-10 rounded-full bg-primary text-white font-bold text-sm">1</button>
+                        <button
+                            class="w-10 h-10 rounded-full hover:bg-white text-on-surface-variant font-medium text-sm transition-all">2</button>
+                        <button
+                            class="w-10 h-10 rounded-full hover:bg-white text-on-surface-variant font-medium text-sm transition-all">3</button>
+                        <span class="px-2 text-outline">...</span>
+                        <button
+                            class="w-10 h-10 rounded-full hover:bg-white text-on-surface-variant font-medium text-sm transition-all">12</button>
+                    </div>
+                    <button
+                        class="p-2 rounded-full border border-outline-variant text-on-surface-variant hover:bg-white hover:shadow-md transition-all">
+                        <span class="material-symbols-outlined" data-icon="chevron_right">chevron_right</span>
+                    </button>
+                </div>
+                -->
+    </div>
+    </div>
+</main>
+
+<script>
+
+    const campoBusca = document.getElementById('busca');
+
+    campoBusca.addEventListener('input', filtrarProdutos);
+
+
+    function filtrarProdutos() {
+
+        // Texto digitado na busca
+        const busca = campoBusca.value
+            .trim()
+            .toLowerCase();
+
+
+        // Animais selecionados
+        const checkboxes = document.querySelectorAll(
+            'input[type="checkbox"]:checked'
+        );
+
+
+        const animaisSelecionados = Array.from(checkboxes)
+            .map(checkbox => checkbox.value);
+
+
+        // Todos os produtos
+        const produtos = document.querySelectorAll('.produto');
+
+
+        produtos.forEach(produto => {
+
+            // Nome do produto
+            const nome = produto
+                .querySelector('h3')
+                .textContent
+                .trim()
+                .toLowerCase();
+
+
+            // Animal do produto
+            const animal = (produto.dataset.animal || '')
+                .trim()
+                .toLowerCase();
+
+
+            // Verifica a busca
+            const correspondeBusca =
+                nome.includes(busca);
+
+
+            // Verifica o animal
+            const correspondeAnimal =
+                animaisSelecionados.length === 0 ||
+                animaisSelecionados.includes(animal);
+
+
+            // O produto precisa passar
+            // pelos dois filtros
+            if (correspondeBusca && correspondeAnimal) {
+
+                produto.style.display = '';
+
+            } else {
+
+                produto.style.display = 'none';
+
+            }
+
+        });
+
+    }
+
+</script>
+@end
+@end

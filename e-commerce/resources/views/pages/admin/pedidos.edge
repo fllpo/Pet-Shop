@@ -1,164 +1,230 @@
 @layout.app({title:"Gerenciar pedidos"})
-  @slot('main')
-    <div class="flex justify-center font-bold text-4xl">
-      Gerenciar Pedidos
+@slot('main')
+
+<div class="px-4 md:px-8 pb-32">
+
+    <header class="p-8 font-black text-2xl">
+        <h2>Gerenciar Pedidos</h2>
+    </header>
+
+    <!--
+    <div class="flex flex-wrap items-center gap-2 mb-8">
+        <button
+            class="px-5 py-2 rounded-full bg-primary text-white text-xs font-bold tracking-wide uppercase">Todos</button>
+        <button
+            class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold tracking-wide uppercase hover:bg-surface-variant transition-colors">Entregue</button>
+        <button
+            class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold tracking-wide uppercase hover:bg-surface-variant transition-colors">Em
+            Processamento</button>
+        <button
+            class="px-5 py-2 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-bold tracking-wide uppercase hover:bg-surface-variant transition-colors">Pago</button>
+        <div class="ml-auto flex items-center text-xs text-on-surface-variant font-medium">
+            <span class="mr-2">Total: 1,284 pedidos</span>
+            <span class="material-symbols-outlined text-sm">calendar_today</span>
+        </div>
     </div>
 
-    <div class="mt-10 flex justify-center ">
-      @if(pedidos.length === 0)
-        <div class="flex justify-center font-bold text-4xl">
-          Nenhum pedido encontrado.
+    <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+        <div
+            class="col-span-1 md:col-span-2 bg-primary-container text-on-primary-container p-6 rounded-xl flex flex-col justify-between relative overflow-hidden">
+            <div class="relative z-10">
+                <p class="text-sm font-label uppercase tracking-widest opacity-80">Receita Total (Mês)</p>
+                <h3 class="text-4xl font-extrabold mt-2 font-headline">R$ 42.850,00</h3>
+                <p class="text-xs mt-4 flex items-center gap-1 font-semibold">
+                    <span class="material-symbols-outlined text-sm">trending_up</span>
+                    +12.5% em relação ao mês anterior
+                </p>
+            </div>
+            <div class="absolute -right-4 -bottom-4 opacity-10">
+                <span class="material-symbols-outlined text-[120px]"
+                    style="font-variation-settings: 'FILL' 1;">payments</span>
+            </div>
         </div>
-      @else
-      
-        <div class="overflow-x-auto hidden md:block">
-          <table class="min-w-full divide-y-2 divide-gray-200">
-            <thead class="ltr:text-left rtl:text-right">
-              <tr class="*:font-medium *:text-gray-900">
-                <th class="px-3 py-2 whitespace-nowrap">
-                  Cliente
-                </th>
-                <th class="px-3 py-2 whitespace-nowrap">
-                  Data
-                </th>
-                <th class="px-3 py-2 whitespace-nowrap">
-                  Total
-                </th>
-                <th class="px-3 py-2 whitespace-nowrap">
-                  Status
-                </th>
-                <th class="px-3 py-2 whitespace-nowrap">
-                  Ação
-                </th>
-              </tr>
-            </thead>
-            <tbody class="divide-y divide-gray-200">
-              @each(pedido in pedidos)
-                <tr id="pedido-{{ pedido.id }}" class="*:text-gray-900 *:first:font-medium">
-                  <td class="px-3 py-2 whitespace-nowrap">
-                    {{ pedido.nomeUsuario }}
-                  </td>
-                  <td class="px-3 py-2 whitespace-nowrap">
-                    {{ pedido.createdAt.toFormat('dd/MM/yyyy') }}
-                  </td>
-                  <td class="px-3 py-2 whitespace-nowrap">
-                    R$ {{pedido.total}}
-                  </td>
-                  <td class="px-3 py-2 whitespace-nowrap">
-                    <select onchange="atualizarStatus('{{ pedido.id }}', this.value)">
-                      <option value="pendente" {{ pedido.status==='pendente' ? 'selected' : '' }}>
-                        Pendente
-                      </option>
-                      <option value="em_separacao" {{ pedido.status==='em_separacao' ? 'selected' : '' }}>
-                        Em
-                Separação
-                      </option>
-                      <option value="em_transito" {{ pedido.status==='em_transito' ? 'selected' : '' }}>
-                        Em
-                Trânsito
-                      </option>
-                      <option value="entregue" {{ pedido.status==='entregue' ? 'selected' : '' }}>
-                        Entregue
-                      </option>
-                      <option value="cancelado" {{ pedido.status==='cancelado' ? 'selected' : '' }}>
-                        Cancelado
-                      </option>
-                    </select>
-                  </td>
-                  <td class="px-3 py-2 whitespace-nowrap">
-                    <a href="{{ route('pedidos.detalhes', { id: pedido.id }) }}">
-                      @button({ text:'ver detalhes' })
-                      @end
-                    </a>
-                  </td>
-                </tr>
-              @endeach
-            </table>
-          </div>
+        <div class="bg-surface-container-low p-6 rounded-xl flex flex-col justify-between border-none">
+            <p class="text-sm font-label uppercase tracking-widest text-on-surface-variant">Processando</p>
+            <h3 class="text-3xl font-extrabold mt-2 font-headline text-on-surface">18</h3>
+            <div class="w-full bg-surface-container-high h-1.5 rounded-full mt-4">
+                <div class="bg-secondary w-2/3 h-full rounded-full"></div>
+            </div>
+        </div>
+        <div class="bg-surface-container-low p-6 rounded-xl flex flex-col justify-between border-none">
+            <p class="text-sm font-label uppercase tracking-widest text-on-surface-variant">Novos Pedidos</p>
+            <h3 class="text-3xl font-extrabold mt-2 font-headline text-on-surface">52</h3>
+            <p class="text-[10px] text-on-surface-variant mt-4 font-body italic">Últimos 24 horas</p>
+        </div>
+    </div>
+-->
 
-          <!-- Cards para mobile -->
-          <div class="md:hidden gap-4 grid grid-cols-2">
-            @each(pedido in pedidos)
-              <div class="p-4 shadow-sm">
-                <div class="flex justify-between items-start">
-                  <div class="font-semibold text-gray-900">
-                    {{ pedido.nomeUsuario }}
-                  </div>
-                </div>
-                <div class="text-sm text-gray-500">
-                  {{ pedido.createdAt.toFormat('dd/MM/yyyy') }}
-                </div>
-                <div class="space-y-1">
-                  <div class="flex justify-between">
-                    <span class="text-gray-600">Total:</span>
-                    <span class="font-bold">R$ {{ pedido.total }}</span>
-                  </div>
-                  <div class="flex justify-between items-center">
-                    <select
-                      onchange="atualizarStatus('{{ pedido.id }}', this.value)"
-                      class="text-sm border border-gray-300 rounded px-2 py-1"
-                    >
-                      <option value="pendente" {{ pedido.status==='pendente' ? 'selected' : '' }}>
-                        Pendente
-                      </option>
-                      <option value="em_separacao" {{ pedido.status==='em_separacao' ? 'selected' : '' }}>
-                        Em Separação
-                      </option>
-                      <option value="em_transito" {{ pedido.status==='em_transito' ? 'selected' : '' }}>
-                        Em Trânsito
-                      </option>
-                      <option value="entregue" {{ pedido.status==='entregue' ? 'selected' : '' }}>
-                        Entregue
-                      </option>
-                      <option value="cancelado" {{ pedido.status==='cancelado' ? 'selected' : '' }}>
-                        Cancelado
-                      </option>
-                    </select>
-                  </div>
-                  <div class="pt-2">
-                    <a href="{{ route('pedidos.detalhes', { id: pedido.id }) }}">
-                      @button({ text:'ver detalhes' })
-                      @end
-                    </a>
-                  </div>
-                </div>
-              </div>
-            @endeach
-          </div>
-
+    <div class="flex flex-col gap-4 md:hidden">
+        @each (pedido in pedidos)
+        <div class=" rounded-xl shadow-sm p-5
+        @if(pedido.status=='entregue') 
+        bg-green-200
+        @else
+            bg-surface-container
         @end
-      </div>
+        ">
 
-      <script>
-        async function atualizarStatus(pedidoId, novoStatus) {
-          if (!confirm("Confirmar alteração de status?")) {
+            <!-- Cabeçalho do card -->
+            <div class="flex items-start  justify-between mb-3">
+                <div>
+                    <p class="font-headline font-bold text-on-surface text-sm">#{{pedido.id.substring(0,8)}}</p>
+                    <p class="text-xs text-on-surface-variant font-body">
+                        {{ pedido.createdAt.toFormat('dd/MM/yyyy') }}
+                    </p>
+                </div>
+                <p class="font-bold text-on-surface text-sm">R$ {{pedido.total.replace('.',',')}}</p>
+            </div>
+
+            <!-- Cliente + itens -->
+            <div class="mb-3">
+                <p class="font-bold text-sm text-on-surface">{{pedido.nomeUsuario}}</p>
+                @each (item in pedido.itens)
+                <p class="text-xs text-on-surface-variant">
+                    {{item.quantidade}}x {{item.produtoMarca}}
+                    @if (item.produtoTipo)
+                    {{item.produtoTipo}}
+                    @end
+                </p>
+                @end
+            </div>
+
+            <!-- Endereço -->
+            <div class="mb-4 flex items-start gap-1.5">
+                <span class="material-symbols-outlined text-outline text-base leading-none mt-0.5">location_on</span>
+                <p class="text-xs text-on-surface-variant font-body">
+                    {{ pedido.enderecoLogradouro }}, {{pedido.enderecoNumero}}<br>
+                    {{pedido.enderecoBairro}}, {{pedido.enderecoCidade}} - {{pedido.enderecoEstado}}
+                    @if (pedido.enderecoComplemento)
+                    <br><br>
+                    {{pedido.enderecoComplemento}}
+                    @end
+                </p>
+            </div>
+
+            <!-- Status + ação -->
+            <div class="flex items-center justify-between gap-3 pt-3 border-t border-surface-container-high">
+                <select onchange="atualizarStatus('{{ pedido.id }}', this.value)"
+                    class="cursor-pointer text-xs border border-gray-300 rounded px-2 py-1.5 flex-1">
+                    <option value="pendente" {{ pedido.status==='pendente' ? 'selected' : '' }}>Pendente</option>
+                    <option value="em_separacao" {{ pedido.status==='em_separacao' ? 'selected' : '' }}>Em Separação
+                    </option>
+                    <option value="em_transito" {{ pedido.status==='em_transito' ? 'selected' : '' }}>Em Trânsito
+                    </option>
+                    <option value="entregue" {{ pedido.status==='entregue' ? 'selected' : '' }}>Entregue</option>
+                    <option value="cancelado" {{ pedido.status==='cancelado' ? 'selected' : '' }}>Cancelado</option>
+                </select>
+            </div>
+        </div>
+        @end
+    </div>
+
+
+    <div class="hidden md:block bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm">
+        <div class="overflow-x-auto">
+            <table class="w-full border-collapse text-left">
+                <thead>
+                    <tr
+                        class="bg-surface-container text-on-surface-variant font-label text-[10px] uppercase tracking-[0.1em]">
+                        <th class="px-6 py-4 font-bold">Pedido</th>
+                        <th class="px-6 py-4 font-bold">Cliente</th>
+                        <th class="px-6 py-4 font-bold">Endereço</th>
+                        <th class="px-6 py-4 font-bold">Data</th>
+                        <th class="px-6 py-4 font-bold">Status</th>
+                        <th class="px-6 py-4 font-bold">Valor</th>
+
+                    </tr>
+                </thead>
+                @each (pedido in pedidos)
+                <tbody class="divide-y-0">
+                    <tr class="transition-colors group
+                    @if(pedido.status=='entregue')
+                    bg-green-200
+                    @else
+                    hover:bg-surface-container-low 
+                    @end
+                    
+                    ">
+                        <td class="px-6 py-5 font-headline font-bold text-on-surface">#{{pedido.id.substring(0,8)}}</td>
+                        <td class="px-6 py-5">
+                            <div class="flex items-center gap-3">
+                                <div>
+                                    <p class="font-bold text-sm text-on-surface">{{pedido.nomeUsuario}}</p>
+                                    @each (item in pedido.itens)
+                                    <p class="text-xs text-on-surface-variant">{{item.quantidade}}x
+                                        {{item.produtoMarca}}
+                                        @if (item.produtoTipo)
+                                        {{item.produtoTipo}}
+                                        @end
+                                    </p>
+                                    @end
+                                </div>
+                            </div>
+                        </td>
+                        <td class="px-6 py-5 text-xs text-on-surface-variant font-body max-w-[220px]">
+                            {{ pedido.enderecoLogradouro }}, {{ pedido.enderecoNumero }} <br> {{ pedido.enderecoBairro
+                            }}, {{pedido.enderecoCidade}}
+                        </td>
+                        <td class="px-6 py-5 text-sm text-on-surface-variant font-body">
+                            {{ pedido.createdAt.toFormat('dd/MM/yyyy') }}
+                        </td>
+                        <td class="px-6 py-5">
+                            <select onchange="atualizarStatus('{{ pedido.id }}', this.value)"
+                                class="cursor-pointer text-sm border border-gray-300 rounded px-2 py-1">
+                                <option value="pendente" {{ pedido.status==='pendente' ? 'selected' : '' }}>Pendente
+                                </option>
+                                <option value="em_separacao" {{ pedido.status==='em_separacao' ? 'selected' : '' }}>Em
+                                    Separação</option>
+                                <option value="em_transito" {{ pedido.status==='em_transito' ? 'selected' : '' }}>Em
+                                    Trânsito</option>
+                                <option value="entregue" {{ pedido.status==='entregue' ? 'selected' : '' }}>Entregue
+                                </option>
+                                <option value="cancelado" {{ pedido.status==='cancelado' ? 'selected' : '' }}>Cancelado
+                                </option>
+                            </select>
+                        </td>
+                        <td class="px-6 py-5 font-bold text-on-surface">R$ {{pedido.total.replace('.',',')}}</td>
+
+                    </tr>
+                    @end
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    async function atualizarStatus(pedidoId, novoStatus) {
+        if (!confirm("Confirmar alteração de status?")) {
             location.reload();
             return;
-          }
-          try {
+        }
+        try {
             const csrfToken = document.querySelector('meta[name="csrf-token"]').getAttribute("content");
             const response = await fetch(`/admin/pedidos/${pedidoId}/status`, {
-              method: "PUT",
-              headers: {
-                "Content-Type": "application/json",
-                "X-CSRF-TOKEN": csrfToken
-              },
-              body: JSON.stringify({
-                status: novoStatus
-              })
+                method: "PUT",
+                headers: {
+                    "Content-Type": "application/json",
+                    "X-CSRF-TOKEN": csrfToken
+                },
+                body: JSON.stringify({
+                    status: novoStatus
+                })
             });
             const data = await response.json();
             if (response.ok) {
-              Toast.success(data.message);
+                Toast.success(data.message);
             } else {
-              Toast.error(data.message);
-              location.reload();
+                Toast.error(data.message);
+                location.reload();
             }
-          } catch (error) {
+        } catch (error) {
             Toast.error("Erro ao atualizar status");
             location.reload();
-          }
         }
-      </script>
-    @end
-  @end
+    }
+</script>
+
+
+@end
+@end

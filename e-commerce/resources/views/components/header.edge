@@ -1,247 +1,102 @@
-<header class="bg-blue-950 shadow-sm sticky top-0 z-30">
-  <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-    <div class="flex h-16 items-center justify-between">
-      <div class="flex-1 md:flex md:items-center md:gap-12">
-
-        <div class="text-orange-400 text-3xl">
-
-          <a class="transition text-5xl font-bold font-schoolbell hover:text-orange-500"
-            href="{{ route('produto.listar') }}">Lipe
-            Show
-          </a>
+<nav class="fixed top-0 w-full z-50 bg-white/80  backdrop-blur-md shadow-sm ">
+    <div class="flex items-center justify-between px-8 py-4 max-w-screen-2xl mx-auto">
+        <div class="text-2xl font-bold tracking-tighter text-blue-700  brand-font">
+            <a href="{{ route('produto.listar') }}">Lipe Show</a>
         </div>
-      </div>
+        <div class="hidden md:flex items-center space-x-8 font-['Plus_Jakarta_Sans'] text-sm tracking-tight">
+            <a href="{{ route('produto.listar') }}" class="{{ currentRoute === 'produto.listar'
+                ? 'text-blue-700 font-bold border-blue-600 '
+                : 'text-slate-600 hover:text-blue-600 transition-colors duration-200' }}">
+                Início
+            </a>
 
-      <div class="sm:flex sm:items-center sm:gap-12 mr-3">
-
-        <nav aria-label="Global">
-          <ul class="flex items-center gap-6 text-sm text-white lowercase font-semibold">
-
-            <div class="hidden md:flex md:items-center md:gap-6">
-              <li>
-                <a class="transition hover:text-orange-400" href="{{ route('produto.listar') }}">Produtos </a>
-              </li>
-
-              @if(auth.isAuthenticated && auth.user.isAdmin)
-
-              <li>
-                <a class="transition hover:text-orange-400" href="{{ route('admin.produtos') }}">Gerenciar produtos</a>
-              </li>
-
-              <li>
-                <a class="transition hover:text-orange-400" href="{{ route('admin.pedidos') }}">Gerenciar Pedidos</a>
-              </li>
-              @endif
-
-              @if(!auth.isAuthenticated)
-              <li>
-                <a class="transition hover:text-orange-400" href="{{ route('usuario.login') }}">Entre </a>
-              </li>
-              @endif
-
-              @if(auth.isAuthenticated && !auth.user.isAdmin)
-              <li>
-                <a class="transition hover:text-orange-400" href="{{ route('pedidos.meus') }}">
-
-                  Meus Pedidos
-                </a>
-              </li>
-
-              <li>
-                <a class="transition hover:text-orange-400 flex items-center gap-2" href="{{ route('carrinho.index') }}"
-                  data-carrinho-total>
-
-                  Carrinho
-                  @if(carrinhoItens > 0)
-                  <span
-                    class="inline-flex items-center justify-center w-6 h-6 bg-red-600 text-white rounded-full text-xs font-bold">{{
-                    carrinhoItens }}</span>
-                  @endif
-                </a>
-              </li>
-              @endif
-          </ul>
-      </div>
-
-      </nav>
-
-      <div class="md:hidden relative">
-        <button id="mobile-menu-button" class="rounded-md p-2 text-white transition ">
-
-          <svg id="menu-icon" xmlns="http://www.w3.org/2000/svg"
-            class="cursor-pointer size-5 transition-transform duration-300" fill="none" viewBox="0 0 24 24"
-            stroke="currentColor" stroke-width="2">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
-          </svg>
-
-        </button>
-        <div id="mobile-menu"
-          class="lowercase hidden absolute right-0 top-10 w-35 bg-white border border-gray-200 shadow-xl rounded-lg z-20 opacity-0 transition-all duration-200 scale-95 origin-top-right">
-          <div class="py-1">
-            <a href="{{ route('produto.listar') }}"
-              class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition rounded-md m-1">Produtos</a>
 
             @if(auth.isAuthenticated && auth.user.isAdmin)
 
-            <a href="{{ route('admin.produtos') }}"
-              class="block px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 hover:text-blue-700 transition rounded-md m-1">Gerenciar
-              Produtos</a>
+            <a href="{{ route('admin.produtos') }}" class="{{ currentRoute === 'admin.produtos'
+                ? 'text-blue-700 font-bold border-blue-600 '
+                : 'text-slate-600 hover:text-blue-600 transition-colors duration-200' }}">Gerenciar
+                Produtos</a>
 
-            <a href="{{ route('admin.pedidos') }}"
-              class="block px-4 py-2 text-sm text-blue-600 hover:bg-blue-50 hover:text-blue-700 transition rounded-md m-1">Gerenciar
-              Pedidos</a>
-            @endif
-
-            @if(!auth.isAuthenticated)
-            <a href="{{ route('usuario.login') }}"
-              class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition rounded-md m-1">Entre</a>
+            <a href=" {{ route('admin.pedidos') }}" class="{{ currentRoute === 'admin.pedidos'
+                ? 'text-blue-700 font-bold border-blue-600'
+                : 'text-slate-600 hover:text-blue-600 transition-colors duration-200' }}">Gerenciar
+                Pedidos</a>
             @endif
 
             @if(auth.isAuthenticated && !auth.user.isAdmin)
-            <a href="{{ route('pedidos.meus') }}"
-              class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition rounded-md m-1">Meus
-              Pedidos</a>
-            <a href="{{ route('carrinho.index') }}"
-              class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition rounded-md m-1 flex items-center gap-2"
-              data-carrinho-total>
-              Carrinho
-              @if(carrinhoItens > 0)
-              <span
-                class="inline-flex items-center justify-center w-6 h-6 bg-red-600 text-white rounded-full text-xs font-bold">{{
-                carrinhoItens }}</span>
-              @endif
-            </a>
+            <a class=" {{ currentRoute==='pedidos.meus' ? 'text-blue-700 font-bold border-blue-600'
+                : 'text-slate-600 hover:text-blue-600 transition-colors duration-200' }}"
+                href=" {{ route('pedidos.meus') }}">Meus Pedidos</a>
             @endif
+
+        </div>
+
+        <div class="flex items-center gap-2 md:gap-4">
 
             @if(auth.isAuthenticated)
-            <div class="border-t border-gray-100 my-1">
-            </div>
-            <a href="{{ route('profile.show') }}"
-              class="block px-4 py-2 text-sm text-gray-700 hover:bg-blue-50 hover:text-blue-700 transition rounded-md m-1">
-              <svg xmlns="http://www.w3.org/2000/svg" class="inline size-4 mr-2" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-              Meu Perfil
+
+            <!-- Ícones de admin (só aparecem no mobile, no desktop os links de texto acima já cobrem isso) -->
+            @if(auth.user.isAdmin)
+            <a class="md:hidden {{currentRoute==='admin.produtos' ? 'text-blue-700 hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95' : 'text-on-surface-variant hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95'}}"
+                href="{{ route('admin.produtos') }}" aria-label="Gerenciar Produtos">
+                <span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
             </a>
-            <a href="{{ route('usuario.logout') }}"
-              class="block px-4 py-2 text-sm text-red-600 hover:bg-red-50 hover:text-red-700 transition rounded-md m-1">
-              <svg xmlns="http://www.w3.org/2000/svg" class="inline size-4 mr-2" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-              Sair
+
+            <a class="md:hidden {{currentRoute==='admin.pedidos' ? 'text-blue-700 hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95' : 'text-on-surface-variant hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95'}}"
+                href="{{ route('admin.pedidos') }}" aria-label="Gerenciar Pedidos">
+                <span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
             </a>
             @endif
 
-          </div>
-        </div>
-      </div>
-      @if(auth.isAuthenticated)
-      <div class="hidden md:relative md:block">
-        <button id="profile-avatar"
-          class="inline-flex items-center justify-center rounded-full p-0.5 transition hover:shadow-lg hover:from-blue-500 hover:to-blue-700">
-          @if(auth.user.fotoPerfil)
-          <img src="/public/images/uploads/usuarios/{{ auth.user.fotoPerfil }}" alt="Perfil"
-            class="cursor-pointer size-10 object-cover rounded-full" />
-          @else
-          <div
-            class="size-10 bg-gradient-to-br from-gray-300 to-gray-400 rounded-full flex items-center justify-center text-white font-bold text-sm">
-            {{ auth.user.nome.charAt(0).toUpperCase() }}
-          </div>
-          @endif
-        </button>
-        <div id="profile-menu"
-          class="hidden absolute end-0 z-10 mt-2 top-10 w-35 divide-y divide-gray-100 rounded-lg border border-gray-200 bg-white shadow-xl opacity-0 transition-all duration-200 scale-95 origin-top-right"
-          role="menu">
-          <div class="px-1 py-1">
-            <a href="{{ route('profile.show') }}"
-              class="block px-4 py-2 text-sm text-gray-700 rounded-md hover:bg-blue-50 hover:text-blue-700 transition"
-              role="menuitem">
-              <svg xmlns="http://www.w3.org/2000/svg" class="inline size-4 mr-2" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-              </svg>
-              Meu Perfil
+            @if(!auth.user.isAdmin)
+            <a class="md:hidden {{currentRoute==='pedidos.meus' ? 'text-blue-700 hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95' : 'text-on-surface-variant hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95'}}"
+                href="{{ route('pedidos.meus') }}" aria-label="Meus Pedidos">
+                <span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
             </a>
-            <a href="{{ route('usuario.logout') }}"
-              class="block px-4 py-2 text-sm text-red-600 rounded-md hover:bg-red-50 hover:text-red-700 transition"
-              role="menuitem">
-              <svg xmlns="http://www.w3.org/2000/svg" class="inline size-4 mr-2" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-              </svg>
-              Sair
-            </a>
-          </div>
-        </div>
-      </div>
-      @endif
 
+            <a class="{{currentRoute==='carrinho.index' ? 'text-blue-700 hover:bg-slate-50  p-2 rounded-full transition-all active:scale-95 relative' : 'text-on-surface-variant hover:bg-slate-50  p-2 rounded-full transition-all active:scale-95 relative'}}"
+                href="{{ route('carrinho.index') }}">
+
+                <span class="material-symbols-outlined" data-icon="shopping_cart">shopping_cart</span>
+
+                <span
+                    class="absolute top-0 right-0 bg-secondary-container text-white text-[10px] w-4 h-4 rounded-full flex items-center justify-center font-bold"
+                    data-carrinho-total>{{
+                    carrinhoItens }}</span>
+            </a>
+
+
+
+            @end
+
+            <a class="{{currentRoute==='profile.show' ? 'text-blue-700 hover:bg-slate-50  p-2 rounded-full transition-all active:scale-95' : 'text-on-surface-variant hover:bg-slate-50  p-2 rounded-full transition-all active:scale-95'}}"
+                href="{{ route('profile.show') }}">
+
+                <span class="material-symbols-outlined" data-icon="person">person</span>
+
+            </a>
+
+            <a class="hover:text-red-500 text-on-surface-variant hover:bg-slate-50  p-2 rounded-full transition-all active:scale-95"
+                href="{{ route('usuario.logout') }}">
+
+                <svg xmlns="http://www.w3.org/2000/svg" class="inline size-5 " fill="none" viewBox="0 0 24 24"
+                    stroke="currentColor">
+
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                </svg>
+
+            </a>
+            @else
+            <a class="{{currentRoute==='usuario.login' ? 'text-blue-700 hover:bg-slate-50  p-2 rounded-full transition-all active:scale-95' : 'text-on-surface-variant hover:bg-slate-50  p-2 rounded-full transition-all active:scale-95'}}"
+                href="{{ route('usuario.login') }}">
+
+                <span class="material-symbols-outlined" data-icon="person">person</span>
+
+            </a>
+            @endif
+        </div>
     </div>
-  </div>
-  </div>
-</header>
-
-<script>
-  document.addEventListener("DOMContentLoaded", function () {
-    const profileButton = document.getElementById("profile-avatar");
-    const profileMenu = document.getElementById("profile-menu");
-    if (profileButton && profileMenu) {
-      profileButton.addEventListener("click", function (event) {
-        event.stopPropagation();
-        const isHidden = profileMenu.classList.contains("hidden");
-        if (isHidden) {
-          setTimeout(() => {
-            profileMenu.classList.remove("hidden", "opacity-0", "scale-95");
-            profileMenu.classList.add("opacity-100", "scale-100");
-          }, 150);
-        } else {
-          profileMenu.classList.add("opacity-0", "scale-95");
-          profileMenu.classList.remove("opacity-100", "scale-100");
-          setTimeout(() => profileMenu.classList.add("hidden"), 150);
-        }
-      });
-    }
-    // Mobile Hamburger Menu
-    const mobileButton = document.getElementById("mobile-menu-button");
-    const mobileMenu = document.getElementById("mobile-menu");
-    const menuIcon = document.getElementById("menu-icon");
-    if (mobileButton && mobileMenu) {
-      mobileButton.addEventListener("click", function (event) {
-        event.stopPropagation();
-        const isHidden = mobileMenu.classList.contains("hidden");
-        if (isHidden) {
-          menuIcon.style.transform = "rotate(90deg)";
-          setTimeout(() => {
-            mobileMenu.classList.remove("hidden", "opacity-0", "scale-95");
-            mobileMenu.classList.add("opacity-100", "scale-100");
-          }, 150);
-        } else {
-          mobileMenu.classList.add("opacity-0", "scale-95");
-          mobileMenu.classList.remove("opacity-100", "scale-100");
-          menuIcon.style.transform = "rotate(0deg)";
-          setTimeout(() => mobileMenu.classList.add("hidden"), 150);
-        }
-      });
-    }
-    // Close menus on outside click
-    document.addEventListener("click", function () {
-      if (profileMenu && !profileMenu.classList.contains("hidden")) {
-        profileMenu.classList.add("opacity-0", "scale-95");
-        profileMenu.classList.remove("opacity-100", "scale-100");
-        setTimeout(() => profileMenu.classList.add("hidden"), 150);
-      }
-      if (mobileMenu && !mobileMenu.classList.contains("hidden")) {
-        mobileMenu.classList.add("opacity-0", "scale-95");
-        mobileMenu.classList.remove("opacity-100", "scale-100");
-        menuIcon.style.transform = "rotate(0deg)";
-        setTimeout(() => mobileMenu.classList.add("hidden"), 150);
-      }
-    });
-  });
-</script>
+    <div class="bg-slate-100/50 h-px"></div>
+</nav>

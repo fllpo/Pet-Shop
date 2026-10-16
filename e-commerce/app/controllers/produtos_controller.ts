@@ -13,12 +13,45 @@ export default class ProdutosController {
       //const limite = 8
       //const produtos = await this.produtoService.listarPaginado(pagina, limite)
 
-      return view.render('pages/produtos/produtos', { produtos })
+      return view.render('pages/index', { produtos })
     } catch (error) {
       return view.render('pages/produtos/produtos', { produtos: [] })
     }
   }
 
+  // Mostra um produto específico
+  async show({ params, view, response }: HttpContext) {
+    try {
+      const produto = await this.produtoService.buscarPorID(params.id)
+
+      if (!produto) {
+        return view.render('pages/errors/not_found', {
+          message: 'Produto não encontrado',
+        })
+      }
+      return view.render('pages/produtos/produto_detalhe', { produto })
+    } catch (error) {
+      console.log(error)
+      return response.redirect().back()
+    }
+  }
+
+  /********************************* */
+  /*
+  async index({ view }: HttpContext) {
+    try {
+      const produtos = await this.produtoService.listarTodos()
+
+      //const pagina = request.input('page', 1)
+      //const limite = 8
+      //const produtos = await this.produtoService.listarPaginado(pagina, limite)
+
+      return view.render('pages/produtos/produtos', { produtos })
+    } catch (error) {
+      return view.render('pages/produtos/produtos', { produtos: [] })
+    }
+  }
+*/
   async gerenciar({ view }: HttpContext) {
     try {
       const produtos = await this.produtoService.listarTodos()
@@ -81,7 +114,7 @@ export default class ProdutosController {
       }
 
       await this.produtoService.criar({
-        nome: dados.nome,
+        marca: dados.nome,
         tipo: dados.tipo,
         animal: dados.animal,
         preco_pix: Number(dados.preco_pix),
@@ -99,7 +132,7 @@ export default class ProdutosController {
   }
 
   // Mostra um produto específico
-  async show({ params, view, response }: HttpContext) {
+  /*async show({ params, view, response }: HttpContext) {
     try {
       const produto = await this.produtoService.buscarPorID(params.id)
 
@@ -113,7 +146,8 @@ export default class ProdutosController {
       console.log(error)
       return response.redirect().back()
     }
-  }
+  }*/
+
   // TODO
   async edit({ params, view, response, auth }: HttpContext) {
     if (!auth.user || !auth.user.isAdmin) {
@@ -152,7 +186,16 @@ export default class ProdutosController {
         return response.redirect().toRoute('produto.listar')
       }
 
-      const dados = request.only(['nome', 'tipo', 'animal', 'peso_saco', 'quantidade', 'preco_pix'])
+      const dados = request.only([
+        'marca',
+        'tipo',
+        'sabor',
+        'fase',
+        'animal',
+        'peso_saco',
+        'quantidade',
+        'preco_pix',
+      ])
 
       const imagem = request.file('imagem', {
         size: '2mb',
@@ -185,9 +228,11 @@ export default class ProdutosController {
       }
 
       await this.produtoService.atualizar(params.id, {
-        nome: dados.nome,
+        marca: dados.marca,
         tipo: dados.tipo,
+        sabor: dados.sabor,
         animal: dados.animal,
+        fase: dados.fase,
         preco_pix: Number(dados.preco_pix),
         peso_saco: Number(dados.peso_saco),
         quantidade: Number(dados.quantidade),

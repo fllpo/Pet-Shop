@@ -1,4 +1,5 @@
 import Usuario from '#models/usuario'
+//import Endereco from '#models/endereco'
 import app from '@adonisjs/core/services/app'
 import { cuid } from '@adonisjs/core/helpers'
 import path from 'node:path'
@@ -17,7 +18,7 @@ export class UsuarioService {
 
     try {
       const novoNome = `${cuid()}.webp`
-      const caminho = path.join(app.makePath('public/images/uploads/usuario'), novoNome)
+      const caminho = path.join(app.makePath('public/images/uploads/usuarios'), novoNome)
 
       await sharp(arquivo.tmpPath!)
         .resize(800, 800, {
@@ -36,7 +37,7 @@ export class UsuarioService {
 
   private async deletarImagemPerfil(nomeArquivo: string): Promise<void> {
     try {
-      const caminhoImagem = path.join(app.makePath('public/images/uploads/usuario'), nomeArquivo)
+      const caminhoImagem = path.join(app.makePath('public/images/uploads/usuarios'), nomeArquivo)
       await fs.unlink(caminhoImagem)
     } catch (error) {
       console.error(`Erro ao deletar imagem ${nomeArquivo}:`, error)
@@ -60,14 +61,8 @@ export class UsuarioService {
     dados: {
       nome?: string
       telefone?: string
-      cep?: string
-      logradouro?: string
-      numero?: number
-      cidade?: string
-      estado?: string
       email?: string
       senha?: string
-      bairro?: string
       fotoPerfil?: string
     }
   ) {
@@ -78,6 +73,7 @@ export class UsuarioService {
     }
 
     usuario.merge(dados)
+
     await usuario.save()
 
     return usuario

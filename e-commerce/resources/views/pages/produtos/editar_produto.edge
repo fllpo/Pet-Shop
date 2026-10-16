@@ -1,170 +1,167 @@
-@component('components/layout/app', { title: "Editar Produto" })
+@layout.app({title:"Editar Produto"})
 @slot('main')
 
-<div class="mx-auto max-w-3xl px-4 py-8 sm:px-6 lg:px-8">
+<main class="flex-1 px-4 md:px-12 py-10 max-w-6xl mx-auto w-full">
 
-  <form action="{{ route('produto.atualizar', { id: produto.id }) }}" method="POST" enctype="multipart/form-data"
-    class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
-
-    {{ csrfField() }}
-
-    <!-- Header -->
-    <div class="bg-gradient-to-r from-blue-600 to-blue-700 px-6 py-5">
-      <h1 class="text-2xl font-bold text-white">
-        Editar Produto: {{ produto.nome }}
-      </h1>
+  <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+    <div>
+      <h2 class="text-4xl font-headline font-extrabold tracking-tight text-on-surface">Detalhes do Produto</h2>
     </div>
 
-    <!-- Formulário -->
-    <div class="p-6 space-y-6">
-
-      <!-- Nome do Produto -->
-      <div>
-        @!input({
-        for: 'nome',
-        text: 'Nome do Produto',
-        type: 'text',
-        id: 'nome',
-        name: 'nome',
-        value: flashMessages.get('nome') || produto.nome,
-        required: true,
-        placeholder: 'Ex: Ração Premium'
-        })
+    <form action="{{route('produto.atualizar',{id: produto.id})}}" method="POST" enctype="multipart/form-data">
+      {{ csrfField() }}
+      <div class="flex items-center gap-4">
+        <button
+          class="cursor-pointer px-8 py-3 rounded-full font-label text-sm font-bold text-white bg-linear-to-br from-secondary to-secondary-container shadow-lg shadow-secondary/20 hover:scale-[1.02] active:scale-95 transition-all">Salvar
+          Alterações</button>
       </div>
+  </header>
 
-      <!-- Animal -->
-      <div>
-        <label for="animal" class="block mt-2">
-          <span class="font-bold text-gray-800">Animal</span>
-        </label>
-        <select name="animal" id="animal"
-          class="w-full h-12 px-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-200 focus:border-transparent shadow-sm text-sm bg-white">
-          <option value="Cachorro" {{ produto.animal=='Cachorro' ? 'selected' : '' }}>
-            🐕 Cachorro
-          </option>
-          <option value="Gato" {{ produto.animal=='Gato' ? 'selected' : '' }}>
-            🐈 Gato
-          </option>
-        </select>
-      </div>
 
-      <!-- Grid: Preço e Peso -->
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <!-- Preço PIX -->
-        <div class="bg-green-50 p-4 rounded-lg border border-green-200">
-          <label for="preco_pix" class="block mb-2">
-            <span class="font-bold text-green-800">Preço PIX (R$)</span>
-          </label>
-          <div class="relative">
-            <span class="absolute left-3 top-1/2 -translate-y-1/2 text-green-700 font-semibold">R$</span>
-            <input type="number" step="0.01" name="preco_pix" id="preco_pix" value="{{ produto.preco_pix }}" required
-              class="w-full h-12 pl-10 pr-4 rounded-lg border border-green-300 focus:ring-2 focus:ring-green-400 focus:border-transparent shadow-sm text-sm"
-              placeholder="0,00" />
+  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+    <div class="lg:col-span-4 space-y-8">
+      <div
+        class="bg-surface-container-lowest rounded-xl p-6 shadow-sm shadow-on-surface/5 border border-outline-variant/10">
+        <h3 class="font-headline font-bold text-lg mb-4">Imagem do Produto</h3>
+
+        <label for="input-imagem"
+          class="relative aspect-square rounded-lg bg-surface-container-low overflow-hidden group cursor-pointer border-2 border-dashed border-outline-variant hover:border-primary transition-colors flex flex-col items-center justify-center gap-3">
+          <img id="preview-imagem"
+            class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-500"
+            src="/images/uploads/produtos/{{produto.imagem}}" />
+          <div
+            class="relative flex flex-col items-center text-on-surface-variant group-hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-3xl">photo_camera</span>
+            <span class="text-xs font-medium mt-1">Substituir imagem</span>
           </div>
-        </div>
+        </label>
 
-        <!-- Peso do Saco -->
-        <div>
-          <label for="peso_saco" class="block mb-2">
-            <span class="font-bold text-gray-800">Peso do Saco (kg)</span>
-          </label>
-          <div class="relative">
-            <input type="number" step="0.1" name="peso_saco" id="peso_saco" value="{{ produto.peso_saco }}"
-              class="w-full h-12 px-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-200 focus:border-transparent shadow-sm text-sm"
-              placeholder="Ex: 15.0" />
-            <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">kg</span>
+        <input class="hidden" type="file" name="imagem" id="input-imagem" accept="image/*" />
+      </div>
+
+      <div class="bg-primary-container/10 rounded-xl p-6 border border-primary/10">
+        <div class="flex items-start gap-3">
+          <span class="material-symbols-outlined text-primary-fixed-variant"
+            style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+          <div>
+            <h4 class="font-headline font-bold text-sm text-primary-fixed-variant">Dica de Curadoria</h4>
+            <p class="text-xs text-on-primary-fixed-variant/80 mt-1 leading-relaxed">Produtos com imagens de alta
+              resolução tendem a ter 40% mais conversões.</p>
           </div>
         </div>
       </div>
-
-      <!-- Estoque -->
-      <div>
-        <label for="quantidade" class="block mb-2">
-          <span class="font-bold text-gray-800">Quantidade em Estoque</span>
-        </label>
-        <div class="relative">
-          <input type="number" name="quantidade" id="quantidade" value="{{ produto.quantidade }}" required
-            class="w-full h-12 px-4 rounded-lg border border-gray-300 focus:ring-2 focus:ring-blue-200 focus:border-transparent shadow-sm text-sm"
-            placeholder="Ex: 50" />
-          <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 font-medium">sacos</span>
-        </div>
-      </div>
-
-      <!-- Imagem do Produto -->
-      <div class="border-t border-gray-200 pt-6 mt-6">
-        <label class="block mb-3">
-          <span class="font-bold text-gray-800 flex items-center gap-2">
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
-            </svg>
-            Imagem do Produto
-          </span>
-        </label>
-
-        @if(produto.imagem)
-        <div class="mb-4 bg-gray-50 p-4 rounded-lg border border-gray-200">
-          <p class="text-sm font-semibold text-gray-600 mb-2">Imagem atual:</p>
-          <img src="/public/images/uploads/produtos/{{ produto.imagem }}" alt="{{ produto.nome }}"
-            class="max-w-xs rounded-lg shadow-md border-2 border-gray-200" />
-        </div>
-        @endif
-
-        <div class="relative">
-          <input type="file" name="imagem" id="input-imagem" accept="image/*"
-            class="block w-full text-sm text-gray-700 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 file:cursor-pointer cursor-pointer border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-200" />
-        </div>
-        <p class="text-xs text-gray-500 mt-2 flex items-center gap-1">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          Deixe vazio para manter a imagem atual
-        </p>
-
-        <!-- Preview da Nova Imagem -->
-        <div id="preview-container" class="mt-4 hidden">
-          <div class="bg-blue-50 p-4 rounded-lg border border-blue-200">
-            <p class="text-sm font-semibold text-blue-800 mb-2 flex items-center gap-2">
-              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
-                stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                  d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              Preview da nova imagem:
-            </p>
-            <img id="preview" src="" alt="Preview" class="max-w-xs rounded-lg shadow-md border-2 border-blue-300" />
+    </div>
+    <!-- Right Column: Product Metadata -->
+    <div class="lg:col-span-8 space-y-8">
+      <!-- General Info -->
+      <div
+        class="bg-surface-container-lowest rounded-xl p-8 shadow-sm shadow-on-surface/5 border border-outline-variant/10">
+        <h3 class="font-headline font-bold text-lg mb-6 flex items-center gap-2">
+          <span class="material-symbols-outlined text-primary">edit_note</span>
+          Informações Básicas
+        </h3>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Nome do Produto</label>
+            <input
+              class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
+              type="text" value="{{produto.marca}}" id="marca" name="marca" />
           </div>
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Tipo do Produto</label>
+            <input
+              class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
+              type="text" value="{{produto.tipo ? produto.tipo : "" }}" id="tipo" name="tipo" />
+          </div>
+
+          <div class="md:col-span-2">
+            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Sabor</label>
+            <input
+              class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
+              type="text" value="{{produto.sabor ? produto.sabor : "" }}" id="sabor" name="sabor" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Fase</label>
+            <select
+              class="cursor-pointer w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium appearance-none"
+              id="fase" name="fase">
+              <option value="Filhote" {{produto.fase=='Filhote' ? 'selected' :''}}>Filhote</option>
+              <option value="Adulto" {{produto.fase=='Adulto' ? 'selected' :''}}>Adulto</option>
+              <option value="Idoso" {{produto.fase=='Idoso' ? 'selected' :''}}>Idoso</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Animal</label>
+            <select
+              class="cursor-pointer w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium appearance-none"
+              id="animal" name="animal">
+              <option value="Cachorro" {{produto.animal=='Cachorro' ? 'selected' :''}}>Cachorro</option>
+              <option value="Gato" {{produto.animal=='Gato' ? 'selected' :''}}>Gato</option>
+              <option value="Galinha" {{produto.animal=='Galinha' ? 'selected' :''}}>Galinha</option>
+              <option value="Coelho" {{produto.animal=='Coelho' ? 'selected' :''}}>Coelho</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Preço
+              (PIX)</label>
+            <div class="relative">
+              <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-outline">R$</span>
+              <input
+                class="w-full bg-surface-container-high border-none rounded-sm pl-12 pr-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
+                type="number" value="{{produto.preco_pix}}" id="preco_pix" name="preco_pix" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Peso
+              (saco)</label>
+            <div class="relative">
+              <span class="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-outline">KG</span>
+              <input
+                class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
+                type="number" value="{{produto.peso_saco}}" id="peso_saco" name="peso_saco" />
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Estoque
+            </label>
+            <div class="flex items-center">
+              <button
+                class="w-10 h-10 bg-surface-container-high rounded-l-sm flex items-center justify-center hover:bg-surface-variant active:scale-90 transition-all">
+                <span class="material-symbols-outlined text-sm">remove</span>
+              </button>
+              <input
+                class="w-full h-10 bg-surface-container-high border-none text-center text-on-surface font-bold focus:ring-0"
+                type="number" value="{{produto.quantidade}}" id="quantidade" name="quantidade" />
+              <button
+                class="w-10 h-10 bg-surface-container-high rounded-r-sm flex items-center justify-center hover:bg-surface-variant active:scale-90 transition-all">
+                <span class="material-symbols-outlined text-sm">add</span>
+              </button>
+            </div>
+          </div>
+          <!--<div class="md:col-span-2">
+            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Descrição</label>
+            <textarea
+              class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium resize-none"
+              rows="4"></textarea>
+          </div>-->
         </div>
 
+
       </div>
-
     </div>
+  </div>
+  </div>
 
-    <!-- Footer com Botões -->
-    <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex flex-col-reverse sm:flex-row gap-3 sm:justify-end">
-      <a href="{{ route('produto.listar') }}"
-        class="inline-flex justify-center items-center gap-2 px-6 py-3 bg-white border border-gray-300 rounded-lg text-gray-700 font-semibold hover:bg-gray-50 hover:border-gray-400 transition shadow-sm">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
-        </svg>
-        Cancelar
-      </a>
-
-      <button type="submit"
-        class="inline-flex justify-center items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition shadow-sm">
-        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
-        </svg>
-        Salvar Alterações
-      </button>
-    </div>
+  <div class="md:hidden mt-12 pb-24 flex flex-col gap-4">
+    <button
+      class="cursor-pointer w-full py-4 rounded-xl font-label text-sm font-bold text-white bg-linear-to-br from-secondary to-secondary-container shadow-lg shadow-secondary/20">Salvar
+      Alterações</button>
+  </div>
 
   </form>
-</div>
+</main>
+
+
 
 @end
 @end
@@ -172,24 +169,19 @@
 <script>
   document.addEventListener("DOMContentLoaded", function () {
     const inputImagem = document.getElementById("input-imagem");
-    const previewContainer = document.getElementById("preview-container");
-    const imgPreview = document.getElementById("preview");
+    const previewImagem = document.getElementById("preview-imagem");
 
-    if (inputImagem) {
-      inputImagem.addEventListener("change", function (e) {
-        const file = e.target.files[0];
-        if (file) {
-          const reader = new FileReader();
-          reader.onload = function (e) {
-            imgPreview.src = e.target.result;
-            previewContainer.classList.remove("hidden");
-          };
-          reader.readAsDataURL(file);
-        } else {
-          imgPreview.src = "";
-          previewContainer.classList.add("hidden");
-        }
-      });
-    }
+    inputImagem.addEventListener("change", function () {
+      const file = this.files[0];
+      if (file) {
+        const reader = new FileReader();
+        reader.onload = function (e) {
+          previewImagem.src = e.target.result;
+          previewImagem.style.opacity = '1';
+        };
+        reader.readAsDataURL(file);
+      }
+    });
+
   });
 </script>

@@ -4,17 +4,12 @@ import { middleware } from './kernel.js'
 const ProdutosController = () => import('#controllers/produtos_controller')
 const UsuariosController = () => import('#controllers/usuarios_controller')
 const SessionController = () => import('#controllers/session_controller')
-const PerfilsController = () => import('#controllers/perfils_controller')
 const CarrinhoController = () => import('#controllers/carrinho_controller')
 const PedidosController = () => import('#controllers/pedidos_controller')
 
 // ========================================================================
 // ROTAS - PRODUTOS
 // ========================================================================
-
-router.get('/teste', ({ view }) => {
-  return view.render('pages/teste')
-})
 
 router.get('/', [ProdutosController, 'index']).as('produto.listar').use(middleware.silentAuth())
 router
@@ -51,9 +46,9 @@ router.group(() => {
 
 router
   .group(() => {
-    router.get('/', [PerfilsController, 'show']).as('profile.show')
-    router.get('/editar', [PerfilsController, 'edit']).as('profile.edit')
-    router.post('/editar', [PerfilsController, 'update']).as('profile.update')
+    router.get('/', [UsuariosController, 'show']).as('profile.show')
+    //router.get('/editar', [UsuariosController, 'edit']).as('profile.edit')
+    router.post('/editar', [UsuariosController, 'update']).as('profile.update')
   })
   .prefix('/perfil')
   .use(middleware.auth())

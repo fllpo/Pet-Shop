@@ -7,7 +7,7 @@ import sharp from 'sharp'
 
 export class ProdutoService {
   async listarTodos() {
-    return await Produto.query().orderBy('animal', 'asc').orderBy('nome', 'asc')
+    return await Produto.query().orderBy('animal', 'asc').orderBy('marca', 'asc')
   }
 
   async listarPaginado(pagina: number, limite: number) {
@@ -18,8 +18,8 @@ export class ProdutoService {
     return await Produto.find(id)
   }
 
-  async buscarPorNome(nome: string) {
-    return await Produto.query().where('nome', 'ILIKE', `%${nome}%`).exec()
+  async buscarPorNome(marca: string) {
+    return await Produto.query().where('marca', 'ILIKE', `%${marca}%`).exec()
   }
 
   async salvarImagem(arquivo: any) {
@@ -71,10 +71,7 @@ export class ProdutoService {
 
   private async deletarImagemProduto(nomeArquivo: string): Promise<void> {
     try {
-      const caminhoImagem = path.join(
-        app.makePath('public/images/uploads/produtos'),
-        nomeArquivo
-      )
+      const caminhoImagem = path.join(app.makePath('public/images/uploads/produtos'), nomeArquivo)
       await fs.unlink(caminhoImagem)
     } catch (error) {
       console.error(`Erro ao deletar imagem ${nomeArquivo}:`, error)
@@ -82,9 +79,10 @@ export class ProdutoService {
   }
 
   async criar(dados: {
-    nome: string
+    marca: string
     tipo?: string
     animal: string
+    sabor?: string
     peso_saco: number
     quantidade: number
     preco_pix: number
@@ -92,13 +90,14 @@ export class ProdutoService {
     imagem?: string
   }) {
     return await Produto.create({
-      nome: dados.nome,
-      preco_pix: dados.preco_pix,
-      //preco_cartao: dados.preco_cartao,
-      quantidade: dados.quantidade,
+      marca: dados.marca,
       tipo: dados.tipo,
       animal: dados.animal,
+      sabor: dados.sabor,
       peso_saco: dados.peso_saco,
+      quantidade: dados.quantidade,
+      preco_pix: dados.preco_pix,
+      //preco_cartao: dados.preco_cartao,
       imagem: dados.imagem || 'https://placehold.co/150',
     })
   }
@@ -106,9 +105,11 @@ export class ProdutoService {
   async atualizar(
     id: string,
     dados: {
-      nome?: string
+      marca?: string
       tipo?: string
       animal?: string
+      sabor?: string
+      fase?: string
       peso_saco?: number
       quantidade?: number
       preco_pix?: number

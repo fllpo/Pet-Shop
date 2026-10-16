@@ -1,8 +1,10 @@
 import { DateTime } from 'luxon'
 import { compose } from '@adonisjs/core/helpers'
-import { BaseModel, column } from '@adonisjs/lucid/orm'
+import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import hash from '@adonisjs/core/services/hash'
+import Endereco from '#models/endereco'
+import type { HasMany } from '@adonisjs/lucid/types/relations'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
   uids: ['email'],
@@ -20,28 +22,13 @@ export default class Usuario extends compose(BaseModel, AuthFinder) {
   declare telefone: string
 
   @column()
-  declare cep: string
-
-  @column()
-  declare logradouro: string
-
-  @column()
-  declare numero: number
-
-  @column()
-  declare cidade: string
-
-  @column()
-  declare estado: string
-
-  @column()
   declare email: string
 
   @column({ serializeAs: null })
   declare senha: string
 
-  @column()
-  declare bairro: string
+  @hasMany(() => Endereco)
+  declare enderecos: HasMany<typeof Endereco>
 
   @column()
   declare isAdmin: boolean

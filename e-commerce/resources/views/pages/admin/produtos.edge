@@ -1,119 +1,509 @@
 @layout.app({title:"Gerenciar produtos"})
+
 @slot('main')
 
-<div class="flex justify-center font-bold text-4xl">
-  Gerenciar produtos
-</div>
-<div class="mt-10 flex justify-center">
+<main class="flex-1 md:ml-64 min-h-screen pb-24 md:pb-12">
 
-  <div class="overflow-x-auto">
-    <table class="min-w-full divide-y-2 divide-gray-200">
-      <thead class="ltr:text-left rtl:text-right">
-        <tr class="*:font-medium *:text-gray-900">
-          <th class="px-3 py-2 whitespace-nowrap">
-            Editar
-          </th>
-          <th class="px-3 py-2 whitespace-nowrap">
-            Produto
-          </th>
+  <!-- Header -->
+  <header
+    class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
 
-          <th class="px-3 py-2 whitespace-nowrap">
-            Preço de custo
-          </th>
-          <th class="px-3 py-2 bg-green-400 whitespace-nowrap">
-            Preço no PIX
-          </th>
-          <th class="px-3 py-2 bg-green-400 whitespace-nowrap">
-            Margem de lucro
-          </th>
-          <th class="px-3 py-2 bg-amber-300 whitespace-nowrap">
-            Preço no Cartão
-          </th>
-          <th class="px-3 py-2 bg-amber-300 whitespace-nowrap">
-            Margem de lucro
-          </th>
+    <div>
+      <h2 class="font-headline text-2xl font-extrabold text-on-surface tracking-tight">
+        Gestão de Produtos
+      </h2>
+    </div>
 
-          <th class="px-3 py-2 whitespace-nowrap">
-            Animal
-          </th>
-          <th class="px-3 py-2 whitespace-nowrap">
-            Peso do saco
-          </th>
-          <th class="px-3 py-2 whitespace-nowrap">
-            Quantidade em estoque
-          </th>
+    <a href="{{ route('produto.criar') }}"
+      class="w-full sm:w-auto px-4 py-2 rounded-full bg-primary text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors">
 
-        </tr>
-      </thead>
+      <span class="material-symbols-outlined text-sm">
+        add
+      </span>
 
-      <tbody class="divide-y divide-gray-200">
-        @each(produto in produtos)
-        <tr id="produtos-{{ produto.id }}" class="*:text-gray-900 *:font-mono *:text-xl">
+      Adicionar Produto
+    </a>
 
-          <td class="px-3 py-2 whitespace-nowrap">
-            <a href="{{ route('produto.editar', { id: produto.id }) }}">
-              <button
-                class="cursor-pointer -ml-px rounded-sm border border-yellow-400 bg-yellow-400 px-1 py-1 text-gray-700 transition-colors hover:bg-yellow-500">
-                <svg xmlns="http://www.w3.org/2000/svg" fill="white" viewBox="0 0 24 24" stroke-width="1.5"
-                  stroke="currentColor" class="size-5">
-                  <path stroke-linecap="round" stroke-linejoin="round"
-                    d="m16.862 4.487 1.687-1.688a1.875 1.875 0 1 1 2.652 2.652L6.832 19.82a4.5 4.5 0 0 1-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 0 1 1.13-1.897L16.863 4.487Zm0 0L19.5 7.125" />
+  </header>
 
-                </svg>
-              </button>
-            </a>
-          </td>
 
-          <td class="px-3 py-2 whitespace-nowrap">
-            {{ produto.nome }}
-            @if(produto.tipo==null)
-            @else
-            {{ produto.tipo }}
+  <!-- Conteúdo -->
+  <section class="p-4 sm:p-6 max-w-7xl mx-auto space-y-8">
+
+    <!-- Container -->
+    <div class="bg-surface-container-lowest rounded-lg shadow-sm shadow-blue-900/5 overflow-hidden">
+
+
+      <!-- Cabeçalho do catálogo -->
+      <div class="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+        <h3 class="font-headline font-bold text-lg">
+          Catálogo
+        </h3>
+
+
+        <!-- Busca -->
+        <div class="relative w-full sm:w-64">
+
+          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">
+            search
+          </span>
+
+          <input type="text" id="busca" placeholder="Buscar produtos..."
+            class="w-full pl-10 pr-4 py-2 bg-surface-container-high border-none rounded-full text-sm focus:ring-2 focus:ring-primary transition-all" />
+
+        </div>
+
+      </div>
+
+
+      <!-- ========================= -->
+      <!-- TABELA - DESKTOP -->
+      <!-- ========================= -->
+
+      <div class="hidden md:block overflow-x-auto">
+
+        <table class="w-full text-left border-collapse">
+
+          <thead>
+
+            <tr class="bg-surface-container-low text-outline text-xs uppercase tracking-widest font-bold">
+
+              <th class="px-6 py-4">
+                Produto
+              </th>
+
+              <th class="px-6 py-4">
+                Preço
+              </th>
+
+              <th class="px-6 py-4">
+                Estoque
+              </th>
+
+              <th class="px-6 py-4">
+                Status
+              </th>
+
+              <th class="px-6 py-4 text-right">
+                Ações
+              </th>
+
+            </tr>
+
+          </thead>
+
+
+          <tbody id="lista-produtos" class="divide-y divide-surface-container">
+
+            @each (produto in produtos)
+
+            <tr class="produto-item hover:bg-surface-container-low/30 transition-colors"
+              data-marca="{{ produto.marca }}">
+
+              <!-- Produto -->
+              <td class="px-6 py-4">
+
+                <div class="flex items-center gap-4">
+
+                  <div class="w-24 h-24 p-1 overflow-hidden">
+
+                    <img class="w-full h-full object-cover" src="/images/uploads/produtos/{{produto.imagem}}"
+                      alt="{{produto.marca}}" />
+
+                  </div>
+
+                  <div>
+
+                    <p class="nome-produto font-bold text-on-surface">
+                      {{produto.marca}}
+                    </p>
+
+                    @if (produto.tipo)
+
+                    <p class="font-light text-on-surface">
+                      {{produto.tipo}}
+                    </p>
+
+                    @end
+
+                    @if(produto.sabor)
+                    <p class="font-light text-on-surface">
+                      {{produto.sabor}}
+                    </p>
+                    @end
+
+                    <p class="font-light text-on-surface">
+                      {{produto.animal}}
+
+                      @if(produto.fase)
+                      - {{produto.fase}}
+                      @end
+                    </p>
+
+                  </div>
+
+                </div>
+
+              </td>
+
+
+              <!-- Preço -->
+              <td class="px-6 py-4 font-semibold">
+
+                R$ {{produto.precoPix.replace('.', ',')}}
+
+              </td>
+
+
+              <!-- Estoque -->
+              <td class="px-6 py-4">
+
+                @if (produto.quantidade > 5)
+
+                <div class="flex items-center gap-2">
+
+                  <div class="w-24 h-2 bg-surface-container-high rounded-full overflow-hidden">
+
+                    <div class="h-full bg-primary" style="width: {{produto.quantidade}}%;">
+                    </div>
+
+                  </div>
+
+                  <span class="text-xs font-medium">
+                    {{produto.quantidade}} un.
+                  </span>
+
+                </div>
+
+                @else
+
+                <div class="flex items-center gap-2">
+
+                  <div class="w-24 h-2 bg-surface-container-high rounded-full overflow-hidden">
+
+                    <div class="h-full bg-error" style="width: 15%;">
+                    </div>
+
+                  </div>
+
+                  <span class="text-xs font-medium text-error">
+                    {{produto.quantidade}} un.
+                  </span>
+
+                </div>
+
+                @endif
+
+              </td>
+
+
+              <!-- Status -->
+              <td class="px-6 py-4">
+
+                @if (produto.quantidade > 0)
+
+                <div class="flex items-center gap-1 text-green-600 font-bold text-xs">
+
+                  <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+
+                  Disponível
+
+                </div>
+
+                @else
+
+                <div class="flex items-center gap-1 text-slate-400 font-bold text-xs">
+
+                  <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+
+                  Indisponível
+
+                </div>
+
+                @endif
+
+              </td>
+
+
+              <!-- Ações -->
+              <td class="px-6 py-4 text-right">
+
+                <div class="flex items-center justify-end gap-2">
+
+                  <a href="{{ route('produto.editar', { id: produto.id }) }}">
+                    <button type="button"
+                      class=" cursor-pointer w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container transition-colors text-outline hover:text-primary">
+
+                      <span class="material-symbols-outlined text-lg">
+                        edit
+                      </span>
+
+                    </button>
+
+                </div>
+
+              </td>
+
+            </tr>
+
             @end
-          </td>
 
-          <td class="px-3 py-2 whitespace-nowrap">
-            0
-          </td>
-          <td class="px-3 py-2 bg-green-100 whitespace-nowrap">
-            R${{produto.precoPix}}
-          </td>
-          <td class="px-3 py-2 bg-green-100 whitespace-nowrap">
-            {{ produto.margemPix.toFixed(2) }}%
-          </td>
-          <td class="px-3 py-2 bg-amber-100 whitespace-nowrap">
-            R${{produto.precoCartao}}
-          </td>
-          <td class="px-3 py-2 bg-amber-100 whitespace-nowrap">
-            {{ produto.margemCartao.toFixed(2) }}%
-          </td>
-          <td class="px-3 py-2 whitespace-nowrap">
-            {{ produto.animal }}
-          </td>
-          <td class="px-3 py-2 whitespace-nowrap">
-            {{ produto.pesoSaco }}kg
-          </td>
-          <td class="px-3 py-2 whitespace-nowrap">
-            {{ produto.quantidade }} sacos
-          </td>
+          </tbody>
 
-          </td>
-        </tr>
-        @endeach
-    </table>
+        </table>
 
-  </div>
+      </div>
 
-</div>
 
-<div class="flex justify-center p-5">
-  <a href="{{ route('produto.novo') }}">
-    @button({
-    text: "Cadastar novo produto"
-    })
-    @end
-  </a>
-</div>
+      <!-- ========================= -->
+      <!-- CARDS - CELULAR -->
+      <!-- ========================= -->
+
+      <div id="cards-produtos" class="md:hidden divide-y divide-surface-container">
+
+        @each (produto in produtos)
+
+        <div class="produto-card p-4" data-marca="{{ produto.marca }}">
+
+          <div class="flex gap-4">
+
+
+            <!-- Imagem -->
+            <div class="w-20 h-20 shrink-0 overflow-hidden rounded-lg">
+
+              <img src="/images/uploads/produtos/{{produto.imagem}}" alt="{{produto.marca}}"
+                class="w-full h-full object-cover" />
+
+            </div>
+
+
+            <!-- Informações -->
+            <div class="flex-1 min-w-0">
+
+              <div class="flex items-start justify-between gap-2">
+
+                <div class="min-w-0">
+
+                  <p class="nome-produto font-bold text-on-surface truncate">
+
+                    {{produto.marca}}
+
+                  </p>
+
+                  @if (produto.tipo)
+
+                  <p class="font-light text-on-surface">
+                    {{produto.tipo}}
+                  </p>
+
+                  @end
+
+                  @if(produto.sabor)
+                  <p class="font-light text-on-surface">
+                    {{produto.sabor}}
+                  </p>
+                  @end
+
+                  <p class="font-light text-on-surface">
+                    {{produto.animal}}
+
+                    @if(produto.fase)
+                    - {{produto.fase}}
+                    @end
+                  </p>
+
+                </div>
+
+
+                <!-- Editar -->
+                <a href="{{route('produto.editar', { id: produto.id })}}" class="cursor-pointer">
+                  <button type="button"
+                    class=" cursor-pointer shrink-0 w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-outline hover:text-primary">
+
+                    <span class="material-symbols-outlined text-lg">
+                      edit
+                    </span>
+
+                  </button>
+
+                </a>
+
+              </div>
+
+
+              <!-- Preço -->
+              <p class="mt-2 font-semibold text-on-surface">
+
+                R$ {{produto.precoPix.replace('.', ',')}}
+
+              </p>
+
+
+              <!-- Estoque -->
+              <div class="mt-2 flex items-center justify-between">
+
+                <span class="text-xs text-outline">
+                  Estoque: {{produto.quantidade}} un.
+                </span>
+
+
+                @if (produto.quantidade > 0)
+
+                <div class="flex items-center gap-1 text-green-600 font-bold text-xs">
+
+                  <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
+
+                  Disponível
+
+                </div>
+
+                @else
+
+                <div class="flex items-center gap-1 text-slate-400 font-bold text-xs">
+
+                  <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
+
+                  Indisponível
+
+                </div>
+
+                @endif
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        @end
+
+      </div>
+
+
+      <!-- ========================= -->
+      <!-- SEM RESULTADOS -->
+      <!-- ========================= -->
+
+      <div id="sem-resultados" class="hidden px-6 py-12 text-center">
+
+        <span class="material-symbols-outlined text-5xl text-outline/40">
+          search_off
+        </span>
+
+        <p class="mt-3 font-semibold text-on-surface">
+          Nenhum produto encontrado
+        </p>
+
+        <p class="mt-1 text-sm text-on-surface-variant">
+          Tente buscar por outro nome.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+</main>
+
+
+<script>
+
+  const campoBusca = document.getElementById('busca');
+
+  campoBusca.addEventListener('input', buscarProduto);
+
+
+  function buscarProduto() {
+
+    const termo = campoBusca.value
+      .trim()
+      .toLowerCase();
+
+
+    const produtosDesktop = document.querySelectorAll('.produto-item');
+    const produtosMobile = document.querySelectorAll('.produto-card');
+
+
+    let quantidadeEncontrada = 0;
+
+
+    // =========================
+    // DESKTOP
+    // =========================
+
+    produtosDesktop.forEach(produto => {
+
+      const nome = produto
+        .dataset
+        .nome
+        .toLowerCase();
+
+
+      if (nome.includes(termo)) {
+
+        produto.style.display = '';
+
+        quantidadeEncontrada++;
+
+      } else {
+
+        produto.style.display = 'none';
+
+      }
+
+    });
+
+
+    // =========================
+    // MOBILE
+    // =========================
+
+    produtosMobile.forEach(produto => {
+
+      const nome = produto
+        .dataset
+        .nome
+        .toLowerCase();
+
+
+      if (nome.includes(termo)) {
+
+        produto.style.display = '';
+
+      } else {
+
+        produto.style.display = 'none';
+
+      }
+
+    });
+
+
+    // =========================
+    // SEM RESULTADOS
+    // =========================
+
+    const mensagem = document.getElementById('sem-resultados');
+
+
+    if (quantidadeEncontrada === 0) {
+
+      mensagem.classList.remove('hidden');
+
+    } else {
+
+      mensagem.classList.add('hidden');
+
+    }
+
+  }
+
+</script>
 
 @end
+
 @end

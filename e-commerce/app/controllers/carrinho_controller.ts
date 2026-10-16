@@ -4,6 +4,18 @@ import { CarrinhoService } from '#services/carrinho_service'
 export default class CarrinhoController {
   private carrinhoService = new CarrinhoService()
 
+  /*  async indexTeste({ view, session }: HttpContext) {
+    const carrinho = this.carrinhoService.obterCarrinho(session)
+    const total = this.carrinhoService.calcularTotal(carrinho)
+    const totalItens = this.carrinhoService.contarItens(carrinho)
+
+    return view.render('pages/carrinho/indexTeste', {
+      carrinho,
+      total,
+      totalItens,
+    })
+  }*/
+
   // Ver carrinho
   async index({ view, session }: HttpContext) {
     const carrinho = this.carrinhoService.obterCarrinho(session)
