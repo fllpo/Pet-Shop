@@ -1,8 +1,15 @@
 <nav class="fixed top-0 w-full z-50 bg-white/80  backdrop-blur-md shadow-sm ">
-    <div class="flex items-center justify-between px-8 py-4 max-w-screen-2xl mx-auto">
-        <div class="text-2xl font-bold tracking-tighter text-blue-700  brand-font">
-            <a href="{{ route('produto.listar') }}">Lipe Show</a>
+    <div class="flex items-center justify-between px-8 max-w-screen-2xl mx-auto">
+
+        <div class="flex items-center text-2xl font-bold tracking-tighter text-blue-700 brand-font">
+            <a href="{{ route('produto.listar') }}" class="flex items-center">
+                <span>Lipe</span>
+                <img src="/images/favicon.png" alt="" class="h-15 w-15 object-contain" />
+                <span>Show</span>
+            </a>
         </div>
+
+
         <div class="hidden md:flex items-center space-x-8 font-['Plus_Jakarta_Sans'] text-sm tracking-tight">
             <a href="{{ route('produto.listar') }}" class="{{ currentRoute === 'produto.listar'
                 ? 'text-blue-700 font-bold border-blue-600 '
