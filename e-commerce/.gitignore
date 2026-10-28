@@ -32,3 +32,5 @@ Dockerfile
 database/seeders/usuario_seeder.ts
 
 LightsailDefaultKey-sa-east-1.pem
+
+nginx.conf

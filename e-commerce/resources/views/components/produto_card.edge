@@ -34,7 +34,7 @@
 
     <div class="mt-4 flex flex-col gap-1 font-bold">
 
-      @if(auth.isAuthenticated && !auth.user.isAdmin)
+      @if(auth?.isAuthenticated && !auth?.user.isAdmin)
       <button
         class="w-full flex items-center justify-center gap-2 cursor-pointer font-bold rounded-md bg-blue-800 px-3 py-2 md:px-4 md:py-2.5 text-white hover:bg-blue-900 transition-colors"
         onclick="adicionarAoCarrinho('{{ produto.id }}', '{{ produto.nome }}', '{{ produto.tipo || '' }}', {{ produto.preco_pix }}, '/images/uploads/produtos/{{ produto.imagem }}')">
@@ -45,7 +45,7 @@
       </button>
       @endif
 
-      @if(auth.isAuthenticated && auth.user.isAdmin)
+      @if(auth?.isAuthenticated && auth?.user.isAdmin)
 
       <div class="inline-flex justify-end">
         <button

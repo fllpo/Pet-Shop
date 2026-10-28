@@ -134,7 +134,7 @@
 
 
 
-                    @if(auth.isAuthenticated && !auth.user.isAdmin)
+                    @if(auth?.isAuthenticated && !auth?.user.isAdmin)
                     <button
                         class="cursor-pointer add-cart absolute bottom-4 right-4 bg-primary hover:bg-primary-container transition text-white p-3 rounded-full shadow-xl"
                         data-id="{{ produto.id }}" data-marca="{{ produto.marca }}" data-tipo="{{ produto.tipo || '' }}"
@@ -144,7 +144,7 @@
                     </button>
                     @endif
 
-                    @if(!auth.isAuthenticated)
+                    @if(!auth?.isAuthenticated)
                     <a href="/login">
                         <button
                             class="cursor-pointer add-cart absolute bottom-4 right-4 bg-primary hover:bg-primary-container transition text-white p-3 rounded-full shadow-xl"
