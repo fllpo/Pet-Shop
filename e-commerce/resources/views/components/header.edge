@@ -18,7 +18,7 @@
             </a>
 
 
-            @if(auth.isAuthenticated && auth.user.isAdmin)
+            @if(auth?.isAuthenticated && auth?.user.isAdmin)
 
             <a href="{{ route('admin.produtos') }}" class="{{ currentRoute === 'admin.produtos'
                 ? 'text-blue-700 font-bold border-blue-600 '
@@ -31,7 +31,7 @@
                 Pedidos</a>
             @endif
 
-            @if(auth.isAuthenticated && !auth.user.isAdmin)
+            @if(auth?.isAuthenticated && !auth?.user.isAdmin)
             <a class=" {{ currentRoute==='pedidos.meus' ? 'text-blue-700 font-bold border-blue-600'
                 : 'text-slate-600 hover:text-blue-600 transition-colors duration-200' }}"
                 href=" {{ route('pedidos.meus') }}">Meus Pedidos</a>
@@ -41,10 +41,10 @@
 
         <div class="flex items-center gap-2 md:gap-4">
 
-            @if(auth.isAuthenticated)
+            @if(auth?.isAuthenticated)
 
             <!-- Ícones de admin (só aparecem no mobile, no desktop os links de texto acima já cobrem isso) -->
-            @if(auth.user.isAdmin)
+            @if(auth?.user.isAdmin)
             <a class="md:hidden {{currentRoute==='admin.produtos' ? 'text-blue-700 hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95' : 'text-on-surface-variant hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95'}}"
                 href="{{ route('admin.produtos') }}" aria-label="Gerenciar Produtos">
                 <span class="material-symbols-outlined" data-icon="inventory_2">inventory_2</span>
@@ -56,7 +56,7 @@
             </a>
             @endif
 
-            @if(!auth.user.isAdmin)
+            @if(!auth?.user.isAdmin)
             <a class="md:hidden {{currentRoute==='pedidos.meus' ? 'text-blue-700 hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95' : 'text-on-surface-variant hover:bg-slate-50 p-2 rounded-full transition-all active:scale-95'}}"
                 href="{{ route('pedidos.meus') }}" aria-label="Meus Pedidos">
                 <span class="material-symbols-outlined" data-icon="receipt_long">receipt_long</span>
