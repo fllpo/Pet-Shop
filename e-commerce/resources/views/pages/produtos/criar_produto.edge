@@ -3,159 +3,159 @@
 
 <main class="flex-1 px-4 md:px-12 py-10 max-w-6xl mx-auto w-full">
 
-  <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-    <div>
-      <h2 class="text-4xl font-headline font-extrabold tracking-tight text-on-surface">Detalhes do Produto</h2>
-    </div>
+  <form action="" method="POST" enctype="multipart/form-data">
+    {{ csrfField() }}
+    <header class="mb-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
+      <div>
+        <h2 class="text-4xl font-headline font-extrabold tracking-tight text-on-surface">Detalhes do Produto</h2>
+      </div>
 
-    <form action="" method="POST" enctype="multipart/form-data">
-      {{ csrfField() }}
       <div class="flex items-center gap-4">
         <button
           class="cursor-pointer px-8 py-3 rounded-full font-label text-sm font-bold text-white bg-gradient-to-br from-secondary to-secondary-container shadow-lg shadow-secondary/20 hover:scale-[1.02] active:scale-95 transition-all">Salvar
           Alterações</button>
       </div>
-  </header>
+    </header>
 
 
-  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-    <div class="lg:col-span-4 space-y-8">
-      <div
-        class="bg-surface-container-lowest rounded-xl p-6 shadow-sm shadow-on-surface/5 border border-outline-variant/10">
-        <h3 class="font-headline font-bold text-lg mb-4">Imagem do Produto</h3>
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+      <div class="lg:col-span-4 space-y-8">
+        <div
+          class="bg-surface-container-lowest rounded-xl p-6 shadow-sm shadow-on-surface/5 border border-outline-variant/10">
+          <h3 class="font-headline font-bold text-lg mb-4">Imagem do Produto</h3>
 
-        <label for="input-imagem"
-          class="relative aspect-square rounded-lg bg-surface-container-low overflow-hidden group cursor-pointer border-2 border-dashed border-outline-variant hover:border-primary transition-colors flex flex-col items-center justify-center gap-3">
-          <img id="preview-imagem"
-            class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-500" />
-          <div
-            class="relative flex flex-col items-center text-on-surface-variant group-hover:text-primary transition-colors">
-            <span class="material-symbols-outlined text-3xl">photo_camera</span>
-            <span class="text-xs font-medium mt-1">Adicionar imagem</span>
-          </div>
-        </label>
+          <label for="input-imagem"
+            class="relative aspect-square rounded-lg bg-surface-container-low overflow-hidden group cursor-pointer border-2 border-dashed border-outline-variant hover:border-primary transition-colors flex flex-col items-center justify-center gap-3">
+            <img id="preview-imagem"
+              class="absolute inset-0 w-full h-full object-cover opacity-60 group-hover:scale-105 transition-transform duration-500" />
+            <div
+              class="relative flex flex-col items-center text-on-surface-variant group-hover:text-primary transition-colors">
+              <span class="material-symbols-outlined text-3xl">photo_camera</span>
+              <span class="text-xs font-medium mt-1">Adicionar imagem</span>
+            </div>
+          </label>
 
-        <input class="hidden" type="file" name="imagem" id="input-imagem" accept="image/*" />
-      </div>
+          <input class="hidden" type="file" name="imagem" id="input-imagem" accept="image/*" />
+        </div>
 
-      <div class="bg-primary-container/10 rounded-xl p-6 border border-primary/10">
-        <div class="flex items-start gap-3">
-          <span class="material-symbols-outlined text-primary-fixed-variant"
-            style="font-variation-settings: 'FILL' 1;">lightbulb</span>
-          <div>
-            <h4 class="font-headline font-bold text-sm text-primary-fixed-variant">Dica de Curadoria</h4>
-            <p class="text-xs text-on-primary-fixed-variant/80 mt-1 leading-relaxed">Produtos com imagens de alta
-              resolução tendem a ter 40% mais conversões.</p>
+        <div class="bg-primary-container/10 rounded-xl p-6 border border-primary/10">
+          <div class="flex items-start gap-3">
+            <span class="material-symbols-outlined text-primary-fixed-variant"
+              style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+            <div>
+              <h4 class="font-headline font-bold text-sm text-primary-fixed-variant">Dica de Curadoria</h4>
+              <p class="text-xs text-on-primary-fixed-variant/80 mt-1 leading-relaxed">Produtos com imagens de alta
+                resolução tendem a ter 40% mais conversões.</p>
+            </div>
           </div>
         </div>
       </div>
-    </div>
-    <!-- Right Column: Product Metadata -->
-    <div class="lg:col-span-8 space-y-8">
-      <!-- General Info -->
-      <div
-        class="bg-surface-container-lowest rounded-xl p-8 shadow-sm shadow-on-surface/5 border border-outline-variant/10">
-        <h3 class="font-headline font-bold text-lg mb-6 flex items-center gap-2">
-          <span class="material-symbols-outlined text-primary">edit_note</span>
-          Informações Básicas
-        </h3>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Nome do Produto</label>
-            <input
-              class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
-              type="text" id="marca" name="marca" />
-          </div>
-          <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Tipo do Produto</label>
-            <input
-              class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
-              type="text" id=" tipo" name="tipo" />
-          </div>
-
-          <div class="md:col-span-2">
-            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Sabor</label>
-            <input
-              class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
-              type="text" id="sabor" name="sabor" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Fase</label>
-            <select
-              class="cursor-pointer w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium appearance-none"
-              id="fase" name="fase">
-              <option value="Filhote">Filhote</option>
-              <option value="Adulto">Adulto</option>
-              <option value="Idoso">Idoso</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Animal</label>
-            <select
-              class="cursor-pointer w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium appearance-none"
-              id="animal" name="animal">
-              <option value="Cachorro">Cachorro</option>
-              <option value="Gato">Gato</option>
-              <option value="Galinha">Galinha</option>
-              <option value="Coelho">Coelho</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Preço
-              (PIX)</label>
-            <div class="relative">
-              <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-outline">R$</span>
-              <input
-                class="w-full bg-surface-container-high border-none rounded-sm pl-12 pr-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
-                type="number" id="preco_pix" name="preco_pix" />
-            </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Peso
-              (saco)</label>
-            <div class="relative">
-              <span class="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-outline">KG</span>
+      <!-- Right Column: Product Metadata -->
+      <div class="lg:col-span-8 space-y-8">
+        <!-- General Info -->
+        <div
+          class="bg-surface-container-lowest rounded-xl p-8 shadow-sm shadow-on-surface/5 border border-outline-variant/10">
+          <h3 class="font-headline font-bold text-lg mb-6 flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary">edit_note</span>
+            Informações Básicas
+          </h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Nome do Produto</label>
               <input
                 class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
-                type="number" id="peso_saco" name="peso_saco" />
+                type="text" id="nome" name="nome" />
             </div>
-          </div>
-          <div>
-            <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Estoque
-            </label>
-            <div class="flex items-center">
-              <button
-                class="w-10 h-10 bg-surface-container-high rounded-l-sm flex items-center justify-center hover:bg-surface-variant active:scale-90 transition-all">
-                <span class="material-symbols-outlined text-sm">remove</span>
-              </button>
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Tipo do Produto</label>
               <input
-                class="w-full h-10 bg-surface-container-high border-none text-center text-on-surface font-bold focus:ring-0"
-                type="number" id="quantidade" name="quantidade" />
-              <button
-                class="w-10 h-10 bg-surface-container-high rounded-r-sm flex items-center justify-center hover:bg-surface-variant active:scale-90 transition-all">
-                <span class="material-symbols-outlined text-sm">add</span>
-              </button>
+                class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
+                type="text" id=" tipo" name="tipo" />
             </div>
-          </div>
-          <!--<div class="md:col-span-2">
+
+            <div class="md:col-span-2">
+              <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Sabor</label>
+              <input
+                class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
+                type="text" id="sabor" name="sabor" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Fase</label>
+              <select
+                class="cursor-pointer w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium appearance-none"
+                id="fase" name="fase">
+                <option value="Filhote">Filhote</option>
+                <option value="Adulto">Adulto</option>
+                <option value="Idoso">Idoso</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Animal</label>
+              <select
+                class="cursor-pointer w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium appearance-none"
+                id="animal" name="animal">
+                <option value="Cachorro">Cachorro</option>
+                <option value="Gato">Gato</option>
+                <option value="Galinha">Galinha</option>
+                <option value="Coelho">Coelho</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Preço
+                (PIX)</label>
+              <div class="relative">
+                <span class="absolute left-4 top-1/2 -translate-y-1/2 font-bold text-outline">R$</span>
+                <input
+                  class="w-full bg-surface-container-high border-none rounded-sm pl-12 pr-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
+                  type="number" id="preco_pix" name="preco_pix" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Peso
+                (saco)</label>
+              <div class="relative">
+                <span class="absolute right-4 top-1/2 -translate-y-1/2 font-bold text-outline">KG</span>
+                <input
+                  class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium"
+                  type="number" id="peso_saco" name="peso_saco" />
+              </div>
+            </div>
+            <div>
+              <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Estoque
+              </label>
+              <div class="flex items-center">
+                <button
+                  class="w-10 h-10 bg-surface-container-high rounded-l-sm flex items-center justify-center hover:bg-surface-variant active:scale-90 transition-all">
+                  <span class="material-symbols-outlined text-sm">remove</span>
+                </button>
+                <input
+                  class="w-full h-10 bg-surface-container-high border-none text-center text-on-surface font-bold focus:ring-0"
+                  type="number" id="quantidade" name="quantidade" />
+                <button
+                  class="w-10 h-10 bg-surface-container-high rounded-r-sm flex items-center justify-center hover:bg-surface-variant active:scale-90 transition-all">
+                  <span class="material-symbols-outlined text-sm">add</span>
+                </button>
+              </div>
+            </div>
+            <!--<div class="md:col-span-2">
             <label class="block text-xs font-bold text-outline uppercase tracking-widest mb-2">Descrição</label>
             <textarea
               class="w-full bg-surface-container-high border-none rounded-sm px-4 py-3 text-on-surface focus:ring-2 focus:ring-primary focus:bg-surface-container-lowest transition-all font-medium resize-none"
               rows="4"></textarea>
           </div>-->
+          </div>
+
+
         </div>
-
-
       </div>
     </div>
-  </div>
-  </div>
+    </div>
 
-  <div class="md:hidden mt-12 pb-24 flex flex-col gap-4">
-    <button
-      class="cursor-pointer w-full py-4 rounded-xl font-label text-sm font-bold text-white bg-gradient-to-br from-secondary to-secondary-container shadow-lg shadow-secondary/20">Salvar
-      Alterações</button>
-  </div>
+    <div class="md:hidden mt-12 pb-24 flex flex-col gap-4">
+      <button
+        class="cursor-pointer w-full py-4 rounded-xl font-label text-sm font-bold text-white bg-gradient-to-br from-secondary to-secondary-container shadow-lg shadow-secondary/20">Salvar
+        Alterações</button>
+    </div>
 
   </form>
 </main>
