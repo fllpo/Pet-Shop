@@ -2,7 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { PedidoService } from '#services/pedido_service'
 import { CarrinhoService } from '#services/carrinho_service'
 import { EnderecoService } from '#services/endereco_service'
-
+import mail from '@adonisjs/mail/services/main'
 export default class PedidosController {
   private pedidoService = new PedidoService()
   private carrinhoService = new CarrinhoService()
@@ -14,9 +14,10 @@ export default class PedidosController {
     const usuario = auth.user!
     const endereco = await this.enderecoService.obterEndereco(usuario.id)
 
+    /*
     if (carrinho.length === 0) {
       return view.render('pages/carrinho/vazio')
-    }
+    }*/
 
     let frete = 0
     //let prazoEntrega = 0
@@ -83,6 +84,37 @@ export default class PedidosController {
         estado: endereco.estado,
         complemento: endereco.complemento,
       })
+
+      // enviar e-mail
+      try {
+        await pedido.load('itens', (query) => query.preload('produto'))
+
+        const dadosPedido = {
+          id: pedido.id,
+          total: pedido.total,
+          endereco,
+          itens: pedido.itens.map((item) => ({
+            nome: `${item.produto.marca} ${item.produto.tipo ?? ''}`,
+            quantidade: item.quantidade,
+            preco: item.produto.preco_pix,
+          })),
+        }
+
+        await mail.send((message) => {
+          message
+            .from('"Lipe Show" <contato.fellipeoliveira@gmail.com>')
+            .to(usuario.email, usuario.nome)
+            .subject('Pedido confirmado!')
+            .embed('public/images/logo-horizontal.png', 'logo')
+            .htmlView('emails/pedido_confirmado', {
+              usuario,
+              pedido: dadosPedido,
+              urlPedido: `${process.env.APP_URL}/pedidos/${pedido.id}`,
+            })
+        })
+      } catch (e) {
+        console.error('Falha ao enviar e-mail:', e)
+      }
 
       // Limpar carrinho
       this.carrinhoService.limpar(session)
