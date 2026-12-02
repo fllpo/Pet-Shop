@@ -1,0 +1,41 @@
+@email.layout({ titulo: 'Bem-vindo ao Lipe Show', preheader: 'Sua conta está pronta. Veja o que o seu pet precisa
+hoje.', appUrl: appUrl, loja: loja })
+@let(F = "'Poppins','Segoe UI',Helvetica,Arial,sans-serif")
+@let(primeiroNome = ((cliente.nome || '').trim().split(' ')[0]) || 'tudo bem')
+<h1 class="h1"
+  style="margin:0 0 12px;font-family:{{ F }};font-size:30px;line-height:36px;font-weight:700;color:#12296B;">Oi, {{
+  primeiroNome }}!</h1>
+<p style="margin:0;font-family:{{ F }};font-size:16px;line-height:26px;color:#12296B;">Que bom ter você no Lipe Show.
+  Sua conta está pronta: agora é só escolher o que o seu pet precisa hoje.</p>
+<img src="{{ appUrl }}/img/email/simbolo.png" width="260" alt="Menino de boné e seu cachorro, mascotes do Lipe Show"
+  style="display:block;width:260px;max-width:100%;height:auto;margin:28px auto;">
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 28px;">
+  <tr>
+    <td
+      style="border-left:4px solid #FF7A1A;padding:2px 0 2px 14px;font-family:{{ F }};font-size:15px;line-height:23px;color:#12296B;">
+      <strong>Acompanhe seus pedidos</strong><br><span style="color:#3B4F86;">Veja o andamento de cada pedido na sua
+        conta.</span></td>
+  </tr>
+  <tr>
+    <td height="14" style="font-size:0;line-height:0;">&nbsp;</td>
+  </tr>
+  <tr>
+    <td
+      style="border-left:4px solid #1F5FD6;padding:2px 0 2px 14px;font-family:{{ F }};font-size:15px;line-height:23px;color:#12296B;">
+      <strong>Peça pelo site</strong><br><span style="color:#3B4F86;">Ração, petiscos, higiene e acessórios, a qualquer
+        hora.</span></td>
+  </tr>
+  <tr>
+    <td height="14" style="font-size:0;line-height:0;">&nbsp;</td>
+  </tr>
+  <tr>
+    <td
+      style="border-left:4px solid #FF7A1A;padding:2px 0 2px 14px;font-family:{{ F }};font-size:15px;line-height:23px;color:#12296B;">
+      <strong>Fale com a loja</strong><br><span style="color:#3B4F86;">Tire dúvidas sobre o produto certo pelo
+        WhatsApp.</span></td>
+  </tr>
+</table>
+@!email.botao({ href: `${appUrl}/produtos`, rotulo: 'Ver produtos' })
+<p style="margin:28px 0 0;font-family:{{ F }};font-size:14px;line-height:22px;color:#5A6B9A;">Seu e-mail de acesso:
+  <strong style="color:#12296B;">{{ cliente.email }}</strong></p>
+@end

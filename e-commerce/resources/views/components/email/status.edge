@@ -1,0 +1,3 @@
+@let(mapa = { aguardando: ['Aguardando pagamento', '#FFF0C9', '#8A5200'], confirmado: ['Confirmado', '#E8F0FF', '#12296B'], separacao: ['Em separação', '#FFE6D1', '#12296B'], pronto: ['Pronto para retirada', '#1F5FD6', '#FFFFFF'], entrega: ['Saiu para entrega', '#12296B', '#FFFFFF'], concluido: ['Concluído', '#DDF5E8', '#157A4A'], cancelado: ['Cancelado', '#FDE4E1', '#B3261E'] })
+@let(s = mapa[$props.status])
+<span style="display:inline-block;padding:5px 14px;border:2px solid #12296B;border-radius:999px;background:{{ s[1] }};color:{{ s[2] }};font-family:'Poppins','Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;line-height:18px;font-weight:700;">{{ s[0] }}</span>

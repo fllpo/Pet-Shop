@@ -7,6 +7,39 @@ const SessionController = () => import('#controllers/session_controller')
 const CarrinhoController = () => import('#controllers/carrinho_controller')
 const PedidosController = () => import('#controllers/pedidos_controller')
 
+router.get('/dev/email/pedido', async ({ view }) => {
+  return view.render('emails/pedido_confirmado', {
+    pedido: {
+      numero: 12345,
+      pagamento: {
+        situacao: 'pago',
+        forma: 'Pix',
+      },
+      cliente: {
+        nome: 'Fellipe Oliveira',
+      },
+      pix: {
+        codigo: '00020126580014BR.GOV.BCB.PIX...',
+      },
+      itens: [],
+      subtotal: 100,
+      frete: 10,
+      desconto: 0,
+      total: 110,
+      entrega: {
+        tipo: 'entrega',
+        endereco: 'Rua Exemplo, 123 - Centro, Nova Iguaçu/RJ',
+      },
+      url: 'http://localhost:3333/pedidos/1234',
+    },
+    appUrl: 'http://localhost:3333',
+    loja: {
+      // Preencha conforme os dados esperados
+      // pelo seu email.layout
+    },
+  })
+})
+
 // ========================================================================
 // ROTAS - PRODUTOS
 // ========================================================================

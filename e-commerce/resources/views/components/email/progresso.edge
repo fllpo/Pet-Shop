@@ -1,0 +1,32 @@
+@let(rotulos = ['Confirmado', 'Em separação', $props.entrega === 'domicilio' ? 'Saiu para entrega' : 'Pronto para retirada', 'Concluído'])
+@let(atual = $props.atual)
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+  <tr>
+    @each((r, i) in rotulos)
+      <td width="25%" align="center" valign="top" style="padding:0;">
+        <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0">
+          <tr>
+            <td width="50%" valign="top" style="padding:0;">
+              @if(i > 0)
+                <div style="height:3px;line-height:3px;font-size:0;margin-top:13px;background:{{ i - 1 < atual ? '#157A4A' : '#C9D3EA' }};">&nbsp;</div>
+              @end
+            </td>
+            <td width="28" align="center" valign="top" style="padding:0;">
+              <div style="width:28px;height:28px;line-height:24px;border-radius:50%;border:2px solid {{ i < atual ? '#157A4A' : (i === atual ? '#12296B' : '#C9D3EA') }};background:{{ i < atual ? '#157A4A' : (i === atual ? '#FF7A1A' : '#FFFFFF') }};color:{{ i < atual ? '#FFFFFF' : (i === atual ? '#12296B' : '#5A6B9A') }};font-family:'Poppins','Segoe UI',Helvetica,Arial,sans-serif;font-size:13px;font-weight:700;text-align:center;">{{{ i < atual ? '&#10003;' : (i + 1) }}}</div>
+            </td>
+            <td width="50%" valign="top" style="padding:0;">
+              @if(i < rotulos.length - 1)
+                <div style="height:3px;line-height:3px;font-size:0;margin-top:13px;background:{{ i < atual ? '#157A4A' : '#C9D3EA' }};">&nbsp;</div>
+              @end
+            </td>
+          </tr>
+        </table>
+      </td>
+    @end
+  </tr>
+  <tr>
+    @each((r, i) in rotulos)
+      <td width="25%" align="center" valign="top" style="padding:8px 2px 0;font-family:'Poppins','Segoe UI',Helvetica,Arial,sans-serif;font-size:12px;line-height:16px;color:{{ i <= atual ? '#12296B' : '#5A6B9A' }};font-weight:{{ i === atual ? 700 : 400 }};">{{ r }}</td>
+    @end
+  </tr>
+</table>
