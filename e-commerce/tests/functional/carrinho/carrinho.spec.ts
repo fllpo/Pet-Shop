@@ -1,12 +1,11 @@
 import { test } from '@japa/runner'
-import testUtils from '@adonisjs/core/services/test_utils'
 import { CarrinhoService, ErroCarrinho } from '#services/carrinho_service'
-import { criarProduto, sessaoFalsa } from '#tests/helpers'
+import { criarProduto, sessaoFalsa, usarBancoDeTeste } from '#tests/helpers'
 
 const carrinho = new CarrinhoService()
 
 test.group('Carrinho', (group) => {
-  group.each.setup(() => testUtils.db().withGlobalTransaction())
+  usarBancoDeTeste(group)
 
   test('guarda só a referência e calcula com o preço do banco', async ({ assert }) => {
     const sessao = sessaoFalsa()

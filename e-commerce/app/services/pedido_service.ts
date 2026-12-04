@@ -1,3 +1,4 @@
+import { SecoesService } from '#services/secoes_service'
 import db from '@adonisjs/lucid/services/db'
 import Pedido from '#models/pedido'
 import PedidoItem from '#models/pedido_item'
@@ -32,6 +33,8 @@ export type FiltrosPedidosAdmin = {
 const STATUS_QUE_DEVOLVEM_ESTOQUE: StatusPedido[] = ['cancelado']
 
 export class PedidoService {
+  private secoes = new SecoesService()
+
   /** Entrega grátis acima do valor configurado; retirada nunca paga */
   calcularFrete(subtotal: number, tipoEntrega: TipoEntrega) {
     if (tipoEntrega === 'retirada') return 0
@@ -44,6 +47,10 @@ export class PedidoService {
    */
   async criar(usuarioId: string, itens: ItemPedidoEntrada[], dados: DadosCheckout) {
     if (!itens.length) throw new ErroPedido('Seu carrinho está vazio.')
+    const { formasPagamento } = await this.secoes.obter()
+    if (!formasPagamento.includes(dados.formaPagamento)) {
+      throw new ErroPedido('Esta forma de pagamento não está disponível no momento.')
+    }
     if (dados.tipoEntrega === 'domicilio' && !dados.endereco) {
       throw new ErroPedido('Informe o endereço de entrega.')
     }

@@ -45,9 +45,11 @@
           <div class="preco preco-lg mt-6">
             <span class="preco-tag" data-preco>{{ brl(v.preco) }}</span>
             <s class="preco-antigo" data-preco-antigo {{ v.descontoPercentual ? '' : 'hidden' }}><span class="sr-only">Preço anterior</span> <span data-valor>{{ brl(v.precoAntigo) }}</span></s>
-            <p class="preco-parcelas" data-parcelas>{{ loja.parcelas > 1 ? `ou ${loja.parcelas}x de ${brl(v.precoNoCartao / loja.parcelas)} no cartão` : `${brl(v.precoNoCartao)} no cartão` }}</p>
+            @if(cartaoAtivo)
+              <p class="preco-parcelas" data-parcelas>{{ loja.parcelas > 1 ? `ou ${loja.parcelas}x de ${brl(v.precoNoCartao / loja.parcelas)} no cartão` : `${brl(v.precoNoCartao)} no cartão` }}</p>
+            @end
           </div>
-          <p class="mt-1 text-sm text-marinho-500">Preço à vista no Pix ou na loja.</p>
+          <p class="mt-1 text-sm text-marinho-500">{{ cartaoAtivo ? 'Preço à vista no Pix ou na loja.' : `Pagamento por ${textoPagamento}.` }}</p>
 
           <form action="{{ route('carrinho.store') }}" method="POST" class="mt-8 space-y-6">
             {{ csrfField() }}

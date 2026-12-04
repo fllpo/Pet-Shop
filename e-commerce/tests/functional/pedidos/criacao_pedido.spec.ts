@@ -1,15 +1,14 @@
 import { test } from '@japa/runner'
-import testUtils from '@adonisjs/core/services/test_utils'
 import ProdutoVariacao from '#models/produto_variacao'
 import { PedidoService, ErroPedido } from '#services/pedido_service'
 import loja from '#config/loja'
-import { criarProduto, criarUsuario } from '#tests/helpers'
+import { criarProduto, criarUsuario, usarBancoDeTeste, definirPagamentos } from '#tests/helpers'
 
 const servico = new PedidoService()
 const retirada = { tipoEntrega: 'retirada', formaPagamento: 'pix' } as const
 
 test.group('Pedidos - criação', (group) => {
-  group.each.setup(() => testUtils.db().withGlobalTransaction())
+  usarBancoDeTeste(group)
 
   test('usa o preço atual do banco e grava a variação comprada', async ({ assert }) => {
     const usuario = await criarUsuario()
@@ -75,7 +74,23 @@ test.group('Pedidos - criação', (group) => {
     }
   })
 
+  test('recusa forma de pagamento desligada no painel', async ({ assert }) => {
+    const usuario = await criarUsuario()
+    const produto = await criarProduto()
+    await definirPagamentos(['pix', 'retirada'])
+
+    await assert.rejects(
+      () =>
+        servico.criar(usuario.id, [{ variacaoId: produto.variacoes[0].id, quantidade: 1 }], {
+          tipoEntrega: 'retirada',
+          formaPagamento: 'cartao',
+        }),
+      ErroPedido
+    )
+  })
+
   test('no cartão usa o preço de cartão', async ({ assert }) => {
+    await definirPagamentos(['pix', 'cartao', 'retirada'])
     const usuario = await criarUsuario()
     const produto = await criarProduto({}, [{ preco: 100, precoCartao: 105 }])
 

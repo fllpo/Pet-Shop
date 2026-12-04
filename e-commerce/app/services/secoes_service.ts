@@ -1,6 +1,13 @@
 import db from '@adonisjs/lucid/services/db'
 import Categoria from '#models/categoria'
-import { PETS, PET_SLUGS, type Pet } from '#constants/catalogo'
+import {
+  FORMAS_PAGAMENTO,
+  FORMAS_PAGAMENTO_SLUGS,
+  PETS,
+  PET_SLUGS,
+  type FormaPagamento,
+  type Pet,
+} from '#constants/catalogo'
 
 export type PetVisivel = { slug: Pet; nome: string; icone: string }
 
@@ -11,12 +18,28 @@ export type Secoes = {
   petsVisiveis: PetVisivel[]
   petsOcultos: Pet[]
   categoriasOcultasIds: number[]
+  /** Formas de pagamento oferecidas no checkout, na ordem de FORMAS_PAGAMENTO */
+  formasPagamento: FormaPagamento[]
+  /** "Pix ou na retirada", para textos da loja */
+  textoPagamento: string
 }
 
 const CHAVE_PETS_OCULTOS = 'pets_ocultos'
+const CHAVE_PAGAMENTOS_DESATIVADOS = 'formas_pagamento_desativadas'
+
+function lista<T extends string>(valor: unknown, permitidos: T[]): T[] {
+  return permitidos.filter((item) => Array.isArray(valor) && valor.includes(item))
+}
+
+function juntarComOu(itens: string[]) {
+  return itens.length <= 1
+    ? (itens[0] ?? '')
+    : `${itens.slice(0, -1).join(', ')} ou ${itens.at(-1)}`
+}
 
 /**
- * Quais seções (categorias e pets) aparecem na loja. Lido em toda página
+ * Configurações da loja feitas no painel: quais seções (categorias e pets)
+ * aparecem e quais formas de pagamento são aceitas. Lido em toda página
  * (menu), então fica guardado em memória e só é relido quando o painel salva.
  */
 let cache: Promise<Secoes> | null = null
@@ -38,10 +61,16 @@ export class SecoesService {
 
   private async carregar(): Promise<Secoes> {
     const categorias = await Categoria.query().orderBy('ordem')
-    const config = await db.from('configuracoes').where('chave', CHAVE_PETS_OCULTOS).first()
+    const configs = await db
+      .from('configuracoes')
+      .whereIn('chave', [CHAVE_PETS_OCULTOS, CHAVE_PAGAMENTOS_DESATIVADOS])
+    const valor = (chave: string) => configs.find((c) => c.chave === chave)?.valor ?? []
 
-    const salvos: unknown = config?.valor ?? []
-    const petsOcultos = PET_SLUGS.filter((slug) => Array.isArray(salvos) && salvos.includes(slug))
+    const petsOcultos = lista(valor(CHAVE_PETS_OCULTOS), PET_SLUGS)
+    const desativadas = lista(valor(CHAVE_PAGAMENTOS_DESATIVADOS), FORMAS_PAGAMENTO_SLUGS)
+    let formasPagamento = FORMAS_PAGAMENTO_SLUGS.filter((f) => !desativadas.includes(f))
+    // Nunca deixa a loja sem forma de pagamento
+    if (!formasPagamento.length) formasPagamento = ['pix']
 
     return {
       categorias,
@@ -52,11 +81,20 @@ export class SecoesService {
         slug,
         ...PETS[slug],
       })),
+      formasPagamento,
+      textoPagamento: juntarComOu(formasPagamento.map((f) => FORMAS_PAGAMENTO[f].curto)),
     }
   }
 
-  /** Salva o que fica visível: ids das categorias e slugs dos pets marcados */
-  async salvar(categoriasVisiveis: number[], petsVisiveis: Pet[]) {
+  /**
+   * Salva o que fica visível: ids das categorias, slugs dos pets e formas de
+   * pagamento marcados. Sem `formasPagamento`, as formas atuais são mantidas.
+   */
+  async salvar(
+    categoriasVisiveis: number[],
+    petsVisiveis: Pet[],
+    formasPagamento?: FormaPagamento[]
+  ) {
     const petsOcultos = PET_SLUGS.filter((slug) => !petsVisiveis.includes(slug))
 
     await db.transaction(async (trx) => {
@@ -72,6 +110,14 @@ export class SecoesService {
          ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor, updated_at = now()`,
         [CHAVE_PETS_OCULTOS, JSON.stringify(petsOcultos)]
       )
+      if (formasPagamento) {
+        const desativadas = FORMAS_PAGAMENTO_SLUGS.filter((f) => !formasPagamento.includes(f))
+        await trx.rawQuery(
+          `INSERT INTO configuracoes (chave, valor, updated_at) VALUES (?, ?::jsonb, now())
+           ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor, updated_at = now()`,
+          [CHAVE_PAGAMENTOS_DESATIVADOS, JSON.stringify(desativadas)]
+        )
+      }
     })
 
     SecoesService.limparCache()

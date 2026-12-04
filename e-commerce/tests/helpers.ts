@@ -1,17 +1,28 @@
 import type { Session } from '@adonisjs/session'
+import type { Group } from '@japa/runner/core'
 import Produto from '#models/produto'
 import ProdutoVariacao from '#models/produto_variacao'
 import Usuario from '#models/usuario'
+import db from '@adonisjs/lucid/services/db'
+import mail from '@adonisjs/mail/services/main'
+import testUtils from '@adonisjs/core/services/test_utils'
+import { SecoesService } from '#services/secoes_service'
+import { FORMAS_PAGAMENTO_SLUGS, type FormaPagamento } from '#constants/catalogo'
 
 let contador = 0
 const unico = () => `${Date.now()}-${++contador}`
 
-export async function criarUsuario(dados: Partial<{ isAdmin: boolean; nome: string }> = {}) {
+/** Senha usada por todos os usuários criados nos testes */
+export const SENHA_TESTE = 'senha-de-teste'
+
+export async function criarUsuario(
+  dados: Partial<{ isAdmin: boolean; nome: string; email: string }> = {}
+) {
   return Usuario.create({
     nome: dados.nome ?? 'Cliente Teste',
     telefone: '21900000000',
-    email: `teste-${unico()}@example.com`,
-    senha: 'senha-de-teste',
+    email: dados.email ?? `teste-${unico()}@example.com`,
+    senha: SENHA_TESTE,
     isAdmin: dados.isAdmin ?? false,
   })
 }
@@ -64,4 +75,44 @@ export function sessaoFalsa() {
       delete dados[chave]
     },
   } as unknown as Session
+}
+
+/**
+ * Prepara um grupo de testes que mexe no banco: cada teste roda numa
+ * transação desfeita no fim, com e-mails falsos e o cache de configurações
+ * da loja limpo antes e depois.
+ *   test.group('...', (group) => usarBancoDeTeste(group))
+ */
+export function usarBancoDeTeste(group: Group) {
+  group.each.setup(async () => {
+    SecoesService.limparCache()
+    mail.fake()
+    const rollback = await testUtils.db().withGlobalTransaction()
+    return async () => {
+      await rollback()
+      mail.restore()
+      SecoesService.limparCache()
+    }
+  })
+}
+
+/** Liga só as formas de pagamento informadas (o padrão da loja é sem cartão) */
+export async function definirPagamentos(formas: FormaPagamento[]) {
+  const desativadas = FORMAS_PAGAMENTO_SLUGS.filter((f) => !formas.includes(f))
+  await db.rawQuery(
+    `INSERT INTO configuracoes (chave, valor) VALUES ('formas_pagamento_desativadas', ?::jsonb)
+     ON CONFLICT (chave) DO UPDATE SET valor = excluded.valor`,
+    [JSON.stringify(desativadas)]
+  )
+  SecoesService.limparCache()
+}
+
+/** Endereço válido para checkout e perfil */
+export const ENDERECO_TESTE = {
+  cep: '26260-000',
+  logradouro: 'Rua de Teste',
+  numero: '10',
+  bairro: 'Cacuia',
+  cidade: 'Nova Iguaçu',
+  estado: 'RJ',
 }

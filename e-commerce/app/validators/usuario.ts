@@ -31,3 +31,19 @@ export const loginValidator = vine.compile(
     senha: vine.string().minLength(1).maxLength(100),
   })
 )
+
+export const esqueciSenhaValidator = vine.compile(
+  vine.object({
+    email: vine.string().trim().email().maxLength(254),
+  })
+)
+
+export const redefinirSenhaValidator = vine.compile(
+  vine.object({
+    senha: vine
+      .string()
+      .minLength(8)
+      .maxLength(100)
+      .confirmed({ confirmationField: 'senhaConfirmacao' }),
+  })
+)

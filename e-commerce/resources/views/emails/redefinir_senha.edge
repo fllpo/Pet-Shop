@@ -1,0 +1,9 @@
+@email.layout({ titulo: 'Redefinir senha', preheader: 'Use o link para criar uma senha nova. Ele vale por ' + validadeMinutos + ' minutos.', appUrl: appUrl, loja: loja, logo: imagemEmail(embedImage, appUrl, 'logo-horizontal-reverso.png') })
+@let(F = "'Poppins','Segoe UI',Helvetica,Arial,sans-serif")
+@let(primeiroNome = ((cliente.nome || '').trim().split(' ')[0]) || 'tudo bem')
+<h1 class="h1" style="margin:0 0 12px;font-family:{{ F }};font-size:30px;line-height:36px;font-weight:700;color:#12296B;">Oi, {{ primeiroNome }}!</h1>
+<p style="margin:0 0 24px;font-family:{{ F }};font-size:16px;line-height:26px;color:#12296B;">Recebemos um pedido para criar uma nova senha na sua conta do {{ loja.nome }}. Clique no botão abaixo para escolher a senha nova.</p>
+@!email.botao({ href: url, rotulo: 'Criar nova senha' })
+<p style="margin:24px 0 0;font-family:{{ F }};font-size:14px;line-height:22px;color:#5A6B9A;">O link vale por {{ validadeMinutos }} minutos e só pode ser usado uma vez. Se não foi você que pediu, ignore este e-mail: sua senha continua a mesma.</p>
+<p style="margin:16px 0 0;font-family:{{ F }};font-size:13px;line-height:20px;color:#5A6B9A;word-break:break-all;">Se o botão não funcionar, copie e cole no navegador: {{ url }}</p>
+@end

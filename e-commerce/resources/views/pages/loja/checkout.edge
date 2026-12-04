@@ -1,6 +1,6 @@
 @layout.loja({ titulo: 'Finalizar pedido' })
   @let(tipoEntrega = old('tipoEntrega') || (endereco ? 'domicilio' : 'retirada'))
-  @let(formaPagamento = old('formaPagamento') || 'pix')
+  @let(formaPagamento = formasPagamento.includes(old('formaPagamento')) ? old('formaPagamento') : formasPagamento[0])
   @let(subtotalCartao = carrinho.itens.reduce((t, i) => t + i.variacao.precoNoCartao * i.quantidade, 0))
   <div class="container-loja py-8" data-checkout>
     <h1 class="text-3xl sm:text-4xl">Finalizar pedido</h1>
@@ -46,11 +46,11 @@
         <section class="card space-y-4 p-5 sm:p-6">
           <h2 class="text-xl">Pagamento</h2>
           <div class="grid gap-3">
-            @each((forma, chave) in FORMAS_PAGAMENTO)
-              @!opcaoRadio({ nome: 'formaPagamento', valor: chave, marcado: formaPagamento === chave, iconeId: forma.icone, titulo: forma.nome, texto: forma.descricao, obrigatorio: true })
+            @each(chave in formasPagamento)
+              @!opcaoRadio({ nome: 'formaPagamento', valor: chave, marcado: formaPagamento === chave, iconeId: FORMAS_PAGAMENTO[chave].icone, titulo: FORMAS_PAGAMENTO[chave].nome, texto: FORMAS_PAGAMENTO[chave].descricao, obrigatorio: true })
             @end
           </div>
-          @if(subtotalCartao > carrinho.subtotal)
+          @if(cartaoAtivo && subtotalCartao > carrinho.subtotal)
             <p class="hint">No cartão vale o preço de cartão de cada produto: subtotal de {{ brl(subtotalCartao) }}.</p>
           @end
         </section>

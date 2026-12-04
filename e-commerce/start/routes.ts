@@ -19,6 +19,7 @@ const PedidosController = () => import('#controllers/conta/pedidos_controller')
 const PerfilController = () => import('#controllers/conta/perfil_controller')
 const AdminPedidosController = () => import('#controllers/admin/pedidos_controller')
 const AdminProdutosController = () => import('#controllers/admin/produtos_controller')
+const SenhaController = () => import('#controllers/auth/senha_controller')
 const AdminSecoesController = () => import('#controllers/admin/secoes_controller')
 
 const uuid = router.matchers.uuid()
@@ -57,6 +58,10 @@ router
     router.post('/entrar', [SessionController, 'store']).as('login')
     router.get('/cadastro', [CadastroController, 'create']).as('cadastro')
     router.post('/cadastro', [CadastroController, 'store']).as('cadastrar')
+    router.get('/esqueci-senha', [SenhaController, 'esqueci']).as('esqueci')
+    router.post('/esqueci-senha', [SenhaController, 'enviar']).as('esqueci.enviar')
+    router.get('/redefinir-senha/:token', [SenhaController, 'redefinir']).as('redefinir')
+    router.post('/redefinir-senha/:token', [SenhaController, 'atualizar']).as('redefinir.salvar')
   })
   .as('auth')
   .use(middleware.guest())
@@ -130,7 +135,7 @@ router
 // --------------------------------------------- pré-visualização de e-mails
 
 if (!app.inProduction) {
-  router.get('/dev/email/:template', async ({ params, view, response }) => {
+  router.get('/dev/email/:template', async ({ params, view, response, request }) => {
     const exemplo = {
       numero: 1001,
       cliente: { nome: 'Cliente Exemplo', email: 'cliente@exemplo.com' },
@@ -163,9 +168,17 @@ if (!app.inProduction) {
       pedido_confirmado: { pedido: exemplo },
       pedido_atualizado: { pedido: exemplo, status: 'separacao', mensagem: null },
       boas_vindas: { cliente: exemplo.cliente },
+      redefinir_senha: {
+        cliente: exemplo.cliente,
+        url: 'http://localhost:3333/redefinir-senha/exemplo',
+        validadeMinutos: 60,
+      },
     }
-    const dados = templates[params.template]
+    // Versões em texto puro: /dev/email/boas_vindas_texto
+    const base = params.template.replace(/_texto$/, '')
+    const dados = templates[base]
     if (!dados) return response.notFound()
-    return view.render(`emails/${params.template}`, { ...dados, appUrl: 'http://localhost:3333' })
+    const appUrl = `${request.protocol()}://${request.host()}`
+    return view.render(`emails/${params.template}`, { ...dados, appUrl })
   })
 }

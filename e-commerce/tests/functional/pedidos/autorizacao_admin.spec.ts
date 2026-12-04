@@ -1,9 +1,8 @@
 import { test } from '@japa/runner'
-import testUtils from '@adonisjs/core/services/test_utils'
-import { criarUsuario } from '#tests/helpers'
+import { criarUsuario, usarBancoDeTeste } from '#tests/helpers'
 
 test.group('Painel - autorização', (group) => {
-  group.each.setup(() => testUtils.db().withGlobalTransaction())
+  usarBancoDeTeste(group)
 
   test('visitante é levado para o login', async ({ client }) => {
     const response = await client.get('/admin/pedidos').redirects(0)

@@ -49,22 +49,26 @@ export type TipoEntrega = keyof typeof TIPOS_ENTREGA
 export const FORMAS_PAGAMENTO = {
   pix: {
     nome: 'Pix',
+    curto: 'Pix',
     icone: 'i-pix',
     descricao: 'Enviamos a chave Pix pelo WhatsApp assim que confirmar.',
   },
   cartao: {
     nome: 'Cartão de crédito',
+    curto: 'cartão',
     icone: 'i-card',
     descricao: 'Na entrega ou na retirada, em até 3x sem juros.',
   },
   retirada: {
     nome: 'Pagar na loja',
+    curto: 'na retirada',
     icone: 'i-store',
     descricao: 'Dinheiro, débito ou crédito na retirada.',
   },
 } as const
 
 export type FormaPagamento = keyof typeof FORMAS_PAGAMENTO
+export const FORMAS_PAGAMENTO_SLUGS = Object.keys(FORMAS_PAGAMENTO) as FormaPagamento[]
 
 /** Quantidade máxima de um mesmo item no carrinho */
 export const QUANTIDADE_MAXIMA_ITEM = 99

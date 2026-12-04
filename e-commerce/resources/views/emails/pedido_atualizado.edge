@@ -1,0 +1,78 @@
+@let(F = "'Poppins','Segoe UI',Helvetica,Arial,sans-serif")
+@let(textos = {
+aguardando: ['Aguardando pagamento', 'O pedido está reservado. Falta só o pagamento para confirmarmos.'],
+confirmado: ['Pedido confirmado', 'Recebemos o pagamento e já vamos separar os seus produtos.'],
+separacao: ['Estamos separando o seu pedido', 'A equipe da loja está separando os seus produtos com cuidado.'],
+pronto: ['Seu pedido está pronto!', 'Você já pode retirar na loja. Leve o número do pedido.'],
+entrega: ['Seu pedido saiu para entrega', 'Fique atento ao endereço de entrega abaixo.'],
+concluido: ['Pedido concluído', 'Obrigado por comprar no Lipe Show! Esperamos que o seu pet goste.'],
+cancelado: ['Pedido cancelado', 'Este pedido foi cancelado. Se tiver qualquer dúvida, fale com a gente pelo WhatsApp.']
+})
+@let(indices = { aguardando: -1, confirmado: 0, separacao: 1, pronto: 2, entrega: 2, concluido: 4, cancelado: -1 })
+@let(t = textos[status])
+@email.layout({ titulo: `Pedido #${pedido.numero}: ${t[0]}`, preheader: `${t[0]}. Pedido #${pedido.numero}.`, appUrl: appUrl, loja: loja, logo: imagemEmail(embedImage, appUrl, 'logo-horizontal-reverso.png') })
+<p style="margin:0 0 14px;">
+  @!email.status({ status: status })
+</p>
+<h1 class="h1"
+  style="margin:0 0 10px;font-family:{{ F }};font-size:30px;line-height:36px;font-weight:700;color:#12296B;">{{ t[0] }}
+</h1>
+<p style="margin:0;font-family:{{ F }};font-size:16px;line-height:26px;color:#12296B;">Pedido <strong>#{{ pedido.numero
+    }}</strong>, de {{ pedido.cliente.nome.split(' ')[0] }}. {{ t[1] }}</p>
+@if(mensagem)
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"
+  style="margin:22px 0 0;border-collapse:separate;">
+  <tr>
+    <td bgcolor="#FFE6D1"
+      style="background:#FFE6D1;border-left:4px solid #FF7A1A;border-radius:0 12px 12px 0;padding:14px 16px;font-family:{{ F }};font-size:15px;line-height:23px;color:#12296B;">
+      <strong>Recado da loja</strong><br>{{ mensagem }}
+    </td>
+  </tr>
+</table>
+@end
+@if(status !== 'cancelado' && status !== 'aguardando')
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 0;">
+  <tr>
+    <td>
+      @!email.progresso({ entrega: pedido.entrega.tipo, atual: indices[status] })
+    </td>
+  </tr>
+</table>
+@end
+@if(status === 'pronto')
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;">
+  <tr>
+    <td>
+      @email.caixa({ titulo: 'Retirada na loja', fundo: '#E8F0FF', borda: '#12296B' })
+      <strong>Seg a sáb, 09h às 19h. Dom, 09h às 13h.</strong><br>
+      <span style="font-size:14px;color:#3B4F86;">{{ loja.endereco }}</span>
+      @end
+    </td>
+  </tr>
+</table>
+@end
+@if(status === 'entrega' && pedido.entrega.endereco)
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:28px 0 0;">
+  <tr>
+    <td>
+      @email.caixa({ titulo: 'Endereço de entrega', fundo: '#E8F0FF', borda: '#12296B' })
+      <strong>{{ pedido.entrega.endereco }}</strong>
+      @end
+    </td>
+  </tr>
+</table>
+@end
+<h2 style="margin:32px 0 4px;font-family:{{ F }};font-size:19px;line-height:26px;font-weight:700;color:#12296B;">Itens
+  do pedido</h2>
+@!email.itens({ itens: pedido.itens, subtotal: pedido.subtotal, frete: pedido.frete, desconto: pedido.desconto, total:
+pedido.total })
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:30px 0 0;">
+  <tr>
+    <td>
+      @!email.botao({ href: pedido.url, rotulo: 'Ver meu pedido' })
+    </td>
+  </tr>
+</table>
+<p style="margin:26px 0 0;font-family:{{ F }};font-size:14px;line-height:22px;color:#5A6B9A;">Dúvidas sobre o pedido?
+  Chame a gente no WhatsApp.</p>
+@end

@@ -5,6 +5,7 @@
 | Funções e dados disponíveis em todos os templates Edge.
 */
 import edge from 'edge.js'
+import app from '@adonisjs/core/services/app'
 import loja from '#config/loja'
 import { brl, dataCurta, linkWhatsapp } from '#utils/formatacao'
 import {
@@ -56,4 +57,18 @@ edge.global(
   'icone',
   (id: string, classe = '') =>
     `<svg class="icon ${escapar(classe)}" aria-hidden="true" focusable="false"><use href="#${escapar(id)}"/></svg>`
+)
+
+/**
+ * Imagem de e-mail. No envio de verdade a imagem vai anexada dentro do
+ * e-mail (cid), então aparece mesmo com APP_URL em localhost ou com o
+ * site fora do ar. Na prévia (/dev/email) usa o endereço público.
+ *   src="{{ imagemEmail(embedImage, appUrl, 'mascote.png') }}"
+ */
+edge.global(
+  'imagemEmail',
+  (embutir: ((caminho: string) => string) | undefined, appUrl: string, arquivo: string) =>
+    typeof embutir === 'function'
+      ? embutir(app.publicPath('images', arquivo))
+      : `${appUrl}/images/${arquivo}`
 )

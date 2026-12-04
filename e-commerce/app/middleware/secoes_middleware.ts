@@ -4,7 +4,7 @@ import { SecoesService } from '#services/secoes_service'
 
 /**
  * Compartilha com as views as seções visíveis da loja (menu de categorias e
- * pets). Ração não entra no menu: ela é encontrada pelos pets.
+ * pets) e as formas de pagamento aceitas. Ração não entra no menu: ela é encontrada pelos pets.
  */
 export default class SecoesMiddleware {
   private secoes = new SecoesService()
@@ -14,6 +14,9 @@ export default class SecoesMiddleware {
     view.share({
       petsVisiveis: secoes.petsVisiveis,
       categoriasMenu: secoes.categoriasVisiveis.filter((c) => c.slug !== 'racao'),
+      formasPagamento: secoes.formasPagamento,
+      cartaoAtivo: secoes.formasPagamento.includes('cartao'),
+      textoPagamento: secoes.textoPagamento,
     })
     return next()
   }

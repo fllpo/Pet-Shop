@@ -8,6 +8,7 @@ tmp
 .env.production
 .env.development
 .env.test
+.env.example
 
 # Frontend assets compiled code
 public/assets

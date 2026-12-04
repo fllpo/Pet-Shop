@@ -87,7 +87,7 @@ endereco: 'Avenida Vereador Antonio Cunha, 1077, Cacuia. Nova Iguaçu, RJ.' }))
           <tr>
             <td class="head" bgcolor="#12296B" style="background:#12296B;padding:20px 32px;">
               <a href="{{ $props.appUrl }}" target="_blank"><img
-                  src="{{ $props.appUrl }}/images/logo-horizontal-reverso.png" width="180" height="46" alt="Lipe Show"
+                  src="{{ $props.logo || ($props.appUrl + '/images/logo-horizontal-reverso.png') }}" width="180" height="46" alt="Lipe Show"
                   style="display:block;width:180px;height:auto;"></a>
             </td>
           </tr>

@@ -24,7 +24,7 @@
     <div>
       <h2 class="text-base text-white">Loja</h2>
       <p class="mt-3 flex gap-2 text-sm text-marinho-200">{{{ icone('i-pin', 'mt-0.5 h-4 w-4 shrink-0 text-laranja') }}} {{ loja.endereco }}</p>
-      <p class="mt-3 text-sm text-marinho-200">Pagamento por Pix, cartão ou na retirada.</p>
+      <p class="mt-3 text-sm text-marinho-200">Pagamento por {{ textoPagamento || 'Pix' }}.</p>
     </div>
   </div>
   <div class="border-t border-marinho-500"><p class="container-loja py-4 text-xs text-marinho-200">© {{ anoAtual() }} {{ loja.nome }}. Todos os direitos reservados.</p></div>

@@ -91,4 +91,12 @@ export class EmailService {
       cliente: { nome: usuario.nome, email: usuario.email },
     })
   }
+
+  async redefinirSenha(usuario: Usuario, token: string, validadeMinutos: number) {
+    await this.enviar(usuario, `Redefinir sua senha no ${loja.nome}`, 'redefinir_senha', {
+      cliente: { nome: usuario.nome, email: usuario.email },
+      url: `${this.appUrl}/redefinir-senha/${token}`,
+      validadeMinutos,
+    })
+  }
 }

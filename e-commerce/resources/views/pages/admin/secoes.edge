@@ -1,10 +1,10 @@
-@layout.admin({ titulo: 'Seções da loja' })
+@layout.admin({ titulo: 'Configurações da loja' })
   <form action="{{ route('admin.secoes.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="space-y-6">
     {{ csrfField() }}
     <header class="flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 class="text-3xl sm:text-4xl">Seções da loja</h1>
-        <p class="mt-1 text-marinho-500">Escolha o que aparece no menu, na página inicial e nos filtros. Produtos de seções escondidas também saem da loja.</p>
+        <h1 class="text-3xl sm:text-4xl">Configurações da loja</h1>
+        <p class="mt-1 text-marinho-500">Escolha as seções que aparecem no menu, na página inicial e nos filtros (produtos de seções escondidas também saem da loja) e as formas de pagamento aceitas.</p>
       </div>
       <button type="submit" class="btn btn-accent">{{{ icone('i-check') }}} Salvar</button>
     </header>
@@ -34,6 +34,19 @@
         </div>
       </section>
     </div>
+
+    <section class="card p-5 sm:p-6" aria-labelledby="titulo-pagamentos">
+      <h2 id="titulo-pagamentos" class="text-xl">Formas de pagamento</h2>
+      <p class="mt-1 text-sm text-marinho-500">O que o cliente pode escolher no checkout. Com o cartão desligado, o preço no cartão também some das páginas de produto.</p>
+      <input type="hidden" name="comPagamentos" value="1">
+      <div class="mt-5 grid gap-x-8 divide-y-2 divide-marinho-100 md:grid-cols-3 md:divide-y-0">
+        @each((forma, chave) in FORMAS_PAGAMENTO)
+          <div class="py-3">
+            @!switch({ nome: 'pagamentos[]', valor: chave, rotulo: forma.nome, texto: forma.descricao, marcado: secoes.formasPagamento.includes(chave) })
+          </div>
+        @end
+      </div>
+    </section>
 
     <div class="flex justify-end">
       <button type="submit" class="btn btn-accent">{{{ icone('i-check') }}} Salvar</button>

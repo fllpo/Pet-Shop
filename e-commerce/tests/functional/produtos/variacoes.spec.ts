@@ -1,21 +1,12 @@
 import { test } from '@japa/runner'
-import testUtils from '@adonisjs/core/services/test_utils'
 import ProdutoVariacao from '#models/produto_variacao'
 import { ProdutoService } from '#services/produto_service'
-import { criarProduto, criarUsuario } from '#tests/helpers'
+import { criarProduto, criarUsuario, usarBancoDeTeste } from '#tests/helpers'
 import { PedidoService } from '#services/pedido_service'
 import { SecoesService } from '#services/secoes_service'
 
 test.group('Produtos com variações', (group) => {
-  group.each.setup(async () => {
-    SecoesService.limparCache()
-    const rollback = await testUtils.db().withGlobalTransaction()
-    // A transação é desfeita no fim do teste; o cache das seções também precisa ser
-    return async () => {
-      await rollback()
-      SecoesService.limparCache()
-    }
-  })
+  usarBancoDeTeste(group)
 
   test('descrição segue a ordem das opções do produto', async ({ assert }) => {
     const produto = await criarProduto({ opcoes: ['Tamanho', 'Cor'] }, [
