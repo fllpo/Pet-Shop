@@ -1,0 +1,33 @@
+{{--
+  Campo de formulário com rótulo, dica e erro de validação.
+  @!campo({ nome: 'email', rotulo: 'E-mail', tipo: 'email', valor: '', obrigatorio: true })
+  Opcionais: autocomplete, placeholder, inputmode, maxlength, id, dica, classe, linhas.
+--}}
+@let(campoId = id || ('campo-' + nome.replace(/[^\w]/g, '-')))
+{{-- 'endereco.cep' vira name="endereco[cep]" --}}
+@let(nomeHtml = nome.replace(/\.(\w+)/g, '[$1]'))
+@let(erros = flashMessages.get(`inputErrorsBag.${nome}`))
+@let(extras = attrs({
+  required: !!obrigatorio,
+  autocomplete: autocomplete,
+  placeholder: placeholder,
+  inputmode: inputmode,
+  maxlength: maxlength,
+  'aria-invalid': erros ? 'true' : null,
+  'aria-describedby': erros ? campoId + '-erro' : (dica ? campoId + '-dica' : null),
+}))
+<div class="field {{ classe || '' }}">
+  <label for="{{ campoId }}" class="label">{{ rotulo }}{{{ obrigatorio ? '<span class="text-laranja-600" aria-hidden="true"> *</span>' : '' }}}</label>
+  @if(tipo === 'textarea')
+    <textarea id="{{ campoId }}" name="{{ nomeHtml }}" rows="{{ linhas || 4 }}" class="input {{ erros ? 'input-erro' : '' }}" {{{ extras }}}>{{ old(nome) ?? valor ?? '' }}</textarea>
+  @elseif(tipo === 'password')
+    <input id="{{ campoId }}" name="{{ nomeHtml }}" type="password" class="input {{ erros ? 'input-erro' : '' }}" {{{ extras }}}>
+  @else
+    <input id="{{ campoId }}" name="{{ nomeHtml }}" type="{{ tipo || 'text' }}" value="{{ old(nome) ?? valor ?? '' }}" class="input {{ erros ? 'input-erro' : '' }}" {{{ extras }}}>
+  @end
+  @if(erros)
+    <p id="{{ campoId }}-erro" class="erro-texto">{{{ icone('i-alert', 'h-4 w-4') }}} {{ erros[0] }}</p>
+  @elseif(dica)
+    <p id="{{ campoId }}-dica" class="hint">{{ dica }}</p>
+  @end
+</div>

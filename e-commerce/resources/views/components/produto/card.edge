@@ -1,0 +1,56 @@
+{{--
+  Cartão de produto. Produto com uma única variação vai direto para o
+  carrinho; com várias, o botão leva à página para escolher.
+--}}
+@let(v = produto.variacaoPrincipal)
+@let(url = route('catalogo.show', { slug: produto.slug }))
+@let(unica = produto.variacoesAtivas.length === 1)
+<article class="produto-card">
+  <a href="{{ url }}" class="produto-card__img" tabindex="-1" aria-hidden="true">
+    @if(v && v.descontoPercentual)
+      <span class="badge badge-laranja absolute left-3 top-3 z-10">-{{ v.descontoPercentual }}%</span>
+    @elseif(produto.destaque)
+      <span class="badge badge-azul absolute left-3 top-3 z-10">Destaque</span>
+    @end
+    <span class="produto-card__blob {{ (indice ?? 0) % 2 ? 'bg-laranja-100 rounded-blob2' : 'bg-azul-100' }}"></span>
+    <img src="{{ (v && v.imagemUrl) || produto.imagemUrl }}" alt="" width="400" height="400" loading="lazy" class="relative h-full w-full object-contain">
+  </a>
+  <div class="produto-card__corpo">
+    {{-- A marca só aparece quando ainda não está no nome ("Ração Foster" já diz Foster) --}}
+    @if(produto.marca && !produto.nome.toLowerCase().includes(produto.marca.toLowerCase()))
+      <p class="text-sm text-marinho-400">{{ produto.marca }}</p>
+    @end
+    <h3 class="text-base font-semibold leading-snug"><a href="{{ url }}" class="hover:text-azul">{{ produto.nome }}</a></h3>
+    @if(produto.resumoOpcoes)
+      <p class="text-sm text-marinho-500">{{ produto.resumoOpcoes }}</p>
+    @end
+    <div class="mt-auto flex items-end justify-between gap-2 pt-3">
+      @if(v)
+        <div class="preco">
+          @if(produto.temFaixaDePreco)
+            <span class="text-xs text-marinho-500">a partir de</span>
+          @end
+          <span class="preco-tag">{{ brl(v.preco) }}</span>
+          @if(v.descontoPercentual)
+            <s class="preco-antigo"><span class="sr-only">Preço anterior</span> {{ brl(v.precoAntigo) }}</s>
+          @end
+          @if(loja.parcelas > 1)
+            <p class="preco-parcelas">ou {{ loja.parcelas }}x de {{ brl(v.precoNoCartao / loja.parcelas) }}</p>
+          @end
+        </div>
+        @if(v.estoque <= 0)
+          <span class="badge badge-erro shrink-0">Esgotado</span>
+        @elseif(unica)
+          <form action="{{ route('carrinho.store') }}" method="POST" class="shrink-0">
+            {{ csrfField() }}
+            <input type="hidden" name="variacaoId" value="{{ v.id }}">
+            <input type="hidden" name="quantidade" value="1">
+            <button type="submit" class="btn btn-accent btn-icon" aria-label="Adicionar {{ produto.nome }} ao carrinho">{{{ icone('i-plus') }}}</button>
+          </form>
+        @else
+          <a href="{{ url }}" class="btn btn-accent btn-icon shrink-0" aria-label="Escolher opções de {{ produto.nome }}">{{{ icone('i-chevron-right') }}}</a>
+        @end
+      @end
+    </div>
+  </div>
+</article>

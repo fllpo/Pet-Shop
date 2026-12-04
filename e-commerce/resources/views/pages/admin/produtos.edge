@@ -1,509 +1,102 @@
-@layout.app({title:"Gerenciar produtos"})
+@layout.admin({ titulo: 'Produtos' })
+  <div class="space-y-6">
+    <header class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-3xl sm:text-4xl">Produtos</h1>
+        <p class="mt-1 text-marinho-500">Cadastre qualquer tipo de produto, com variações de tamanho, cor, peso...</p>
+      </div>
+      <a href="{{ route('admin.produtos.create') }}" class="btn btn-accent">{{{ icone('i-plus') }}} Novo produto</a>
+    </header>
 
-@slot('main')
-
-<main class="flex-1 md:ml-64 min-h-screen pb-24 md:pb-12">
-
-  <!-- Header -->
-  <header
-    class="sticky top-0 z-40 bg-white/80 backdrop-blur-xl px-4 sm:px-6 py-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-
-    <div>
-      <h2 class="font-headline text-2xl font-extrabold text-on-surface tracking-tight">
-        Gestão de Produtos
-      </h2>
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      @!stat({ iconeId: 'i-tag', valor: estatisticas.total, rotulo: 'Produtos cadastrados' })
+      @!stat({ iconeId: 'i-eye-off', cor: 'bg-laranja-100', valor: estatisticas.total - estatisticas.visiveis, rotulo: 'Escondidos da loja' })
+      @!stat({ iconeId: 'i-alert', cor: 'bg-laranja-100', valor: estatisticas.estoque_baixo, rotulo: 'Estoque baixo' })
+      @!stat({ iconeId: 'i-x', valor: estatisticas.sem_estoque, rotulo: 'Sem estoque' })
     </div>
 
-    <a href="{{ route('produto.criar') }}"
-      class="w-full sm:w-auto px-4 py-2 rounded-full bg-primary text-white text-sm font-semibold flex items-center justify-center gap-2 hover:bg-primary/90 transition-colors">
+    <form class="card grid gap-3 p-4 md:grid-cols-[1fr_200px_200px_auto]" role="search" aria-label="Filtrar produtos">
+      <div>
+        <label for="q-produto" class="sr-only">Buscar por nome, marca ou código</label>
+        <input id="q-produto" name="q" type="search" value="{{ filtros.q || '' }}" placeholder="Buscar por nome, marca ou código" class="input">
+      </div>
+      <div>
+        <label for="f-categoria" class="sr-only">Categoria</label>
+        <select id="f-categoria" name="categoria" class="input">
+          <option value="">Todas as categorias</option>
+          @each(cat in categorias)
+            <option value="{{ cat.slug }}" {{ filtros.categoria === cat.slug ? 'selected' : '' }}>{{ cat.nome }}</option>
+          @end
+        </select>
+      </div>
+      <div>
+        <label for="f-situacao" class="sr-only">Situação</label>
+        <select id="f-situacao" name="situacao" class="input">
+          @each(o in [['', 'Todas as situações'], ['visiveis', 'Visíveis'], ['ocultos', 'Escondidos'], ['estoque_baixo', 'Estoque baixo'], ['sem_estoque', 'Sem estoque']])
+            <option value="{{ o[0] }}" {{ (filtros.situacao || '') === o[0] ? 'selected' : '' }}>{{ o[1] }}</option>
+          @end
+        </select>
+      </div>
+      <button class="btn btn-ghost" type="submit">{{{ icone('i-filter') }}} Filtrar</button>
+    </form>
 
-      <span class="material-symbols-outlined text-sm">
-        add
-      </span>
-
-      Adicionar Produto
-    </a>
-
-  </header>
-
-
-  <!-- Conteúdo -->
-  <section class="p-4 sm:p-6 max-w-7xl mx-auto space-y-8">
-
-    <!-- Container -->
-    <div class="bg-surface-container-lowest rounded-lg shadow-sm shadow-blue-900/5 overflow-hidden">
-
-
-      <!-- Cabeçalho do catálogo -->
-      <div class="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-
-        <h3 class="font-headline font-bold text-lg">
-          Catálogo
-        </h3>
-
-
-        <!-- Busca -->
-        <div class="relative w-full sm:w-64">
-
-          <span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline text-lg">
-            search
-          </span>
-
-          <input type="text" id="busca" placeholder="Buscar produtos..."
-            class="w-full pl-10 pr-4 py-2 bg-surface-container-high border-none rounded-full text-sm focus:ring-2 focus:ring-primary transition-all" />
-
+    @if(!produtos.total)
+      <div class="card p-10 text-center text-marinho-500">Nenhum produto encontrado.</div>
+    @else
+      <div class="card overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="tabela min-w-[52rem]">
+            <caption class="sr-only">Lista de produtos</caption>
+            <thead>
+              <tr>
+                <th scope="col">Produto</th>
+                <th scope="col">Categoria</th>
+                <th scope="col">Variações</th>
+                <th scope="col" class="text-right">Preço</th>
+                <th scope="col" class="text-right">Estoque</th>
+                <th scope="col">Situação</th>
+                <th scope="col"><span class="sr-only">Editar</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              @each(produto in produtos.all())
+                @let(precos = produto.variacoes.filter((v) => v.ativo).map((v) => v.preco))
+                @let(estoque = produto.variacoes.filter((v) => v.ativo).reduce((t, v) => t + v.estoque, 0))
+                <tr>
+                  <td>
+                    <a href="{{ route('admin.produtos.edit', { id: produto.id }) }}" class="flex items-center gap-3 hover:text-azul">
+                      <span class="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] border-2 border-marinho bg-azul-100"><img src="{{ produto.imagemUrl }}" alt="" class="h-10 w-10 object-contain"></span>
+                      <span class="min-w-0"><span class="block font-semibold">{{ produto.nome }}</span><span class="text-sm text-marinho-500">{{ produto.marca || '' }}</span></span>
+                    </a>
+                  </td>
+                  <td class="text-sm">{{ produto.categoria?.nome || '—' }}<br><span class="text-marinho-500">{{ produto.petNome || '' }}</span></td>
+                  <td class="text-sm">{{ produto.variacoes.length }}{{ produto.opcoes.length ? ' · ' + produto.opcoes.join(', ') : '' }}</td>
+                  <td class="whitespace-nowrap text-right font-semibold">
+                    @if(precos.length)
+                      {{ Math.min(...precos) === Math.max(...precos) ? brl(precos[0]) : `${brl(Math.min(...precos))} – ${brl(Math.max(...precos))}` }}
+                    @else
+                      —
+                    @end
+                  </td>
+                  <td class="text-right font-semibold {{ estoque === 0 ? 'text-erro' : (estoque <= 5 ? 'text-aviso' : '') }}">{{ estoque }}</td>
+                  <td>
+                    @if(produto.ativo)
+                      <span class="badge badge-sucesso">Visível</span>
+                    @else
+                      <span class="badge badge-claro">Escondido</span>
+                    @end
+                    @if(produto.destaque)
+                      <span class="badge badge-pessego">Destaque</span>
+                    @end
+                  </td>
+                  <td class="text-right"><a href="{{ route('admin.produtos.edit', { id: produto.id }) }}" class="btn btn-ghost btn-icon btn-sm" aria-label="Editar {{ produto.nome }}">{{{ icone('i-edit') }}}</a></td>
+                </tr>
+              @end
+            </tbody>
+          </table>
         </div>
-
       </div>
-
-
-      <!-- ========================= -->
-      <!-- TABELA - DESKTOP -->
-      <!-- ========================= -->
-
-      <div class="hidden md:block overflow-x-auto">
-
-        <table class="w-full text-left border-collapse">
-
-          <thead>
-
-            <tr class="bg-surface-container-low text-outline text-xs uppercase tracking-widest font-bold">
-
-              <th class="px-6 py-4">
-                Produto
-              </th>
-
-              <th class="px-6 py-4">
-                Preço
-              </th>
-
-              <th class="px-6 py-4">
-                Estoque
-              </th>
-
-              <th class="px-6 py-4">
-                Status
-              </th>
-
-              <th class="px-6 py-4 text-right">
-                Ações
-              </th>
-
-            </tr>
-
-          </thead>
-
-
-          <tbody id="lista-produtos" class="divide-y divide-surface-container">
-
-            @each (produto in produtos)
-
-            <tr class="produto-item hover:bg-surface-container-low/30 transition-colors"
-              data-marca="{{ produto.marca }}">
-
-              <!-- Produto -->
-              <td class="px-6 py-4">
-
-                <div class="flex items-center gap-4">
-
-                  <div class="w-24 h-24 p-1 overflow-hidden">
-
-                    <img class="w-full h-full object-cover" src="/images/uploads/produtos/{{produto.imagem}}"
-                      alt="{{produto.marca}}" />
-
-                  </div>
-
-                  <div>
-
-                    <p class="nome-produto font-bold text-on-surface">
-                      {{produto.marca}}
-                    </p>
-
-                    @if (produto.tipo)
-
-                    <p class="font-light text-on-surface">
-                      {{produto.tipo}}
-                    </p>
-
-                    @end
-
-                    @if(produto.sabor)
-                    <p class="font-light text-on-surface">
-                      {{produto.sabor}}
-                    </p>
-                    @end
-
-                    <p class="font-light text-on-surface">
-                      {{produto.animal}}
-
-                      @if(produto.fase)
-                      - {{produto.fase}}
-                      @end
-                    </p>
-
-                  </div>
-
-                </div>
-
-              </td>
-
-
-              <!-- Preço -->
-              <td class="px-6 py-4 font-semibold">
-
-                R$ {{produto.precoPix.replace('.', ',')}}
-
-              </td>
-
-
-              <!-- Estoque -->
-              <td class="px-6 py-4">
-
-                @if (produto.quantidade > 5)
-
-                <div class="flex items-center gap-2">
-
-                  <div class="w-24 h-2 bg-surface-container-high rounded-full overflow-hidden">
-
-                    <div class="h-full bg-primary" style="width: {{produto.quantidade}}%;">
-                    </div>
-
-                  </div>
-
-                  <span class="text-xs font-medium">
-                    {{produto.quantidade}} un.
-                  </span>
-
-                </div>
-
-                @else
-
-                <div class="flex items-center gap-2">
-
-                  <div class="w-24 h-2 bg-surface-container-high rounded-full overflow-hidden">
-
-                    <div class="h-full bg-error" style="width: 15%;">
-                    </div>
-
-                  </div>
-
-                  <span class="text-xs font-medium text-error">
-                    {{produto.quantidade}} un.
-                  </span>
-
-                </div>
-
-                @endif
-
-              </td>
-
-
-              <!-- Status -->
-              <td class="px-6 py-4">
-
-                @if (produto.quantidade > 0)
-
-                <div class="flex items-center gap-1 text-green-600 font-bold text-xs">
-
-                  <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-
-                  Disponível
-
-                </div>
-
-                @else
-
-                <div class="flex items-center gap-1 text-slate-400 font-bold text-xs">
-
-                  <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-
-                  Indisponível
-
-                </div>
-
-                @endif
-
-              </td>
-
-
-              <!-- Ações -->
-              <td class="px-6 py-4 text-right">
-
-                <div class="flex items-center justify-end gap-2">
-
-                  <a href="{{ route('produto.editar', { id: produto.id }) }}">
-                    <button type="button"
-                      class=" cursor-pointer w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container transition-colors text-outline hover:text-primary">
-
-                      <span class="material-symbols-outlined text-lg">
-                        edit
-                      </span>
-
-                    </button>
-
-                </div>
-
-              </td>
-
-            </tr>
-
-            @end
-
-          </tbody>
-
-        </table>
-
-      </div>
-
-
-      <!-- ========================= -->
-      <!-- CARDS - CELULAR -->
-      <!-- ========================= -->
-
-      <div id="cards-produtos" class="md:hidden divide-y divide-surface-container">
-
-        @each (produto in produtos)
-
-        <div class="produto-card p-4" data-marca="{{ produto.marca }}">
-
-          <div class="flex gap-4">
-
-
-            <!-- Imagem -->
-            <div class="w-20 h-20 shrink-0 overflow-hidden rounded-lg">
-
-              <img src="/images/uploads/produtos/{{produto.imagem}}" alt="{{produto.marca}}"
-                class="w-full h-full object-cover" />
-
-            </div>
-
-
-            <!-- Informações -->
-            <div class="flex-1 min-w-0">
-
-              <div class="flex items-start justify-between gap-2">
-
-                <div class="min-w-0">
-
-                  <p class="nome-produto font-bold text-on-surface truncate">
-
-                    {{produto.marca}}
-
-                  </p>
-
-                  @if (produto.tipo)
-
-                  <p class="font-light text-on-surface">
-                    {{produto.tipo}}
-                  </p>
-
-                  @end
-
-                  @if(produto.sabor)
-                  <p class="font-light text-on-surface">
-                    {{produto.sabor}}
-                  </p>
-                  @end
-
-                  <p class="font-light text-on-surface">
-                    {{produto.animal}}
-
-                    @if(produto.fase)
-                    - {{produto.fase}}
-                    @end
-                  </p>
-
-                </div>
-
-
-                <!-- Editar -->
-                <a href="{{route('produto.editar', { id: produto.id })}}" class="cursor-pointer">
-                  <button type="button"
-                    class=" cursor-pointer shrink-0 w-8 h-8 rounded-full flex items-center justify-center hover:bg-surface-container text-outline hover:text-primary">
-
-                    <span class="material-symbols-outlined text-lg">
-                      edit
-                    </span>
-
-                  </button>
-
-                </a>
-
-              </div>
-
-
-              <!-- Preço -->
-              <p class="mt-2 font-semibold text-on-surface">
-
-                R$ {{produto.precoPix.replace('.', ',')}}
-
-              </p>
-
-
-              <!-- Estoque -->
-              <div class="mt-2 flex items-center justify-between">
-
-                <span class="text-xs text-outline">
-                  Estoque: {{produto.quantidade}} un.
-                </span>
-
-
-                @if (produto.quantidade > 0)
-
-                <div class="flex items-center gap-1 text-green-600 font-bold text-xs">
-
-                  <span class="w-1.5 h-1.5 rounded-full bg-green-500"></span>
-
-                  Disponível
-
-                </div>
-
-                @else
-
-                <div class="flex items-center gap-1 text-slate-400 font-bold text-xs">
-
-                  <span class="w-1.5 h-1.5 rounded-full bg-slate-300"></span>
-
-                  Indisponível
-
-                </div>
-
-                @endif
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        @end
-
-      </div>
-
-
-      <!-- ========================= -->
-      <!-- SEM RESULTADOS -->
-      <!-- ========================= -->
-
-      <div id="sem-resultados" class="hidden px-6 py-12 text-center">
-
-        <span class="material-symbols-outlined text-5xl text-outline/40">
-          search_off
-        </span>
-
-        <p class="mt-3 font-semibold text-on-surface">
-          Nenhum produto encontrado
-        </p>
-
-        <p class="mt-1 text-sm text-on-surface-variant">
-          Tente buscar por outro nome.
-        </p>
-
-      </div>
-
-    </div>
-
-  </section>
-
-</main>
-
-
-<script>
-
-  const campoBusca = document.getElementById('busca');
-
-  campoBusca.addEventListener('input', buscarProduto);
-
-
-  function buscarProduto() {
-
-    const termo = campoBusca.value
-      .trim()
-      .toLowerCase();
-
-
-    const produtosDesktop = document.querySelectorAll('.produto-item');
-    const produtosMobile = document.querySelectorAll('.produto-card');
-
-
-    let quantidadeEncontrada = 0;
-
-
-    // =========================
-    // DESKTOP
-    // =========================
-
-    produtosDesktop.forEach(produto => {
-
-      const nome = produto
-        .dataset
-        .nome
-        .toLowerCase();
-
-
-      if (nome.includes(termo)) {
-
-        produto.style.display = '';
-
-        quantidadeEncontrada++;
-
-      } else {
-
-        produto.style.display = 'none';
-
-      }
-
-    });
-
-
-    // =========================
-    // MOBILE
-    // =========================
-
-    produtosMobile.forEach(produto => {
-
-      const nome = produto
-        .dataset
-        .nome
-        .toLowerCase();
-
-
-      if (nome.includes(termo)) {
-
-        produto.style.display = '';
-
-      } else {
-
-        produto.style.display = 'none';
-
-      }
-
-    });
-
-
-    // =========================
-    // SEM RESULTADOS
-    // =========================
-
-    const mensagem = document.getElementById('sem-resultados');
-
-
-    if (quantidadeEncontrada === 0) {
-
-      mensagem.classList.remove('hidden');
-
-    } else {
-
-      mensagem.classList.add('hidden');
-
-    }
-
-  }
-
-</script>
-
-@end
-
+      @!paginacao({ paginator: produtos })
+    @end
+  </div>
 @end

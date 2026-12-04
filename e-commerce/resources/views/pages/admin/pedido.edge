@@ -1,0 +1,91 @@
+@layout.admin({ titulo: `Pedido #${pedido.numero}` })
+  @!breadcrumb({ itens: [{ nome: 'Pedidos', url: route('admin.pedidos.index') }, { nome: `Pedido #${pedido.numero}` }] })
+  <header class="mt-3 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">Pedido #{{ pedido.numero }}</h1>
+      <p class="mt-1 text-marinho-500">Feito em {{ dataCurta(pedido.createdAt) }} · {{ pedido.entregaNome }} · {{ pedido.pagamentoNome }}</p>
+    </div>
+    @!status({ status: pedido.status })
+  </header>
+
+  <div class="card mt-6 p-5 sm:p-6">
+    @!pedido.etapas({ pedido })
+  </div>
+
+  <div class="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_360px]">
+    <div class="min-w-0 space-y-6">
+      <section class="card p-5 sm:p-6">
+        <h2 class="text-xl">Itens</h2>
+        @!pedido.itens({ pedido })
+      </section>
+
+      @if(pedido.status !== 'cancelado')
+        <form action="{{ route('admin.pedidos.update', { id: pedido.id }, { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
+          {{ csrfField() }}
+          <h2 class="text-xl">Atualizar pedido</h2>
+          <div class="field">
+            <label for="status" class="label">Status</label>
+            <select id="status" name="status" class="input">
+              @each((info, status) in STATUS_PEDIDO)
+                @if(status !== 'cancelado')
+                  <option value="{{ status }}" {{ pedido.status === status ? 'selected' : '' }}>{{ info.nome }}</option>
+                @end
+              @end
+            </select>
+          </div>
+          @!campo({ nome: 'mensagem', rotulo: 'Recado para o cliente', tipo: 'textarea', linhas: 2, maxlength: 500, dica: 'Vai no e-mail de aviso, se marcado abaixo.' })
+          @!campo({ nome: 'observacaoInterna', rotulo: 'Nota interna', tipo: 'textarea', linhas: 2, maxlength: 1000, valor: pedido.observacaoInterna, dica: 'Só a equipe vê.' })
+          <label class="flex items-center gap-2.5 text-sm font-semibold">
+            <input type="checkbox" name="avisar" value="1" class="check" checked> Avisar o cliente por e-mail
+          </label>
+          <div class="flex flex-wrap justify-between gap-3">
+            <button type="button" class="btn btn-perigo btn-sm" data-abrir="cancelar-pedido">{{{ icone('i-x', 'h-4 w-4') }}} Cancelar pedido</button>
+            <button type="submit" class="btn btn-accent">Salvar</button>
+          </div>
+        </form>
+
+        <dialog id="cancelar-pedido" class="dialogo" aria-labelledby="cancelar-titulo">
+          <form action="{{ route('admin.pedidos.update', { id: pedido.id }, { qs: { _method: 'PUT' } }) }}" method="POST" class="space-y-4">
+            {{ csrfField() }}
+            <input type="hidden" name="status" value="cancelado">
+            <h2 id="cancelar-titulo" class="text-xl">Cancelar o pedido #{{ pedido.numero }}?</h2>
+            <p class="text-marinho-500">Os itens voltam para o estoque. Pedidos cancelados não podem ser reabertos.</p>
+            @!campo({ nome: 'mensagem', id: 'mensagem-cancelar', rotulo: 'Motivo (vai para o cliente)', tipo: 'textarea', linhas: 2, maxlength: 500 })
+            <label class="flex items-center gap-2.5 text-sm font-semibold">
+              <input type="checkbox" name="avisar" value="1" class="check" checked> Avisar o cliente por e-mail
+            </label>
+            <div class="flex justify-end gap-3">
+              <button type="button" class="btn btn-ghost" data-fechar>Voltar</button>
+              <button type="submit" class="btn btn-perigo">Cancelar pedido</button>
+            </div>
+          </form>
+        </dialog>
+      @end
+    </div>
+
+    <div class="min-w-0 space-y-6">
+      <section class="card space-y-2 p-5">
+        <h2 class="text-lg">Cliente</h2>
+        <p class="font-semibold">{{ pedido.usuario?.nome }}</p>
+        <p class="text-sm text-marinho-500">{{ pedido.usuario?.email }}</p>
+        @if(pedido.usuario?.telefone)
+          <a href="{{ linkWhatsapp(pedido.usuario.telefone, `Olá, ${pedido.usuario.primeiroNome}! Aqui é do ${loja.nome}, sobre o pedido #${pedido.numero}.`) }}" class="btn btn-ghost btn-sm mt-2">{{{ icone('i-chat', 'h-4 w-4') }}} {{ pedido.usuario.telefone }}</a>
+        @end
+      </section>
+      <section class="card space-y-2 p-5">
+        <h2 class="text-lg">{{ pedido.entregaNome }}</h2>
+        <p class="text-sm text-marinho-500">{{ pedido.enderecoCompleto || 'O cliente vai retirar na loja.' }}</p>
+      </section>
+      <section class="card space-y-2 p-5">
+        <h2 class="text-lg">Pagamento</h2>
+        <p class="text-sm"><span class="font-semibold">{{ pedido.pagamentoNome }}</span> · <span class="{{ pedido.pago ? 'text-sucesso' : 'text-marinho-500' }}">{{ pedido.pago ? 'Pago' : 'Pendente' }}</span></p>
+      </section>
+      @if(pedido.observacoes)
+        <section class="card space-y-2 p-5">
+          <h2 class="text-lg">Observações do cliente</h2>
+          <p class="whitespace-pre-line text-sm text-marinho-500">{{ pedido.observacoes }}</p>
+        </section>
+      @end
+    </div>
+  </div>
+@end

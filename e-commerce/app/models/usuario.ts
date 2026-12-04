@@ -4,6 +4,7 @@ import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
 import { withAuthFinder } from '@adonisjs/auth/mixins/lucid'
 import hash from '@adonisjs/core/services/hash'
 import Endereco from '#models/endereco'
+import Pedido from '#models/pedido'
 import type { HasMany } from '@adonisjs/lucid/types/relations'
 
 const AuthFinder = withAuthFinder(() => hash.use('scrypt'), {
@@ -30,6 +31,9 @@ export default class Usuario extends compose(BaseModel, AuthFinder) {
   @hasMany(() => Endereco)
   declare enderecos: HasMany<typeof Endereco>
 
+  @hasMany(() => Pedido)
+  declare pedidos: HasMany<typeof Pedido>
+
   @column()
   declare isAdmin: boolean
 
@@ -41,4 +45,12 @@ export default class Usuario extends compose(BaseModel, AuthFinder) {
 
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
+
+  get primeiroNome() {
+    return (this.nome ?? '').trim().split(' ')[0]
+  }
+
+  get fotoUrl() {
+    return this.fotoPerfil ? `/images/uploads/usuarios/${this.fotoPerfil}` : null
+  }
 }

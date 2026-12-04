@@ -1,136 +1,171 @@
+/*
+|--------------------------------------------------------------------------
+| Rotas
+|--------------------------------------------------------------------------
+| Loja (pública) · Conta do cliente (auth) · Painel (auth + admin)
+| Formulários usam POST; PUT/DELETE vêm por ?_method= (allowMethodSpoofing).
+*/
 import router from '@adonisjs/core/services/router'
-import { middleware } from './kernel.js'
+import app from '@adonisjs/core/services/app'
+import { middleware } from '#start/kernel'
 
-const ProdutosController = () => import('#controllers/produtos_controller')
-const UsuariosController = () => import('#controllers/usuarios_controller')
-const SessionController = () => import('#controllers/session_controller')
-const CarrinhoController = () => import('#controllers/carrinho_controller')
-const PedidosController = () => import('#controllers/pedidos_controller')
+const HomeController = () => import('#controllers/loja/home_controller')
+const CatalogoController = () => import('#controllers/loja/catalogo_controller')
+const CarrinhoController = () => import('#controllers/loja/carrinho_controller')
+const CheckoutController = () => import('#controllers/loja/checkout_controller')
+const SessionController = () => import('#controllers/auth/session_controller')
+const CadastroController = () => import('#controllers/auth/cadastro_controller')
+const PedidosController = () => import('#controllers/conta/pedidos_controller')
+const PerfilController = () => import('#controllers/conta/perfil_controller')
+const AdminPedidosController = () => import('#controllers/admin/pedidos_controller')
+const AdminProdutosController = () => import('#controllers/admin/produtos_controller')
+const AdminSecoesController = () => import('#controllers/admin/secoes_controller')
 
-router.get('/dev/email/pedido', async ({ view }) => {
-  return view.render('emails/pedido_confirmado', {
-    pedido: {
-      numero: 12345,
-      pagamento: {
-        situacao: 'pago',
-        forma: 'Pix',
-      },
-      cliente: {
-        nome: 'Fellipe Oliveira',
-      },
-      pix: {
-        codigo: '00020126580014BR.GOV.BCB.PIX...',
-      },
-      itens: [],
-      subtotal: 100,
-      frete: 10,
-      desconto: 0,
-      total: 110,
-      entrega: {
-        tipo: 'entrega',
-        endereco: 'Rua Exemplo, 123 - Centro, Nova Iguaçu/RJ',
-      },
-      url: 'http://localhost:3333/pedidos/1234',
-    },
-    appUrl: 'http://localhost:3333',
-    loja: {
-      // Preencha conforme os dados esperados
-      // pelo seu email.layout
-    },
-  })
-})
+const uuid = router.matchers.uuid()
 
-// ========================================================================
-// ROTAS - PRODUTOS
-// ========================================================================
+// ------------------------------------------------------------------ loja
 
-router.get('/', [ProdutosController, 'index']).as('produto.listar').use(middleware.silentAuth())
-router
-  .get('produto/:id', [ProdutosController, 'show'])
-  .as('produto.detalhe')
-  .use(middleware.silentAuth())
+router.get('/', [HomeController, 'index']).as('home')
+router.get('/produtos', [CatalogoController, 'index']).as('catalogo.index')
+router.get('/produtos/:slug', [CatalogoController, 'show']).as('catalogo.show')
+router.get('/categorias/:slug', [CatalogoController, 'categoria']).as('catalogo.categoria')
 
 router
   .group(() => {
-    //    router.put('/:id', [ProdutosController, 'update']).as('produto.atualizar')
-    router.post('/:id', [ProdutosController, 'update']).as('produto.atualizar')
-
-    router.delete('/:id', [ProdutosController, 'destroy']).as('produto.deletar')
-  })
-  .prefix('/produtos')
-  .use(middleware.auth())
-
-// ========================================================================
-// ROTAS - USUÁRIOS
-// ========================================================================
-
-router
-  .group(() => {
-    router.get('/cadastrar', [UsuariosController, 'signin']).as('usuario.cadastrar')
-    router.post('/cadastrar', [UsuariosController, 'store']).as('usuario.criar')
-  })
-  .prefix('/usuario')
-
-router.group(() => {
-  router.get('/login', [SessionController, 'create']).as('usuario.login')
-  router.post('/login', [SessionController, 'store']).as('usuario.autenticar')
-  router.get('/logout', [SessionController, 'destroy']).as('usuario.logout')
-})
-
-router
-  .group(() => {
-    router.get('/', [UsuariosController, 'show']).as('profile.show')
-    //router.get('/editar', [UsuariosController, 'edit']).as('profile.edit')
-    router.post('/editar', [UsuariosController, 'update']).as('profile.update')
-  })
-  .prefix('/perfil')
-  .use(middleware.auth())
-
-// ========================================================================
-// ROTAS - CARRINHO
-// ========================================================================
-
-router
-  .group(() => {
-    router.get('/', [CarrinhoController, 'index']).as('carrinho.index')
-    router.post('/adicionar', [CarrinhoController, 'adicionar']).as('carrinho.adicionar')
-    router.put('/:produto_id', [CarrinhoController, 'atualizar']).as('carrinho.atualizar')
-    router.delete('/:produto_id', [CarrinhoController, 'remover']).as('carrinho.remover')
-    router.delete('/limpar/tudo', [CarrinhoController, 'limpar']).as('carrinho.limpar')
-    router.get('/total', [CarrinhoController, 'total']).as('carrinho.total')
+    router.get('/', [CarrinhoController, 'index']).as('index')
+    router.post('/', [CarrinhoController, 'store']).as('store')
+    router.put('/:id', [CarrinhoController, 'update']).as('update').where('id', uuid)
+    router.delete('/:id', [CarrinhoController, 'destroy']).as('destroy').where('id', uuid)
   })
   .prefix('/carrinho')
-  .use(middleware.auth())
+  .as('carrinho')
 
-// ========================================================================
-// ROTAS - PEDIDOS (Usuário precisa estar logado)
-// ========================================================================
 router
   .group(() => {
-    router.get('/checkout', [PedidosController, 'checkout']).as('pedidos.checkout')
-    router.post('/finalizar', [PedidosController, 'finalizar']).as('pedidos.finalizar')
-    router.get('/sucesso/:id', [PedidosController, 'sucesso']).as('pedidos.sucesso')
-    router.get('/meus-pedidos', [PedidosController, 'meusPedidos']).as('pedidos.meus')
-    router.get('/:id', [PedidosController, 'show']).as('pedidos.detalhes')
-    router.delete('/:id/cancelar', [PedidosController, 'cancelar']).as('pedidos.cancelar')
+    router.get('/', [CheckoutController, 'create']).as('create')
+    router.post('/', [CheckoutController, 'store']).as('store')
   })
-  .prefix('/pedidos')
+  .prefix('/checkout')
+  .as('checkout')
   .use(middleware.auth())
 
-// ========================================================================
-// ROTAS - ADMIN (Gerenciar pedidos)
-// ========================================================================
+// ---------------------------------------------------------- autenticação
+
 router
   .group(() => {
-    router.get('/pedidos', [PedidosController, 'listarTodos']).as('admin.pedidos')
-    router
-      .put('/pedidos/:id/status', [PedidosController, 'atualizarStatus'])
-      .as('admin.pedidos.status')
-    router.get('/produtos', [ProdutosController, 'gerenciar']).as('admin.produtos')
+    router.get('/entrar', [SessionController, 'create']).as('entrar')
+    router.post('/entrar', [SessionController, 'store']).as('login')
+    router.get('/cadastro', [CadastroController, 'create']).as('cadastro')
+    router.post('/cadastro', [CadastroController, 'store']).as('cadastrar')
+  })
+  .as('auth')
+  .use(middleware.guest())
 
-    router.get('/produtos/novo', [ProdutosController, 'create']).as('produto.novo')
-    router.post('/produtos/novo', [ProdutosController, 'store']).as('produto.criar')
-    router.get('/:id/editar', [ProdutosController, 'edit']).as('produto.editar')
+router.post('/sair', [SessionController, 'destroy']).as('auth.sair').use(middleware.auth())
+
+// ------------------------------------------------------------------ conta
+
+router
+  .group(() => {
+    router.get('/', [PerfilController, 'show']).as('perfil')
+    router.put('/', [PerfilController, 'update']).as('perfil.update')
+    router.put('/endereco', [PerfilController, 'endereco']).as('endereco.update')
+
+    router.get('/pedidos', [PedidosController, 'index']).as('pedidos.index')
+    router.get('/pedidos/:id', [PedidosController, 'show']).as('pedidos.show').where('id', uuid)
+    router
+      .get('/pedidos/:id/recebido', [PedidosController, 'recebido'])
+      .as('pedidos.recebido')
+      .where('id', uuid)
+    router
+      .post('/pedidos/:id/cancelar', [PedidosController, 'cancelar'])
+      .as('pedidos.cancelar')
+      .where('id', uuid)
+  })
+  .prefix('/conta')
+  .as('conta')
+  .use(middleware.auth())
+
+// ----------------------------------------------------------------- painel
+
+router
+  .group(() => {
+    router
+      .get('/', ({ response }) => response.redirect().toRoute('admin.pedidos.index'))
+      .as('inicio')
+
+    router.get('/pedidos', [AdminPedidosController, 'index']).as('pedidos.index')
+    router
+      .get('/pedidos/:id', [AdminPedidosController, 'show'])
+      .as('pedidos.show')
+      .where('id', uuid)
+    router
+      .put('/pedidos/:id', [AdminPedidosController, 'update'])
+      .as('pedidos.update')
+      .where('id', uuid)
+
+    router.get('/produtos', [AdminProdutosController, 'index']).as('produtos.index')
+    router.get('/produtos/novo', [AdminProdutosController, 'create']).as('produtos.create')
+    router.post('/produtos', [AdminProdutosController, 'store']).as('produtos.store')
+    router
+      .get('/produtos/:id', [AdminProdutosController, 'edit'])
+      .as('produtos.edit')
+      .where('id', uuid)
+    router
+      .put('/produtos/:id', [AdminProdutosController, 'update'])
+      .as('produtos.update')
+      .where('id', uuid)
+    router
+      .delete('/produtos/:id', [AdminProdutosController, 'destroy'])
+      .as('produtos.destroy')
+      .where('id', uuid)
+
+    router.get('/secoes', [AdminSecoesController, 'index']).as('secoes.index')
+    router.put('/secoes', [AdminSecoesController, 'update']).as('secoes.update')
   })
   .prefix('/admin')
-  .use(middleware.auth())
+  .as('admin')
+  .use([middleware.auth(), middleware.admin()])
+
+// --------------------------------------------- pré-visualização de e-mails
+
+if (!app.inProduction) {
+  router.get('/dev/email/:template', async ({ params, view, response }) => {
+    const exemplo = {
+      numero: 1001,
+      cliente: { nome: 'Cliente Exemplo', email: 'cliente@exemplo.com' },
+      pagamento: { forma: 'Pix', situacao: 'pendente' },
+      pix: null,
+      itens: [
+        {
+          nome: 'Ração Finotrato Gold',
+          variacao: 'Filhote / 15 kg',
+          quantidade: 1,
+          precoUnitario: 189.9,
+          subtotal: 189.9,
+        },
+        {
+          nome: 'Coleira Ajustável',
+          variacao: 'M / Azul',
+          quantidade: 2,
+          precoUnitario: 29.9,
+          subtotal: 59.8,
+        },
+      ],
+      subtotal: 249.7,
+      frete: 0,
+      desconto: 0,
+      total: 249.7,
+      entrega: { tipo: 'domicilio', endereco: 'Rua Exemplo, 123 - Centro' },
+      url: 'http://localhost:3333/conta/pedidos',
+    }
+    const templates: Record<string, Record<string, unknown>> = {
+      pedido_confirmado: { pedido: exemplo },
+      pedido_atualizado: { pedido: exemplo, status: 'separacao', mensagem: null },
+      boas_vindas: { cliente: exemplo.cliente },
+    }
+    const dados = templates[params.template]
+    if (!dados) return response.notFound()
+    return view.render(`emails/${params.template}`, { ...dados, appUrl: 'http://localhost:3333' })
+  })
+}

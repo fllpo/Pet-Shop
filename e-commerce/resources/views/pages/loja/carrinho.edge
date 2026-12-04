@@ -1,0 +1,69 @@
+@layout.loja({ titulo: 'Carrinho' })
+  <div class="container-loja py-8">
+    <h1 class="text-3xl sm:text-4xl">Seu carrinho</h1>
+    <p class="mt-1 text-marinho-500">{{ carrinho.quantidade }} {{ carrinho.quantidade === 1 ? 'item' : 'itens' }}</p>
+
+    @if(!carrinho.itens.length)
+      <div class="card mt-8 grid place-items-center gap-4 p-10 text-center">
+        <span class="grid h-24 w-24 place-items-center rounded-blob bg-azul-100">{{{ icone('i-cart', 'h-10 w-10 text-azul') }}}</span>
+        <h2 class="text-2xl">Seu carrinho está vazio</h2>
+        <p class="max-w-[40ch] text-marinho-500">Que tal dar uma olhada no que o seu pet precisa hoje?</p>
+        <a href="{{ route('catalogo.index') }}" class="btn btn-accent btn-lg">Ver produtos</a>
+      </div>
+    @else
+      <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
+        <ul class="card divide-y-2 divide-marinho-100 px-4 sm:px-6">
+          @each(item in carrinho.itens)
+            @let(v = item.variacao)
+            @let(url = route('catalogo.show', { slug: v.produto.slug }) + '?v=' + v.id)
+            <li class="flex gap-4 py-5">
+              <a href="{{ url }}" class="grid h-24 w-24 shrink-0 place-items-center rounded-[18px] border-2 border-marinho bg-azul-100 sm:h-28 sm:w-28">
+                <img src="{{ v.imagemUrl || v.produto.imagemUrl }}" alt="" width="96" height="96" class="h-20 w-20 object-contain sm:h-24 sm:w-24">
+              </a>
+              <div class="flex min-w-0 flex-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between sm:gap-6">
+                <div class="min-w-0">
+                  <h3 class="font-semibold leading-snug"><a href="{{ url }}" class="hover:text-azul">{{ v.produto.nome }}</a></h3>
+                  @if(v.descricao)
+                    <p class="text-sm text-marinho-500">{{ v.descricao }}</p>
+                  @end
+                  <p class="mt-1 text-sm text-marinho-500">{{ brl(v.preco) }} cada</p>
+                  @if(item.ajustado)
+                    <p class="mt-1 text-sm font-semibold text-aviso">Ajustado ao estoque disponível ({{ v.estoque }}).</p>
+                  @end
+                </div>
+                <div class="flex items-center justify-between gap-4 sm:justify-end">
+                  <form action="{{ route('carrinho.update', { id: v.id }, { qs: { _method: 'PUT' } }) }}" method="POST" data-auto-enviar>
+                    {{ csrfField() }}
+                    @!stepper({ valor: item.quantidade, max: Math.min(99, v.estoque), rotulo: v.produto.nome })
+                    <noscript><button class="btn btn-ghost btn-sm mt-2" type="submit">Atualizar</button></noscript>
+                  </form>
+                  <p class="w-24 text-right text-lg font-bold">{{ brl(item.subtotal) }}</p>
+                  <form action="{{ route('carrinho.destroy', { id: v.id }, { qs: { _method: 'DELETE' } }) }}" method="POST">
+                    {{ csrfField() }}
+                    <button type="submit" class="grid h-10 w-10 place-items-center rounded-full text-marinho-500 hover:bg-erro-100 hover:text-erro" aria-label="Remover {{ v.produto.nome }}">{{{ icone('i-trash') }}}</button>
+                  </form>
+                </div>
+              </div>
+            </li>
+          @end
+        </ul>
+
+        <aside class="card card-selo bg-azul-50 p-5 sm:p-6 lg:sticky lg:top-44" aria-labelledby="resumo-titulo">
+          <h2 id="resumo-titulo" class="text-xl">Resumo do pedido</h2>
+          <dl class="mt-4 space-y-2 text-base">
+            <div class="flex justify-between"><dt class="text-marinho-500">Subtotal</dt><dd class="font-semibold">{{ brl(carrinho.subtotal) }}</dd></div>
+            <div class="flex justify-between gap-4"><dt class="text-marinho-500">Entrega</dt><dd class="text-right font-semibold">{{ frete === 0 ? 'Grátis' : `${brl(frete)} ou retire grátis` }}</dd></div>
+            <div class="flex items-baseline justify-between border-t-2 border-marinho pt-3 text-xl"><dt class="font-bold">Total</dt><dd class="font-bold">{{ brl(carrinho.subtotal + frete) }}</dd></div>
+          </dl>
+          @if(faltaParaFreteGratis > 0)
+            <p class="alerta alerta-info mt-4 text-sm">{{{ icone('i-truck', 'h-5 w-5 shrink-0') }}} Faltam {{ brl(faltaParaFreteGratis) }} para a entrega grátis.</p>
+          @end
+          <div class="mt-5 space-y-3">
+            <a class="btn btn-accent btn-lg btn-block" href="{{ route('checkout.create') }}">Finalizar pedido</a>
+            <a href="{{ route('catalogo.index') }}" class="link-sutil block text-center text-sm">Continuar comprando</a>
+          </div>
+        </aside>
+      </div>
+    @end
+  </div>
+@end

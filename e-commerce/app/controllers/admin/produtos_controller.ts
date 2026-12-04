@@ -1,0 +1,222 @@
+import type { HttpContext } from '@adonisjs/core/http'
+import { semPagina, semVazios } from '#utils/formatacao'
+import type { Infer } from '@vinejs/vine/types'
+import { ProdutoService, type DadosProduto } from '#services/produto_service'
+import { OPCOES_UPLOAD_IMAGEM } from '#services/imagem_service'
+import { produtoValidator, filtrosAdminProdutosValidator } from '#validators/produto'
+import type Produto from '#models/produto'
+
+type Formulario = Infer<typeof produtoValidator>
+
+export default class AdminProdutosController {
+  private produtos = new ProdutoService()
+
+  async index({ request, view }: HttpContext) {
+    const filtros = await filtrosAdminProdutosValidator
+      .validate(semVazios(request.qs()))
+      .catch(() => ({}) as Record<string, undefined>)
+    const [produtos, estatisticas, categorias] = await Promise.all([
+      this.produtos.listarAdmin({
+        q: filtros.q ?? undefined,
+        categoria: filtros.categoria ?? undefined,
+        situacao: filtros.situacao ?? undefined,
+        pagina: filtros.page,
+      }),
+      this.produtos.estatisticasAdmin(),
+      this.produtos.categorias(),
+    ])
+    produtos.baseUrl('/admin/produtos').queryString(semPagina(request.qs()))
+
+    return view.render('pages/admin/produtos', { produtos, estatisticas, categorias, filtros })
+  }
+
+  async create(ctx: HttpContext) {
+    return this.formulario(ctx, null)
+  }
+
+  async edit(ctx: HttpContext) {
+    const produto = await this.produtos.buscarParaEdicao(ctx.params.id)
+    if (!produto) return ctx.response.redirect().toRoute('admin.produtos.index')
+    return this.formulario(ctx, produto)
+  }
+
+  private async formulario({ view, session }: HttpContext, produto: Produto | null) {
+    const categorias = await this.produtos.categorias()
+
+    // Depois de um erro de validação, o editor volta com o que foi digitado
+    const antigo = session.flashMessages.get('variacoes') as any[] | undefined
+    const opcoesAntigas = session.flashMessages.get('opcoes') as (string | null)[] | undefined
+    const opcoes = opcoesAntigas
+      ? opcoesAntigas.filter((o): o is string => !!o)
+      : (produto?.opcoes ?? [])
+
+    const variacoes = antigo
+      ? antigo.map((v) => ({
+          id: v.id ?? '',
+          sku: v.sku ?? '',
+          valores: v.valores ?? [],
+          preco: v.preco ?? '',
+          precoCartao: v.preco_cartao ?? '',
+          precoAntigo: v.preco_antigo ?? '',
+          estoque: v.estoque ?? 0,
+          ativo: !!v.ativo,
+        }))
+      : (produto?.variacoes ?? []).map((v) => ({
+          id: v.id,
+          sku: v.sku ?? '',
+          atributos: v.atributos,
+          preco: v.preco,
+          precoCartao: v.precoCartao ?? '',
+          precoAntigo: v.precoAntigo ?? '',
+          estoque: v.estoque,
+          ativo: v.ativo,
+          imagemUrl: v.imagemUrl,
+        }))
+
+    const detalhes = Object.entries(produto?.detalhes ?? {}).map(([nome, valor]) => ({
+      nome,
+      valor,
+    }))
+
+    return view.render('pages/admin/produto_form', {
+      produto,
+      categorias,
+      opcoes,
+      detalhes,
+      editor: { opcoes, variacoes },
+    })
+  }
+
+  async store(ctx: HttpContext) {
+    const dados = await this.lerFormulario(ctx)
+    if (!dados) return ctx.response.redirect().back()
+
+    const produto = await this.salvar(ctx, null, dados)
+    if (!produto) return ctx.response.redirect().back()
+    ctx.session.flash('sucesso', `${produto.nome} cadastrado.`)
+    return ctx.response.redirect().toRoute('admin.produtos.edit', { id: produto.id })
+  }
+
+  async update(ctx: HttpContext) {
+    const produto = await this.produtos.buscarParaEdicao(ctx.params.id)
+    if (!produto) return ctx.response.redirect().toRoute('admin.produtos.index')
+
+    const dados = await this.lerFormulario(ctx)
+    if (!dados) return ctx.response.redirect().back()
+
+    if (!(await this.salvar(ctx, produto, dados))) return ctx.response.redirect().back()
+    ctx.session.flash('sucesso', 'Alterações salvas.')
+    return ctx.response.redirect().toRoute('admin.produtos.edit', { id: produto.id })
+  }
+
+  /** Traduz erros do banco (código repetido, categoria inexistente) em mensagem */
+  private async salvar({ session }: HttpContext, produto: Produto | null, dados: DadosProduto) {
+    try {
+      return await this.produtos.salvar(produto, dados)
+    } catch (error: any) {
+      const mensagens: Record<string, string> = {
+        '23505': 'Já existe uma variação com um desses códigos (SKU).',
+        '23503': 'Categoria inválida.',
+      }
+      if (!mensagens[error?.code]) throw error
+      session.flashAll()
+      session.flash('erro', mensagens[error.code])
+      return null
+    }
+  }
+
+  async destroy({ params, session, response }: HttpContext) {
+    const produto = await this.produtos.buscarParaEdicao(params.id)
+    if (!produto) return response.redirect().toRoute('admin.produtos.index')
+
+    const resultado = await this.produtos.excluir(produto)
+    session.flash(
+      resultado === 'excluido' ? 'sucesso' : 'aviso',
+      resultado === 'excluido'
+        ? `${produto.nome} excluído.`
+        : `${produto.nome} já tem pedidos, então foi apenas escondido da loja.`
+    )
+    return response.redirect().toRoute('admin.produtos.index')
+  }
+
+  /**
+   * Valida o formulário e converte para o formato do service.
+   * Retorna null (com mensagem na sessão) se algo estiver inconsistente.
+   */
+  private async lerFormulario({ request, session }: HttpContext): Promise<DadosProduto | null> {
+    const form: Formulario = await request.validateUsing(produtoValidator)
+    const opcoes = (form.opcoes ?? []).filter((o): o is string => !!o)
+
+    const falhar = (mensagem: string) => {
+      session.flashAll()
+      session.flash('erro', mensagem)
+      return null
+    }
+
+    if (new Set(opcoes.map((o) => o.toLowerCase())).size !== opcoes.length) {
+      return falhar('Os nomes das opções não podem se repetir.')
+    }
+
+    const imagem = request.file('imagem', OPCOES_UPLOAD_IMAGEM)
+    if (imagem && !imagem.isValid)
+      return falhar('Foto do produto inválida (JPG, PNG ou WEBP até 4 MB).')
+
+    const combinacoes = new Set<string>()
+    const variacoes: DadosProduto['variacoes'] = []
+
+    for (const [i, v] of form.variacoes.entries()) {
+      const atributos: Record<string, string> = {}
+      for (const [k, opcao] of opcoes.entries()) {
+        const valor = v.valores?.[k]
+        if (!valor) return falhar(`Preencha "${opcao}" na variação ${i + 1}.`)
+        atributos[opcao] = valor
+      }
+
+      const chave = JSON.stringify(atributos).toLowerCase()
+      if (combinacoes.has(chave)) {
+        return falhar(`A variação ${i + 1} repete uma combinação que já existe.`)
+      }
+      combinacoes.add(chave)
+
+      if (v.preco <= 0) return falhar(`O preço da variação ${i + 1} precisa ser maior que zero.`)
+
+      const foto = request.file(`variacoes.${i}.imagem`, OPCOES_UPLOAD_IMAGEM)
+      if (foto && !foto.isValid) return falhar(`Foto da variação ${i + 1} inválida.`)
+
+      variacoes.push({
+        id: v.id ?? null,
+        sku: v.sku ?? null,
+        atributos,
+        preco: v.preco,
+        precoCartao: v.preco_cartao ?? null,
+        precoAntigo: v.preco_antigo ?? null,
+        estoque: v.estoque,
+        ativo: v.ativo ?? false,
+        imagem: foto,
+      })
+    }
+
+    if (!opcoes.length && variacoes.length > 1) {
+      return falhar('Para ter mais de uma variação, dê um nome à opção (ex.: Tamanho, Cor, Peso).')
+    }
+
+    const detalhes: Record<string, string> = {}
+    for (const d of form.detalhes ?? []) {
+      if (d.nome && d.valor) detalhes[d.nome] = d.valor
+    }
+
+    return {
+      nome: form.nome,
+      marca: form.marca ?? null,
+      categoriaId: form.categoriaId ?? null,
+      pet: form.pet ?? null,
+      descricao: form.descricao ?? null,
+      opcoes,
+      detalhes,
+      ativo: form.ativo ?? false,
+      destaque: form.destaque ?? false,
+      imagem,
+      variacoes,
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{{-- Mensagens da sessão viram toasts (resources/js/toast.js) --}}
+@each(tipo in ['sucesso', 'erro', 'aviso', 'info'])
+  @if(flashMessages?.has(tipo))
+    <template data-flash="{{ tipo }}">{{ flashMessages.get(tipo) }}</template>
+  @end
+@end
+@if(flashMessages?.has('inputErrorsBag') && !flashMessages.has('erro'))
+  <template data-flash="erro">Confira os campos destacados.</template>
+@end

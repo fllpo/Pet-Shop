@@ -1,192 +1,217 @@
+import db from '@adonisjs/lucid/services/db'
 import Pedido from '#models/pedido'
-import Usuario from '#models/usuario'
 import PedidoItem from '#models/pedido_item'
-import Produto from '#models/produto'
-//import { CarrinhoService, type ItemCarrinho } from './carrinho_service.js'
-import { type ItemCarrinho } from './carrinho_service.js'
+import ProdutoVariacao from '#models/produto_variacao'
+import loja from '#config/loja'
+import {
+  STATUS_PEDIDO_SLUGS,
+  type FormaPagamento,
+  type StatusPedido,
+  type TipoEntrega,
+} from '#constants/catalogo'
+import type { DadosEndereco } from '#services/endereco_service'
+
+export class ErroPedido extends Error {}
+
+export type DadosCheckout = {
+  tipoEntrega: TipoEntrega
+  formaPagamento: FormaPagamento
+  endereco?: DadosEndereco | null
+  observacoes?: string | null
+}
+
+export type ItemPedidoEntrada = { variacaoId: string; quantidade: number }
+
+export type FiltrosPedidosAdmin = {
+  status?: StatusPedido
+  q?: string
+  pagina?: number
+}
+
+/** Transições que devolvem os produtos ao estoque */
+const STATUS_QUE_DEVOLVEM_ESTOQUE: StatusPedido[] = ['cancelado']
 
 export class PedidoService {
-  //private carrinhoService = new CarrinhoService()
-
-  async calcularFrete(preco: number) {
-    if (preco < 30) {
-      return { valor: 15 }
-    } else return { valor: 0 }
+  /** Entrega grátis acima do valor configurado; retirada nunca paga */
+  calcularFrete(subtotal: number, tipoEntrega: TipoEntrega) {
+    if (tipoEntrega === 'retirada') return 0
+    return subtotal >= loja.freteGratisAPartirDe ? 0 : loja.taxaEntrega
   }
 
-  // Criar pedido a partir do carrinho
-  async criarPedido(
-    usuarioId: string,
-    carrinho: ItemCarrinho[],
-    enderecoEntrega: {
-      cep: string
-      logradouro: string
-      numero: string
-      bairro: string
-      cidade: string
-      estado: string
-      complemento?: string
-    },
-    observacoes?: string
-  ) {
-    if (carrinho.length === 0) {
-      throw new Error('Carrinho vazio')
+  /**
+   * Cria o pedido numa transação: trava as variações (FOR UPDATE), confere
+   * estoque, grava os itens com preço do banco e baixa o estoque.
+   */
+  async criar(usuarioId: string, itens: ItemPedidoEntrada[], dados: DadosCheckout) {
+    if (!itens.length) throw new ErroPedido('Seu carrinho está vazio.')
+    if (dados.tipoEntrega === 'domicilio' && !dados.endereco) {
+      throw new ErroPedido('Informe o endereço de entrega.')
     }
 
-    //const subtotal = this.carrinhoService.calcularTotal(carrinho)
-    //const freteInfo = await this.calcularFrete(subtotal)
-    //const valorFrete = freteInfo?.valor || 0
-    //const total = subtotal + valorFrete
+    return db.transaction(async (trx) => {
+      const ids = itens.map((i) => i.variacaoId)
+      const variacoes = await ProdutoVariacao.query({ client: trx })
+        .whereIn('id', ids)
+        .forUpdate()
+        .preload('produto')
+      const porId = new Map(variacoes.map((v) => [v.id, v]))
 
-    const produtosIds = carrinho.map((item) => item.produto_id)
-    const produtos = await Produto.query().whereIn('id', produtosIds)
-    const produtosMap = new Map(produtos.map((p) => [p.id, p]))
+      let subtotal = 0
+      const linhas: Partial<PedidoItem>[] = []
 
-    const itensParaCriar: {
-      produtoId: string
-      produtoMarca: string
-      precoUnitario: number
-      produtoPeso: number
-      produtoTipo: string | undefined
-      produtoImagem: string | undefined
-      quantidade: number
-      subtotal: number
-    }[] = []
+      for (const item of itens) {
+        const variacao = porId.get(item.variacaoId)
+        if (!variacao || !variacao.ativo || !variacao.produto?.ativo) {
+          throw new ErroPedido('Um dos produtos do carrinho não está mais disponível.')
+        }
+        if (!Number.isInteger(item.quantidade) || item.quantidade <= 0) {
+          throw new ErroPedido('Quantidade inválida no carrinho.')
+        }
+        if (variacao.estoque < item.quantidade) {
+          const nome = [variacao.produto.nome, variacao.descricao].filter(Boolean).join(' - ')
+          throw new ErroPedido(`Estoque insuficiente para ${nome}. Restam ${variacao.estoque}.`)
+        }
 
-    let subtotal = 0
+        const preco = dados.formaPagamento === 'cartao' ? variacao.precoNoCartao : variacao.preco
+        const totalItem = Math.round(preco * item.quantidade * 100) / 100
+        subtotal += totalItem
 
-    for (const item of carrinho) {
-      const produto = produtosMap.get(item.produto_id)
+        linhas.push({
+          produtoId: variacao.produtoId,
+          variacaoId: variacao.id,
+          produtoNome: variacao.produto.nome,
+          produtoMarca: variacao.produto.marca,
+          variacaoDescricao: variacao.descricao || null,
+          produtoImagem: variacao.imagem ?? variacao.produto.imagem,
+          precoUnitario: preco,
+          quantidade: item.quantidade,
+          subtotal: totalItem,
+        })
 
-      if (!produto) {
-        throw new Error(`Produto ${item.produto_id} não encontrado`)
+        variacao.estoque -= item.quantidade
+        await variacao.useTransaction(trx).save()
       }
 
-      if (produto.quantidade < item.quantidade) {
-        throw new Error(`Estoque insuficiente para ${produto.marca}`)
-      }
+      subtotal = Math.round(subtotal * 100) / 100
+      const frete = this.calcularFrete(subtotal, dados.tipoEntrega)
+      const endereco = dados.tipoEntrega === 'domicilio' ? dados.endereco! : null
 
-      const precoAtual = produto.preco_pix
-      const subtotalItem = precoAtual * item.quantidade
-      subtotal += subtotalItem
+      const pedido = await Pedido.create(
+        {
+          usuarioId,
+          subtotal,
+          frete,
+          total: subtotal + frete,
+          status: 'aguardando',
+          tipoEntrega: dados.tipoEntrega,
+          formaPagamento: dados.formaPagamento,
+          pago: false,
+          enderecoCep: endereco?.cep ?? null,
+          enderecoLogradouro: endereco?.logradouro ?? null,
+          enderecoNumero: endereco?.numero ?? null,
+          enderecoBairro: endereco?.bairro ?? null,
+          enderecoCidade: endereco?.cidade ?? null,
+          enderecoEstado: endereco?.estado ?? null,
+          enderecoComplemento: endereco?.complemento || null,
+          observacoes: dados.observacoes || null,
+        },
+        { client: trx }
+      )
 
-      itensParaCriar.push({
-        produtoId: produto.id,
-        produtoMarca: produto.marca,
-        precoUnitario: precoAtual,
-        produtoPeso: produto.peso_saco || 0,
-        produtoTipo: produto.tipo ?? undefined,
-        produtoImagem: produto.imagem ?? undefined,
-        quantidade: item.quantidade,
-        subtotal: subtotalItem,
+      await pedido.related('itens').createMany(linhas)
+      await pedido.refresh()
+      await pedido.load('itens')
+      return pedido
+    })
+  }
+
+  // ------------------------------------------------------------ cliente
+
+  async listarDoUsuario(usuarioId: string) {
+    return Pedido.query()
+      .where('usuario_id', usuarioId)
+      .preload('itens')
+      .orderBy('created_at', 'desc')
+  }
+
+  /** Pedido do próprio cliente (nunca de outro usuário) */
+  async buscarDoUsuario(id: string, usuarioId: string) {
+    return Pedido.query().where('id', id).where('usuario_id', usuarioId).preload('itens').first()
+  }
+
+  async cancelarPeloCliente(pedido: Pedido) {
+    if (!pedido.podeSerCancelado) {
+      throw new ErroPedido('Este pedido já está em andamento. Fale com a loja pelo WhatsApp.')
+    }
+    return this.atualizarStatus(pedido, 'cancelado')
+  }
+
+  // -------------------------------------------------------------- painel
+
+  async listarAdmin(filtros: FiltrosPedidosAdmin) {
+    const query = Pedido.query().preload('usuario').preload('itens').orderBy('created_at', 'desc')
+
+    if (filtros.status) query.where('status', filtros.status)
+    if (filtros.q) {
+      const termo = filtros.q.trim().replace(/^#/, '')
+      query.where((q) => {
+        if (/^\d+$/.test(termo)) q.where('numero', Number(termo))
+        q.orWhereHas('usuario', (u) =>
+          u.whereILike('nome', `%${termo}%`).orWhereILike('email', `%${termo}%`)
+        )
       })
     }
 
-    const freteInfo = await this.calcularFrete(subtotal)
-    const valorFrete = freteInfo?.valor || 0
-    const total = subtotal + valorFrete
+    return query.paginate(filtros.pagina ?? 1, 20)
+  }
 
-    // Criar pedido
-    const pedido = await Pedido.create({
-      usuarioId,
-      subtotal,
-      frete: valorFrete,
-      total,
-      status: 'pendente',
-      enderecoCep: enderecoEntrega.cep,
-      enderecoLogradouro: enderecoEntrega.logradouro,
-      enderecoNumero: enderecoEntrega.numero,
-      enderecoBairro: enderecoEntrega.bairro,
-      enderecoCidade: enderecoEntrega.cidade,
-      enderecoEstado: enderecoEntrega.estado,
-      enderecoComplemento: enderecoEntrega.complemento || null,
-      observacoes: observacoes || null,
+  async contagemPorStatus() {
+    const linhas = await db.from('pedidos').select('status').count('* as total').groupBy('status')
+    const contagem = Object.fromEntries(STATUS_PEDIDO_SLUGS.map((s) => [s, 0])) as Record<
+      StatusPedido,
+      number
+    >
+    for (const linha of linhas) contagem[linha.status as StatusPedido] = Number(linha.total)
+    return contagem
+  }
+
+  async buscarParaAdmin(id: string) {
+    return Pedido.query().where('id', id).preload('itens').preload('usuario').first()
+  }
+
+  /**
+   * Muda o status. Ao cancelar, devolve os itens ao estoque (uma única vez);
+   * confirmar marca como pago.
+   */
+  async atualizarStatus(pedido: Pedido, status: StatusPedido, observacaoInterna?: string | null) {
+    const anterior = pedido.status
+    if (anterior === 'cancelado' && status !== 'cancelado') {
+      throw new ErroPedido('Pedidos cancelados não podem ser reabertos.')
+    }
+
+    await db.transaction(async (trx) => {
+      pedido.useTransaction(trx)
+
+      if (STATUS_QUE_DEVOLVEM_ESTOQUE.includes(status) && anterior !== status) {
+        const itens = await PedidoItem.query({ client: trx }).where('pedido_id', pedido.id)
+        for (const item of itens) {
+          if (!item.variacaoId) continue
+          await ProdutoVariacao.query({ client: trx })
+            .where('id', item.variacaoId)
+            .increment('estoque', item.quantidade)
+        }
+      }
+
+      pedido.status = status
+      // Pix é confirmado antes da separação; cartão e loja são pagos na entrega/retirada
+      const confirmadoOuDepois = !['aguardando', 'cancelado'].includes(status)
+      if ((confirmadoOuDepois && pedido.formaPagamento === 'pix') || status === 'concluido') {
+        pedido.pago = true
+      }
+      if (observacaoInterna !== undefined) pedido.observacaoInterna = observacaoInterna || null
+      await pedido.save()
     })
 
-    // Criar itens do pedido
-    for (const item of itensParaCriar) {
-      await PedidoItem.create({
-        pedidoId: pedido.id,
-        produtoId: item.produtoId,
-        produtoMarca: item.produtoMarca,
-        precoUnitario: item.precoUnitario,
-        produtoPeso: item.produtoPeso,
-        produtoTipo: item.produtoTipo,
-        produtoImagem: item.produtoImagem,
-        quantidade: item.quantidade,
-        subtotal: item.subtotal,
-      })
-    }
-
-    return pedido
-  }
-
-  // Listar pedidos do usuário
-  async listarPorUsuario(usuarioId: string) {
-    return await Pedido.query()
-      .where('usuarioId', usuarioId)
-      .preload('itens')
-      .orderBy('createdAt', 'desc')
-  }
-
-  // Listar todos os pedidos (admin) com nomes dos usuários
-  async listarTodos() {
-    const pedidos = await Pedido.query().preload('itens').orderBy('createdAt', 'desc')
-
-    // Buscar nomes dos usuários em uma única query
-    const usuarioIds = [...new Set(pedidos.map((p) => p.usuarioId))]
-    const usuarios = await Usuario.query().whereIn('id', usuarioIds).select('id', 'nome')
-    const usuariosMap = new Map(usuarios.map((u) => [u.id, u.nome]))
-
-    // Adicionar nome do usuário a cada pedido
-    for (const pedido of pedidos) {
-      ;(pedido as any).nomeUsuario = usuariosMap.get(pedido.usuarioId) || 'Usuário não encontrado'
-    }
-
-    return pedidos
-  }
-
-  // Buscar pedido por ID
-  async buscarPorId(id: string) {
-    return await Pedido.query().where('id', id).preload('itens').first()
-  }
-
-  // Atualizar status do pedido (admin)
-  async atualizarStatus(
-    id: string,
-    novoStatus: 'pendente' | 'em_separacao' | 'em_transito' | 'entregue' | 'cancelado'
-  ) {
-    const pedido = await Pedido.find(id)
-
-    if (!pedido) {
-      throw new Error('Pedido não encontrado')
-    }
-
-    pedido.status = novoStatus
-    await pedido.save()
-
-    return pedido
-  }
-
-  // Cancelar pedido
-  async cancelar(id: string, usuarioId: string) {
-    const pedido = await Pedido.find(id)
-
-    if (!pedido) {
-      throw new Error('Pedido não encontrado')
-    }
-
-    if (pedido.usuarioId !== usuarioId) {
-      throw new Error('Você não tem permissão para cancelar este pedido')
-    }
-
-    if (pedido.status === 'entregue') {
-      throw new Error('Não é possível cancelar um pedido já entregue')
-    }
-
-    pedido.status = 'cancelado'
-    await pedido.save()
-
-    return pedido
+    return { pedido, mudou: anterior !== status }
   }
 }

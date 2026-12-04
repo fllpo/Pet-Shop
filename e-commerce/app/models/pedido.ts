@@ -1,50 +1,79 @@
 import { DateTime } from 'luxon'
-import { BaseModel, column, hasMany } from '@adonisjs/lucid/orm'
-import type { HasMany } from '@adonisjs/lucid/types/relations'
-import PedidoItem from './pedido_item.js'
+import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
+import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
+import PedidoItem from '#models/pedido_item'
+import Usuario from '#models/usuario'
+import {
+  FORMAS_PAGAMENTO,
+  STATUS_PEDIDO,
+  TIPOS_ENTREGA,
+  type FormaPagamento,
+  type StatusPedido,
+  type TipoEntrega,
+} from '#constants/catalogo'
+
+const numero = { consume: (v: string | number) => Number(v) }
 
 export default class Pedido extends BaseModel {
   @column({ isPrimary: true })
   declare id: string
 
+  /** Número amigável mostrado ao cliente (#1001) */
+  @column()
+  declare numero: number
+
   @column()
   declare usuarioId: string
 
-  @column()
+  @column(numero)
   declare subtotal: number
 
-  @column()
+  @column(numero)
   declare frete: number
 
-  @column()
+  @column(numero)
   declare total: number
 
   @column()
-  declare status: 'pendente' | 'em_separacao' | 'em_transito' | 'entregue' | 'cancelado'
+  declare status: StatusPedido
 
   @column()
-  declare enderecoCep: string
+  declare tipoEntrega: TipoEntrega
 
   @column()
-  declare enderecoLogradouro: string
+  declare formaPagamento: FormaPagamento
 
   @column()
-  declare enderecoNumero: string
+  declare pago: boolean
 
   @column()
-  declare enderecoBairro: string
+  declare enderecoCep: string | null
 
   @column()
-  declare enderecoCidade: string
+  declare enderecoLogradouro: string | null
 
   @column()
-  declare enderecoEstado: string
+  declare enderecoNumero: string | null
+
+  @column()
+  declare enderecoBairro: string | null
+
+  @column()
+  declare enderecoCidade: string | null
+
+  @column()
+  declare enderecoEstado: string | null
 
   @column()
   declare enderecoComplemento: string | null
 
+  /** Observação do cliente */
   @column()
   declare observacoes: string | null
+
+  /** Nota da equipe, visível só no painel */
+  @column()
+  declare observacaoInterna: string | null
 
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
@@ -54,4 +83,37 @@ export default class Pedido extends BaseModel {
 
   @hasMany(() => PedidoItem)
   declare itens: HasMany<typeof PedidoItem>
+
+  @belongsTo(() => Usuario)
+  declare usuario: BelongsTo<typeof Usuario>
+
+  get statusNome() {
+    return STATUS_PEDIDO[this.status]?.nome ?? this.status
+  }
+
+  get statusIcone() {
+    return STATUS_PEDIDO[this.status]?.icone ?? 'i-info'
+  }
+
+  get entregaNome() {
+    return TIPOS_ENTREGA[this.tipoEntrega]?.nome ?? this.tipoEntrega
+  }
+
+  get pagamentoNome() {
+    return FORMAS_PAGAMENTO[this.formaPagamento]?.nome ?? this.formaPagamento
+  }
+
+  get enderecoCompleto() {
+    if (this.tipoEntrega !== 'domicilio' || !this.enderecoLogradouro) return null
+    const complemento = this.enderecoComplemento ? `, ${this.enderecoComplemento}` : ''
+    return `${this.enderecoLogradouro}, ${this.enderecoNumero}${complemento} - ${this.enderecoBairro}, ${this.enderecoCidade}/${this.enderecoEstado}. CEP ${this.enderecoCep}`
+  }
+
+  get totalItens() {
+    return (this.itens ?? []).reduce((total, item) => total + item.quantidade, 0)
+  }
+
+  get podeSerCancelado() {
+    return ['aguardando', 'confirmado'].includes(this.status)
+  }
 }

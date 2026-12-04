@@ -1,0 +1,54 @@
+@layout.loja({ titulo: `Pedido #${pedido.numero}` })
+  <div class="container-loja py-8">
+    @!breadcrumb({ itens: [{ nome: 'Meus pedidos', url: route('conta.pedidos.index') }, { nome: `Pedido #${pedido.numero}` }] })
+    <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl">Pedido #{{ pedido.numero }}</h1>
+        <p class="mt-1 text-marinho-500">Feito em {{ dataCurta(pedido.createdAt) }}</p>
+      </div>
+      @!status({ status: pedido.status })
+    </div>
+
+    <div class="card mt-6 p-5 sm:p-6">
+      @!pedido.etapas({ pedido })
+    </div>
+
+    <div class="mt-6 grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <section class="card p-5 sm:p-6">
+        <h2 class="text-xl">Itens</h2>
+        @!pedido.itens({ pedido })
+      </section>
+      <div class="space-y-6">
+        <section class="card p-5">
+          <h2 class="text-lg">{{ pedido.entregaNome }}</h2>
+          <p class="mt-2 text-sm text-marinho-500">{{ pedido.enderecoCompleto || `${loja.endereco} ${loja.horario}` }}</p>
+        </section>
+        <section class="card p-5">
+          <h2 class="text-lg">Pagamento</h2>
+          <p class="mt-2 text-sm"><span class="font-semibold">{{ pedido.pagamentoNome }}</span> · <span class="{{ pedido.pago ? 'text-sucesso' : 'text-marinho-500' }}">{{ pedido.pago ? 'Pago' : 'Aguardando pagamento' }}</span></p>
+        </section>
+        @if(pedido.observacoes)
+          <section class="card p-5">
+            <h2 class="text-lg">Suas observações</h2>
+            <p class="mt-2 whitespace-pre-line text-sm text-marinho-500">{{ pedido.observacoes }}</p>
+          </section>
+        @end
+        <a class="btn btn-ghost btn-block" href="{{ linkWhatsapp(loja.whatsapp, `Olá! Tenho uma dúvida sobre o pedido #${pedido.numero}.`) }}">{{{ icone('i-chat') }}} Falar com a loja</a>
+        @if(pedido.podeSerCancelado)
+          <button type="button" class="btn btn-perigo btn-block" data-abrir="dialogo-cancelar">Cancelar pedido</button>
+          <dialog id="dialogo-cancelar" class="dialogo" aria-labelledby="cancelar-titulo">
+            <form action="{{ route('conta.pedidos.cancelar', { id: pedido.id }) }}" method="POST" class="space-y-4">
+              {{ csrfField() }}
+              <h2 id="cancelar-titulo" class="text-xl">Cancelar o pedido #{{ pedido.numero }}?</h2>
+              <p class="text-marinho-500">Os produtos voltam para o estoque da loja. Essa ação não pode ser desfeita.</p>
+              <div class="flex justify-end gap-3">
+                <button type="button" class="btn btn-ghost" data-fechar>Voltar</button>
+                <button type="submit" class="btn btn-perigo">Cancelar pedido</button>
+              </div>
+            </form>
+          </dialog>
+        @end
+      </div>
+    </div>
+  </div>
+@end

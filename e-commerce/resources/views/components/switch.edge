@@ -1,0 +1,13 @@
+<label class="flex cursor-pointer items-start justify-between gap-4">
+  <span>
+    <span class="block font-semibold">{{ rotulo }}</span>
+    @if(texto)
+      <span class="block text-sm text-marinho-500">{{ texto }}</span>
+    @end
+  </span>
+  <span class="relative mt-0.5 shrink-0">
+    <input type="checkbox" name="{{ nome }}" value="{{ valor ?? 1 }}" class="peer sr-only" role="switch" {{ marcado ? 'checked' : '' }}>
+    <span class="block h-7 w-12 rounded-full border-2 border-marinho bg-marinho-200 transition peer-checked:bg-sucesso peer-focus-visible:outline peer-focus-visible:outline-[3px] peer-focus-visible:outline-offset-2 peer-focus-visible:outline-laranja"></span>
+    <span class="pointer-events-none absolute left-1 top-1 h-5 w-5 rounded-full border-2 border-marinho bg-white transition peer-checked:translate-x-5"></span>
+  </span>
+</label>

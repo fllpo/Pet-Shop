@@ -1,0 +1,137 @@
+@layout.loja({ titulo: produto.nome, descricao: produto.descricao ? produto.descricao.slice(0, 155) : null })
+  @let(v = selecionada)
+  @let(fotos = [produto.imagemUrl, ...produto.variacoesAtivas.map((x) => x.imagemUrl).filter(Boolean)].filter((u, i, a) => a.indexOf(u) === i))
+  <div class="container-loja py-8">
+    @!breadcrumb({ itens: [
+      { nome: 'Início', url: route('home') },
+      ...(produto.categoria ? [{ nome: produto.categoria.nome, url: route('catalogo.categoria', { slug: produto.categoria.slug }) }] : []),
+      { nome: produto.nome },
+    ] })
+
+    <div class="mt-6 grid gap-10 lg:grid-cols-[1.05fr_0.95fr]" data-seletor-variacoes>
+      <script type="application/json" data-variacoes-json>{{{ json(dadosVariacoes) }}}</script>
+
+      <div>
+        <div class="card relative grid aspect-square place-items-center overflow-hidden bg-azul-50 p-8">
+          <span class="absolute inset-10 rounded-blob bg-azul-100"></span>
+          <img src="{{ (v && v.imagemUrl) || produto.imagemUrl }}" alt="{{ produto.nome }}" width="600" height="600" class="relative h-full w-full object-contain" data-foto-principal>
+        </div>
+        @if(fotos.length > 1)
+          <ul class="mt-4 grid grid-cols-4 gap-3" aria-label="Outras fotos">
+            @each((foto, i) in fotos)
+              <li>
+                <button type="button" data-foto="{{ foto }}" class="grid aspect-square w-full place-items-center rounded-[16px] border-2 bg-white p-2 {{ i === 0 ? 'border-marinho shadow-selo-sm' : 'border-marinho-200 hover:border-marinho' }}" aria-label="Ver foto {{ i + 1 }}" {{ i === 0 ? 'aria-current=true' : '' }}>
+                  <img src="{{ foto }}" alt="" class="h-full w-full object-contain">
+                </button>
+              </li>
+            @end
+          </ul>
+        @end
+      </div>
+
+      <div>
+        <div class="flex flex-wrap items-center gap-2">
+          @if(v && v.descontoPercentual)
+            <span class="badge badge-laranja">-{{ v.descontoPercentual }}%</span>
+          @end
+          @if(v)
+            <span data-estoque class="badge {{ v.estoque <= 0 ? 'badge-erro' : (v.estoque <= 5 ? 'badge-aviso' : 'badge-sucesso') }}">{{{ icone('i-check', 'h-3.5 w-3.5') }}}<span>{{ v.estoque <= 0 ? ' Esgotado' : (v.estoque <= 5 ? ` Últimas ${v.estoque} unidades` : ' Em estoque') }}</span></span>
+          @end
+        </div>
+        <h1 class="mt-3 text-3xl sm:text-4xl">{{ produto.nome }}</h1>
+        <p class="mt-1 text-marinho-500" data-sku>{{ v && v.sku ? `Código ${v.sku}` : '' }}</p>
+
+        @if(v)
+          <div class="preco preco-lg mt-6">
+            <span class="preco-tag" data-preco>{{ brl(v.preco) }}</span>
+            <s class="preco-antigo" data-preco-antigo {{ v.descontoPercentual ? '' : 'hidden' }}><span class="sr-only">Preço anterior</span> <span data-valor>{{ brl(v.precoAntigo) }}</span></s>
+            <p class="preco-parcelas" data-parcelas>{{ loja.parcelas > 1 ? `ou ${loja.parcelas}x de ${brl(v.precoNoCartao / loja.parcelas)} no cartão` : `${brl(v.precoNoCartao)} no cartão` }}</p>
+          </div>
+          <p class="mt-1 text-sm text-marinho-500">Preço à vista no Pix ou na loja.</p>
+
+          <form action="{{ route('carrinho.store') }}" method="POST" class="mt-8 space-y-6">
+            {{ csrfField() }}
+            <input type="hidden" name="variacaoId" value="{{ v.id }}" data-variacao-id>
+
+            @each(opcao in valoresPorOpcao)
+              <fieldset>
+                <legend class="label">{{ opcao.nome }}</legend>
+                <div class="flex flex-wrap gap-2">
+                  @each(valor in opcao.valores)
+                    <button class="chip" type="button" data-opcao="{{ opcao.nome }}" data-valor="{{ valor }}" aria-pressed="{{ v.atributos[opcao.nome] === valor ? 'true' : 'false' }}">{{ valor }}</button>
+                  @end
+                </div>
+              </fieldset>
+            @end
+
+            @if(valoresPorOpcao.length)
+              <noscript>
+                <label for="variacao-sem-js" class="label">Opção</label>
+                <select id="variacao-sem-js" name="variacaoId" class="input">
+                  @each(item in produto.variacoesAtivas)
+                    <option value="{{ item.id }}" {{ item.id === v.id ? 'selected' : '' }}>{{ item.descricao }} · {{ brl(item.preco) }}</option>
+                  @end
+                </select>
+              </noscript>
+            @end
+
+            <div class="flex flex-wrap items-center gap-3">
+              @!stepper({ max: Math.max(1, Math.min(99, v.estoque)), rotulo: produto.nome })
+              <button class="btn btn-accent btn-lg flex-1" type="submit" data-adicionar {{ v.estoque <= 0 ? 'disabled' : '' }}>
+                {{{ icone('i-cart') }}}
+                <span data-rotulo>{{ v.estoque > 0 ? 'Adicionar ao carrinho' : 'Esgotado' }}</span>
+              </button>
+            </div>
+            <a class="btn btn-ghost btn-block" href="{{ linkWhatsapp(loja.whatsapp, `Olá! Tenho interesse em: ${produto.nome}`) }}">{{{ icone('i-chat') }}} Pedir pelo WhatsApp</a>
+          </form>
+        @end
+
+        <div class="card mt-8 space-y-3 p-5">
+          <h2 class="text-lg">Entrega e retirada</h2>
+          <ul class="space-y-2 text-sm text-marinho-500">
+            <li class="flex gap-2">{{{ icone('i-store', 'mt-0.5 h-4 w-4 shrink-0 text-azul') }}} Retire na loja sem custo. {{ loja.horario }}</li>
+            <li class="flex gap-2">{{{ icone('i-truck', 'mt-0.5 h-4 w-4 shrink-0 text-azul') }}} Receba em casa: grátis acima de {{ brl(loja.freteGratisAPartirDe) }}, senão {{ brl(loja.taxaEntrega) }}.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="mt-14 grid gap-10 lg:grid-cols-[1.05fr_0.95fr]">
+      <section>
+        <h2 class="text-2xl">Sobre o produto</h2>
+        <p class="mt-3 max-w-[62ch] whitespace-pre-line text-marinho-500">{{ produto.descricao || 'Fale com a gente pelo WhatsApp para saber mais sobre este produto.' }}</p>
+      </section>
+      <section>
+        <h2 class="text-2xl">Informações</h2>
+        <dl class="mt-3 divide-y-2 divide-marinho-100 rounded-[16px] border-2 border-marinho-200 text-sm">
+          @if(produto.marca)
+            <div class="flex justify-between gap-4 px-4 py-3"><dt class="text-marinho-500">Marca</dt><dd class="text-right font-semibold">{{ produto.marca }}</dd></div>
+          @end
+          @if(produto.petNome)
+            <div class="flex justify-between gap-4 px-4 py-3"><dt class="text-marinho-500">Indicado para</dt><dd class="text-right font-semibold">{{ produto.petNome }}</dd></div>
+          @end
+          @if(produto.categoria)
+            <div class="flex justify-between gap-4 px-4 py-3"><dt class="text-marinho-500">Categoria</dt><dd class="text-right font-semibold">{{ produto.categoria.nome }}</dd></div>
+          @end
+          @each((valor, nome) in produto.detalhes)
+            <div class="flex justify-between gap-4 px-4 py-3"><dt class="text-marinho-500">{{ nome }}</dt><dd class="text-right font-semibold">{{ valor }}</dd></div>
+          @end
+          @each(opcao in valoresPorOpcao)
+            <div class="flex justify-between gap-4 px-4 py-3"><dt class="text-marinho-500">{{ opcao.nome }}</dt><dd class="text-right font-semibold">{{ opcao.valores.join(', ') }}</dd></div>
+          @end
+        </dl>
+      </section>
+    </div>
+
+    @if(relacionados.length)
+      <section class="mt-16">
+        @!tituloSecao({ titulo: 'Você também pode gostar', link: route('catalogo.index') })
+        <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
+          @each((item, indice) in relacionados)
+            @!produto.card({ produto: item, indice })
+          @end
+        </div>
+      </section>
+    @end
+  </div>
+@end

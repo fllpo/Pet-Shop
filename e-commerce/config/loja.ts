@@ -1,0 +1,25 @@
+import env from '#start/env'
+
+/**
+ * Dados da loja exibidos no site e nos e-mails.
+ * Preencha as variáveis LOJA_* no .env para trocar os valores de exemplo.
+ */
+const whatsapp = env.get('LOJA_WHATSAPP', '5521987461163')
+
+const loja = {
+  nome: 'Lipe Show',
+  descricao: 'Ração, petiscos, higiene e acessórios para o seu pet.',
+  whatsapp,
+  whatsappFormatado: env.get('LOJA_WHATSAPP_FORMATADO', '(21) 98746-1163'),
+  whatsappLink: `https://wa.me/${whatsapp}`,
+  endereco: env.get('LOJA_ENDERECO', 'Av. Vereador Antonio Cunha, 1077, Cacuia. Nova Iguaçu, RJ.'),
+  horario: 'Seg a sáb, 09h às 19h. Dom, 09h às 13h.',
+  emailRemetente: env.get('LOJA_EMAIL', 'contato.fellipeoliveira@gmail.com'),
+  /** Máximo de parcelas sem juros no cartão */
+  parcelas: 0,
+  /** Compras abaixo deste valor pagam a taxa de entrega */
+  freteGratisAPartirDe: 30,
+  taxaEntrega: 10,
+}
+
+export default loja

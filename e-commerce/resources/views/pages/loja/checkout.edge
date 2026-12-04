@@ -1,0 +1,86 @@
+@layout.loja({ titulo: 'Finalizar pedido' })
+  @let(tipoEntrega = old('tipoEntrega') || (endereco ? 'domicilio' : 'retirada'))
+  @let(formaPagamento = old('formaPagamento') || 'pix')
+  @let(subtotalCartao = carrinho.itens.reduce((t, i) => t + i.variacao.precoNoCartao * i.quantidade, 0))
+  <div class="container-loja py-8" data-checkout>
+    <h1 class="text-3xl sm:text-4xl">Finalizar pedido</h1>
+
+    <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
+      <form action="{{ route('checkout.store') }}" method="POST" class="space-y-8" id="form-checkout">
+        {{ csrfField() }}
+        <section class="card space-y-4 p-5 sm:p-6">
+          <h2 class="text-xl">Seus dados</h2>
+          @!campo({ nome: 'nome', rotulo: 'Nome completo', valor: auth.user.nome, obrigatorio: true, autocomplete: 'name' })
+          <div class="grid gap-4 sm:grid-cols-2">
+            @!campo({ nome: 'telefone', rotulo: 'WhatsApp', tipo: 'tel', valor: auth.user.telefone, obrigatorio: true, autocomplete: 'tel', inputmode: 'tel', dica: 'Avisamos por aqui quando o pedido estiver pronto.' })
+            <div class="field">
+              <span class="label">E-mail</span>
+              <p class="input bg-marinho-100/40 text-marinho-500">{{ auth.user.email }}</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card space-y-4 p-5 sm:p-6">
+          <h2 class="text-xl">Entrega</h2>
+          <div class="grid gap-3 sm:grid-cols-2">
+            @!opcaoRadio({ nome: 'tipoEntrega', valor: 'retirada', marcado: tipoEntrega === 'retirada', iconeId: 'i-store', titulo: 'Retirar na loja', texto: loja.horario, extra: 'Grátis', obrigatorio: true })
+            @!opcaoRadio({ nome: 'tipoEntrega', valor: 'domicilio', marcado: tipoEntrega === 'domicilio', iconeId: 'i-truck', titulo: 'Receber em casa', texto: `Grátis acima de ${brl(freteGratisAPartirDe)}.`, extra: freteDomicilio === 0 ? 'Grátis' : brl(freteDomicilio) })
+          </div>
+          <div class="space-y-4" data-so-domicilio>
+            <div class="grid gap-4 sm:grid-cols-[160px_1fr]">
+              @!campo({ nome: 'endereco.cep', rotulo: 'CEP', valor: endereco?.cep, inputmode: 'numeric', autocomplete: 'postal-code', placeholder: '00000-000', maxlength: 9 })
+              @!campo({ nome: 'endereco.logradouro', rotulo: 'Rua', valor: endereco?.logradouro, autocomplete: 'address-line1' })
+            </div>
+            <div class="grid gap-4 sm:grid-cols-3">
+              @!campo({ nome: 'endereco.numero', rotulo: 'Número', valor: endereco?.numero })
+              @!campo({ nome: 'endereco.complemento', rotulo: 'Complemento', valor: endereco?.complemento, dica: 'Opcional' })
+              @!campo({ nome: 'endereco.bairro', rotulo: 'Bairro', valor: endereco?.bairro })
+            </div>
+            <div class="grid gap-4 sm:grid-cols-[1fr_100px]">
+              @!campo({ nome: 'endereco.cidade', rotulo: 'Cidade', valor: endereco?.cidade, autocomplete: 'address-level2' })
+              @!campo({ nome: 'endereco.estado', rotulo: 'UF', valor: endereco?.estado, maxlength: 2, autocomplete: 'address-level1' })
+            </div>
+          </div>
+        </section>
+
+        <section class="card space-y-4 p-5 sm:p-6">
+          <h2 class="text-xl">Pagamento</h2>
+          <div class="grid gap-3">
+            @each((forma, chave) in FORMAS_PAGAMENTO)
+              @!opcaoRadio({ nome: 'formaPagamento', valor: chave, marcado: formaPagamento === chave, iconeId: forma.icone, titulo: forma.nome, texto: forma.descricao, obrigatorio: true })
+            @end
+          </div>
+          @if(subtotalCartao > carrinho.subtotal)
+            <p class="hint">No cartão vale o preço de cartão de cada produto: subtotal de {{ brl(subtotalCartao) }}.</p>
+          @end
+        </section>
+
+        <section class="card space-y-4 p-5 sm:p-6">
+          @!campo({ nome: 'observacoes', rotulo: 'Observações', tipo: 'textarea', linhas: 3, maxlength: 500, placeholder: 'Ex.: deixar com o porteiro, troco para R$ 100...' })
+        </section>
+      </form>
+
+      <aside class="card card-selo bg-azul-50 p-5 sm:p-6 lg:sticky lg:top-44" aria-labelledby="resumo-titulo">
+        <h2 id="resumo-titulo" class="text-xl">Resumo do pedido</h2>
+        <ul class="mt-4 space-y-3 border-b-2 border-marinho-100 pb-4">
+          @each(item in carrinho.itens)
+            <li class="flex gap-3 text-sm">
+              <span class="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] border-2 border-marinho bg-white"><img src="{{ item.variacao.imagemUrl || item.variacao.produto.imagemUrl }}" alt="" class="h-10 w-10 object-contain"></span>
+              <span class="min-w-0 flex-1"><span class="block font-semibold">{{ item.quantidade }}x {{ item.variacao.produto.nome }}</span><span class="text-marinho-500">{{ item.variacao.descricao }}</span></span>
+              <span class="font-semibold">{{ brl(item.subtotal) }}</span>
+            </li>
+          @end
+        </ul>
+        <dl class="mt-4 space-y-2 text-base">
+          <div class="flex justify-between"><dt class="text-marinho-500">Subtotal</dt><dd class="font-semibold">{{ brl(carrinho.subtotal) }}</dd></div>
+          <div class="flex justify-between"><dt class="text-marinho-500">Entrega</dt><dd class="font-semibold"><span data-so-domicilio>{{ freteDomicilio === 0 ? 'Grátis' : brl(freteDomicilio) }}</span><span data-so-retirada>Grátis</span></dd></div>
+          <div class="flex items-baseline justify-between border-t-2 border-marinho pt-3 text-xl"><dt class="font-bold">Total</dt><dd class="font-bold"><span data-so-domicilio>{{ brl(carrinho.subtotal + freteDomicilio) }}</span><span data-so-retirada>{{ brl(carrinho.subtotal) }}</span></dd></div>
+        </dl>
+        <div class="mt-5 space-y-3">
+          <button class="btn btn-accent btn-lg btn-block" type="submit" form="form-checkout">Confirmar pedido</button>
+          <a href="{{ route('carrinho.index') }}" class="link-sutil block text-center text-sm">Voltar ao carrinho</a>
+        </div>
+      </aside>
+    </div>
+  </div>
+@end

@@ -1,0 +1,37 @@
+@layout.loja({ titulo: 'Meus pedidos' })
+  <div class="container-loja py-8">
+    <h1 class="text-3xl sm:text-4xl">Olá, {{ auth.user.primeiroNome }}</h1>
+    <div class="mt-5">
+      @!contaMenu({ ativo: 'pedidos' })
+    </div>
+
+    @if(!pedidos.length)
+      <div class="card mt-8 grid place-items-center gap-4 p-10 text-center">
+        <span class="grid h-24 w-24 place-items-center rounded-blob bg-azul-100">{{{ icone('i-box', 'h-10 w-10 text-azul') }}}</span>
+        <h2 class="text-2xl">Você ainda não fez pedidos</h2>
+        <a href="{{ route('catalogo.index') }}" class="btn btn-accent btn-lg">Ver produtos</a>
+      </div>
+    @else
+      <ul class="mt-8 grid gap-4">
+        @each(pedido in pedidos)
+          <li>
+            <a href="{{ route('conta.pedidos.show', { id: pedido.id }) }}" class="card flex flex-wrap items-center gap-4 p-5 transition hover:-translate-y-0.5 hover:shadow-selo">
+              <div class="flex -space-x-3">
+                @each(item in pedido.itens.slice(0, 3))
+                  <span class="grid h-14 w-14 place-items-center rounded-full border-2 border-marinho bg-azul-100"><img src="{{ item.imagemUrl }}" alt="" class="h-10 w-10 object-contain"></span>
+                @end
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="font-semibold">Pedido #{{ pedido.numero }}</p>
+                <p class="text-sm text-marinho-500">{{ dataCurta(pedido.createdAt) }} · {{ pedido.totalItens }} {{ pedido.totalItens === 1 ? 'item' : 'itens' }} · {{ pedido.entregaNome }}</p>
+              </div>
+              @!status({ status: pedido.status })
+              <span class="w-28 text-right text-lg font-bold">{{ brl(pedido.total) }}</span>
+              {{{ icone('i-chevron-right', 'text-marinho-400') }}}
+            </a>
+          </li>
+        @end
+      </ul>
+    @end
+  </div>
+@end

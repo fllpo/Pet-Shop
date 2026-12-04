@@ -1,0 +1,15 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  @include('partials/head')
+</head>
+<body class="min-h-screen bg-white">
+  @include('partials/icones')
+  @include('partials/header')
+  <main id="conteudo">
+    {{{ await $slots.main() }}}
+  </main>
+  @include('partials/footer')
+  @include('partials/flash')
+</body>
+</html>

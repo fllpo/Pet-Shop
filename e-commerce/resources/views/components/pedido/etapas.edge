@@ -1,0 +1,20 @@
+{{-- Linha do tempo do pedido (confirmado → separação → pronto/entrega → concluído) --}}
+@let(etapas = ETAPAS_PEDIDO.map((s) => s === 'pronto' && pedido.tipoEntrega === 'domicilio' ? 'entrega' : s))
+@let(ordem = ['aguardando', 'confirmado', 'separacao', 'pronto', 'entrega', 'concluido'])
+@let(posicao = ordem.indexOf(pedido.status === 'entrega' || pedido.status === 'pronto' ? (pedido.tipoEntrega === 'domicilio' ? 'entrega' : 'pronto') : pedido.status))
+@if(pedido.status === 'cancelado')
+  <p class="alerta alerta-erro">{{{ icone('i-x', 'h-5 w-5 shrink-0') }}} Este pedido foi cancelado.</p>
+@else
+  <ol class="grid grid-cols-4 gap-2" aria-label="Andamento do pedido">
+    @each((etapa, i) in etapas)
+      @let(feita = ordem.indexOf(etapa) <= posicao)
+      @let(atual = ordem.indexOf(etapa) === posicao)
+      <li class="flex flex-col items-center gap-2 text-center text-xs font-semibold sm:text-sm {{ feita ? 'text-marinho' : 'text-marinho-400' }}" {{ atual ? 'aria-current=step' : '' }}>
+        <span class="grid h-10 w-10 place-items-center rounded-full border-2 {{ feita ? (atual ? 'border-marinho bg-laranja' : 'border-sucesso bg-sucesso text-white') : 'border-marinho-200 bg-white' }}">
+          {{{ icone(STATUS_PEDIDO[etapa].icone, 'h-5 w-5') }}}
+        </span>
+        {{ STATUS_PEDIDO[etapa].nome }}
+      </li>
+    @end
+  </ol>
+@end

@@ -1,0 +1,42 @@
+@layout.loja({ titulo: 'Minha conta' })
+  <div class="container-loja py-8">
+    <h1 class="text-3xl sm:text-4xl">Olá, {{ auth.user.primeiroNome }}</h1>
+    <div class="mt-5">
+      @!contaMenu({ ativo: 'perfil' })
+    </div>
+
+    <div class="mt-8 grid items-start gap-6 lg:grid-cols-2">
+      <form action="{{ route('conta.perfil.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
+        {{ csrfField() }}
+        <h2 class="text-xl">Meus dados</h2>
+        @!campo({ nome: 'nome', rotulo: 'Nome completo', valor: auth.user.nome, obrigatorio: true, autocomplete: 'name' })
+        @!campo({ nome: 'telefone', rotulo: 'WhatsApp', tipo: 'tel', valor: auth.user.telefone, obrigatorio: true, autocomplete: 'tel' })
+        <div class="field">
+          <span class="label">E-mail</span>
+          <p class="input bg-marinho-100/40 text-marinho-500">{{ auth.user.email }}</p>
+          <p class="hint">Para trocar o e-mail, fale com a loja.</p>
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar dados</button>
+      </form>
+
+      <form action="{{ route('conta.endereco.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
+        {{ csrfField() }}
+        <h2 class="text-xl">Endereço de entrega</h2>
+        <div class="grid gap-4 sm:grid-cols-[160px_1fr]">
+          @!campo({ nome: 'cep', rotulo: 'CEP', valor: endereco?.cep, obrigatorio: true, inputmode: 'numeric', autocomplete: 'postal-code', maxlength: 9 })
+          @!campo({ nome: 'logradouro', rotulo: 'Rua', valor: endereco?.logradouro, obrigatorio: true, autocomplete: 'address-line1' })
+        </div>
+        <div class="grid gap-4 sm:grid-cols-3">
+          @!campo({ nome: 'numero', rotulo: 'Número', valor: endereco?.numero, obrigatorio: true })
+          @!campo({ nome: 'complemento', rotulo: 'Complemento', valor: endereco?.complemento })
+          @!campo({ nome: 'bairro', rotulo: 'Bairro', valor: endereco?.bairro, obrigatorio: true })
+        </div>
+        <div class="grid gap-4 sm:grid-cols-[1fr_100px]">
+          @!campo({ nome: 'cidade', rotulo: 'Cidade', valor: endereco?.cidade, obrigatorio: true })
+          @!campo({ nome: 'estado', rotulo: 'UF', valor: endereco?.estado, obrigatorio: true, maxlength: 2 })
+        </div>
+        <button type="submit" class="btn btn-primary">Salvar endereço</button>
+      </form>
+    </div>
+  </div>
+@end

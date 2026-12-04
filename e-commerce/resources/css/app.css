@@ -1,0 +1,670 @@
+/*
+|--------------------------------------------------------------------------
+| Lipe Show — design system
+|--------------------------------------------------------------------------
+| Tokens (cores, tipografia, raios e sombras) ficam no @theme e viram
+| utilitários do Tailwind (bg-marinho, rounded-blob, shadow-selo...).
+| Os componentes reutilizáveis (.btn, .card, .produto-card...) ficam
+| em @layer components.
+*/
+@import 'tailwindcss';
+
+@source '../views';
+@source '../js';
+
+@theme {
+  --font-sans: 'Poppins', ui-sans-serif, system-ui, sans-serif;
+
+  /* Marinho: textos, bordas e fundos escuros */
+  --color-marinho: #12296b;
+  --color-marinho-100: #e3e9f6;
+  --color-marinho-200: #c9d3ea;
+  --color-marinho-400: #5a6b9a;
+  --color-marinho-500: #3b4f86;
+
+  /* Azul: ação principal */
+  --color-azul: #1f5fd6;
+  --color-azul-50: #f4f8ff;
+  --color-azul-100: #e8f0ff;
+  --color-azul-600: #1a52bd;
+  --color-azul-700: #173f9c;
+
+  /* Laranja: destaque, preços e chamadas */
+  --color-laranja: #ff7a1a;
+  --color-laranja-100: #ffe6d1;
+  --color-laranja-600: #c2540a;
+
+  /* Estados */
+  --color-sucesso: #157a4a;
+  --color-sucesso-100: #ddf5e8;
+  --color-aviso: #8a5200;
+  --color-aviso-100: #fff0c9;
+  --color-erro: #b3261e;
+  --color-erro-100: #fde4e1;
+
+  /* Tipografia */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.35rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.7rem;
+  --text-xl: 1.375rem;
+  --text-xl--line-height: 1.9rem;
+  --text-2xl: 1.75rem;
+  --text-2xl--line-height: 2.2rem;
+  --text-2xl--letter-spacing: -0.01em;
+  --text-3xl: 2.25rem;
+  --text-3xl--line-height: 2.6rem;
+  --text-3xl--letter-spacing: -0.015em;
+  --text-4xl: 3rem;
+  --text-4xl--line-height: 3.2rem;
+  --text-4xl--letter-spacing: -0.02em;
+  --text-5xl: 4rem;
+  --text-5xl--line-height: 4.1rem;
+  --text-5xl--letter-spacing: -0.025em;
+
+  /* Raios */
+  --radius-card: 22px;
+  --radius-blob: 58% 42% 55% 45% / 48% 56% 44% 52%;
+  --radius-blob2: 42% 58% 46% 54% / 55% 45% 55% 45%;
+
+  /* Sombra “selo”: deslocada e sólida, marca registrada do visual */
+  --shadow-selo-sm: 2px 2px 0 0 #12296b;
+  --shadow-selo: 4px 4px 0 0 #12296b;
+  --shadow-selo-lg: 6px 6px 0 0 #12296b;
+}
+
+/* ------------------------------------------------------------------ */
+/* Base                                                               */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html {
+    color: var(--color-marinho);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+
+  body {
+    background-color: #fff;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-weight: 700;
+    color: var(--color-marinho);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-laranja);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background: var(--color-laranja-100);
+  }
+
+  button,
+  [role='button'] {
+    cursor: pointer;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    ::before,
+    ::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@utility container-loja {
+  margin-inline: auto;
+  width: 100%;
+  max-width: 1200px;
+  padding-inline: 1rem;
+
+  @media (width >= 40rem) {
+    padding-inline: 1.5rem;
+  }
+
+  @media (width >= 64rem) {
+    padding-inline: 2rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Componentes                                                        */
+/* ------------------------------------------------------------------ */
+@layer components {
+  /* Ícones do sprite (resources/views/partials/icones.edge) */
+  .icon {
+    width: 1.25em;
+    height: 1.25em;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  /* Botões */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    user-select: none;
+    border-radius: 9999px;
+    border: 2px solid var(--color-marinho);
+    padding: 0.625rem 1.25rem;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.5rem;
+    box-shadow: var(--shadow-selo-sm);
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s,
+      background-color 0.15s;
+  }
+  .btn:hover {
+    transform: translate(-1px, -1px);
+    box-shadow: var(--shadow-selo);
+  }
+  .btn:active {
+    transform: translate(2px, 2px);
+    box-shadow: none;
+  }
+  .btn:disabled,
+  .btn[aria-disabled='true'] {
+    pointer-events: none;
+    opacity: 0.5;
+    box-shadow: none;
+  }
+  .btn-primary {
+    background-color: var(--color-azul);
+    color: #fff;
+  }
+  .btn-accent {
+    background-color: var(--color-laranja);
+    color: var(--color-marinho);
+  }
+  .btn-ghost {
+    background-color: #fff;
+    color: var(--color-marinho);
+  }
+  .btn-perigo {
+    background-color: #fff;
+    border-color: var(--color-erro);
+    color: var(--color-erro);
+    box-shadow: 2px 2px 0 0 var(--color-erro);
+  }
+  .btn-perigo:hover {
+    box-shadow: 4px 4px 0 0 var(--color-erro);
+  }
+  .btn-sm {
+    padding: 0.375rem 1rem;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+  }
+  .btn-lg {
+    padding: 0.875rem 1.75rem;
+    font-size: 1.125rem;
+    line-height: 1.7rem;
+  }
+  .btn-block {
+    width: 100%;
+  }
+  .btn-icon {
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+  }
+  .btn-icon.btn-sm {
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .link-sutil {
+    font-weight: 600;
+    color: var(--color-azul);
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  .link-sutil:hover {
+    color: var(--color-azul-700);
+  }
+
+  /* Formulários */
+  .label {
+    display: block;
+    margin-bottom: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+    font-weight: 600;
+  }
+  .input {
+    display: block;
+    width: 100%;
+    border-radius: 14px;
+    border: 2px solid var(--color-marinho-400);
+    background-color: #fff;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    line-height: 1.6rem;
+    color: var(--color-marinho);
+  }
+  .input::placeholder {
+    color: rgb(90 107 154 / 0.8);
+  }
+  .input:hover {
+    border-color: var(--color-marinho);
+  }
+  .input:focus {
+    border-color: var(--color-azul);
+    outline: none;
+    box-shadow: 0 0 0 4px var(--color-azul-100);
+  }
+  .input:disabled {
+    cursor: not-allowed;
+    border-color: var(--color-marinho-200);
+    background-color: var(--color-marinho-100);
+    color: var(--color-marinho-400);
+  }
+  select.input {
+    appearance: none;
+    padding-right: 2.5rem;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2312296B' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 0.875rem center;
+    background-size: 1.1rem;
+  }
+  .input-erro {
+    border-color: var(--color-erro);
+    background-color: rgb(253 228 225 / 0.4);
+  }
+  .hint {
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+    color: var(--color-marinho-400);
+  }
+  .erro-texto {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-top: 0.375rem;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+    font-weight: 600;
+    color: var(--color-erro);
+  }
+  .check {
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    border-radius: 6px;
+    accent-color: var(--color-azul);
+  }
+
+  /* Selos e chips */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 9999px;
+    border: 2px solid var(--color-marinho);
+    padding: 0.125rem 0.625rem;
+    font-size: 0.75rem;
+    line-height: 1.1rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .badge-azul {
+    background-color: var(--color-azul);
+    color: #fff;
+  }
+  .badge-laranja {
+    background-color: var(--color-laranja);
+    color: var(--color-marinho);
+  }
+  .badge-claro {
+    background-color: var(--color-azul-100);
+    color: var(--color-marinho);
+  }
+  .badge-pessego {
+    background-color: var(--color-laranja-100);
+    color: var(--color-marinho);
+  }
+  .badge-sucesso {
+    border-color: var(--color-sucesso);
+    background-color: var(--color-sucesso-100);
+    color: var(--color-sucesso);
+  }
+  .badge-aviso {
+    border-color: var(--color-aviso);
+    background-color: var(--color-aviso-100);
+    color: var(--color-aviso);
+  }
+  .badge-erro {
+    border-color: var(--color-erro);
+    background-color: var(--color-erro-100);
+    color: var(--color-erro);
+  }
+
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: 9999px;
+    border: 2px solid var(--color-marinho-200);
+    background-color: #fff;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+    font-weight: 500;
+    color: var(--color-marinho);
+    transition:
+      border-color 0.15s,
+      background-color 0.15s,
+      color 0.15s;
+  }
+  .chip:hover {
+    border-color: var(--color-marinho);
+  }
+  .chip[aria-pressed='true'],
+  .chip-ativo {
+    border-color: var(--color-marinho);
+    background-color: var(--color-marinho);
+    color: #fff;
+  }
+  .chip:disabled,
+  .chip[aria-disabled='true'] {
+    cursor: not-allowed;
+    border-style: dashed;
+    color: var(--color-marinho-400);
+    text-decoration: line-through;
+  }
+
+  /* Cartões */
+  .card {
+    border-radius: var(--radius-card);
+    border: 2.5px solid var(--color-marinho);
+    background-color: #fff;
+  }
+  .card-selo {
+    box-shadow: var(--shadow-selo);
+  }
+
+  /* Preço */
+  .preco {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 0.5rem;
+    row-gap: 0.25rem;
+  }
+  .preco-tag {
+    display: inline-block;
+    border-radius: 12px;
+    border: 2px solid var(--color-marinho);
+    background-color: var(--color-laranja);
+    padding: 0.125rem 0.625rem;
+    font-size: 1.125rem;
+    line-height: 1.75rem;
+    font-weight: 700;
+    color: var(--color-marinho);
+    white-space: nowrap;
+  }
+  .preco-lg .preco-tag {
+    padding: 0.25rem 1rem;
+    font-size: 2.25rem;
+    line-height: 2.5rem;
+    letter-spacing: -0.015em;
+  }
+  .preco-antigo {
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+    color: var(--color-marinho-400);
+  }
+  .preco-parcelas {
+    flex-basis: 100%;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+    color: var(--color-marinho-500);
+  }
+
+  /* Alertas */
+  .alerta {
+    display: flex;
+    gap: 0.75rem;
+    border-radius: 16px;
+    border: 2px solid;
+    padding: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+  }
+  .alerta-info {
+    border-color: var(--color-azul);
+    background-color: var(--color-azul-50);
+  }
+  .alerta-sucesso {
+    border-color: var(--color-sucesso);
+    background-color: var(--color-sucesso-100);
+  }
+  .alerta-aviso {
+    border-color: var(--color-aviso);
+    background-color: var(--color-aviso-100);
+  }
+  .alerta-erro {
+    border-color: var(--color-erro);
+    background-color: var(--color-erro-100);
+  }
+
+  /* Status de pedido */
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    white-space: nowrap;
+    border-radius: 9999px;
+    border: 2px solid var(--color-marinho);
+    padding: 0.25rem 0.75rem;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+    font-weight: 600;
+  }
+  .status-aguardando {
+    background-color: var(--color-aviso-100);
+    color: var(--color-aviso);
+  }
+  .status-confirmado {
+    background-color: var(--color-azul-100);
+    color: var(--color-marinho);
+  }
+  .status-separacao {
+    background-color: var(--color-laranja-100);
+    color: var(--color-marinho);
+  }
+  .status-pronto {
+    background-color: var(--color-azul);
+    color: #fff;
+  }
+  .status-entrega {
+    background-color: var(--color-marinho);
+    color: #fff;
+  }
+  .status-concluido {
+    background-color: var(--color-sucesso-100);
+    color: var(--color-sucesso);
+  }
+  .status-cancelado {
+    background-color: var(--color-erro-100);
+    color: var(--color-erro);
+  }
+
+  /* Tabela */
+  .tabela {
+    width: 100%;
+    text-align: left;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+  }
+  .tabela thead th {
+    white-space: nowrap;
+    background-color: var(--color-azul-50);
+    padding: 0.75rem 1rem;
+    font-weight: 600;
+    color: var(--color-marinho-500);
+  }
+  .tabela tbody td {
+    border-top: 2px solid var(--color-marinho-100);
+    padding: 0.75rem 1rem;
+    vertical-align: middle;
+  }
+  .tabela tbody tr:hover {
+    background-color: rgb(244 248 255 / 0.6);
+  }
+
+  /* Diálogo nativo */
+  .dialogo {
+    margin: auto;
+    width: min(92vw, 28rem);
+    border-radius: var(--radius-card);
+    border: 2.5px solid var(--color-marinho);
+    background-color: #fff;
+    padding: 1.5rem;
+    color: var(--color-marinho);
+    box-shadow: var(--shadow-selo-lg);
+  }
+  .dialogo::backdrop {
+    background: rgb(18 41 107 / 0.55);
+  }
+
+  /* Cartão de produto */
+  .produto-card {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-card);
+    border: 2.5px solid var(--color-marinho);
+    background-color: #fff;
+    transition:
+      transform 0.15s,
+      box-shadow 0.15s;
+  }
+  .produto-card:hover {
+    transform: translate(-2px, -2px);
+    box-shadow: var(--shadow-selo);
+  }
+  .produto-card__img {
+    position: relative;
+    display: grid;
+    aspect-ratio: 1 / 1;
+    place-items: center;
+    padding: 1.25rem;
+  }
+  .produto-card__blob {
+    position: absolute;
+    inset: 1.5rem;
+    border-radius: var(--radius-blob);
+  }
+  .produto-card__corpo {
+    display: flex;
+    flex: 1 1 0%;
+    flex-direction: column;
+    gap: 0.25rem;
+    border-top: 2px solid var(--color-marinho);
+    padding: 1rem;
+  }
+
+  /* Navegação por categorias */
+  .nav-link {
+    white-space: nowrap;
+    border-radius: 9999px;
+    padding: 0.375rem 0.875rem;
+    font-size: 0.875rem;
+    line-height: 1.35rem;
+    font-weight: 600;
+    color: var(--color-marinho);
+  }
+  .nav-link:hover {
+    background-color: var(--color-azul-100);
+  }
+  .nav-link[aria-current='page'] {
+    background-color: var(--color-marinho);
+    color: #fff;
+  }
+
+  /* Filtros do catálogo */
+  .filtro summary {
+    display: flex;
+    cursor: pointer;
+    list-style: none;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 0.75rem;
+    font-weight: 600;
+  }
+  .filtro summary::-webkit-details-marker {
+    display: none;
+  }
+  .filtro[open] summary .icon {
+    transform: rotate(180deg);
+  }
+
+  .skeleton {
+    animation: pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+    border-radius: 12px;
+    background-color: var(--color-azul-100);
+  }
+
+  /* Campo numérico sem setinhas (usado no seletor de quantidade) */
+  .input-qtd {
+    appearance: textfield;
+  }
+  .input-qtd::-webkit-inner-spin-button,
+  .input-qtd::-webkit-outer-spin-button {
+    appearance: none;
+    margin: 0;
+  }
+
+  /* Toasts */
+  .toast {
+    animation: toast-entra 0.25s ease-out;
+  }
+  .toast.saindo {
+    animation: toast-sai 0.25s ease-in forwards;
+  }
+}
+
+@keyframes toast-entra {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@keyframes toast-sai {
+  to {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+/* Checkout: mostra endereço e frete só quando "Receber em casa" está marcado */
+[data-checkout]:has(input[name='tipoEntrega'][value='retirada']:checked) [data-so-domicilio],
+[data-checkout]:has(input[name='tipoEntrega'][value='domicilio']:checked) [data-so-retirada] {
+  display: none;
+}

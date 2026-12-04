@@ -1,0 +1,315 @@
+import { BaseSchema } from '@adonisjs/lucid/schema'
+import type { QueryClientContract } from '@adonisjs/lucid/types/database'
+
+/**
+ * Reestrutura o catálogo para aceitar qualquer tipo de produto com variações.
+ *
+ * Antes: cada linha de `produtos` era um saco de ração (marca, tipo, sabor,
+ * fase, peso, preço, estoque). "Finotrato Gold Filhote" e "Finotrato Gold
+ * Adulto" eram produtos separados.
+ *
+ * Depois:
+ *   categorias            Ração, Petiscos, Acessórios...
+ *   produtos              o "produto pai" (nome, marca, categoria, pet, descrição)
+ *                         + opcoes: nomes das opções de variação, ex. ["Fase"] ou ["Tamanho", "Cor"]
+ *                         + detalhes: informações fixas, ex. {"Sabor": "Carne"}
+ *   produto_variacoes     cada combinação vendável, com preço, estoque e
+ *                         atributos, ex. {"Fase": "Filhote"}
+ *
+ * Os dados existentes são migrados: rações com mesma marca + tipo + animal
+ * viram um único produto, e o que muda entre elas (fase, sabor, peso) vira
+ * opção de variação.
+ *
+ * Pedidos: ganham número sequencial, tipo de entrega, forma de pagamento e os
+ * status do novo painel. Itens passam a apontar para a variação comprada.
+ */
+
+const CATEGORIAS = [
+  { nome: 'Ração', slug: 'racao', ordem: 1 },
+  { nome: 'Petiscos', slug: 'petiscos', ordem: 2 },
+  { nome: 'Acessórios', slug: 'acessorios', ordem: 3 },
+  { nome: 'Higiene', slug: 'higiene', ordem: 4 },
+  { nome: 'Brinquedos', slug: 'brinquedos', ordem: 5 },
+  { nome: 'Farmácia', slug: 'farmacia', ordem: 6 },
+]
+
+const ANIMAIS: Record<string, string> = {
+  cachorro: 'caes',
+  gato: 'gatos',
+  galinha: 'aves',
+  ave: 'aves',
+  passaro: 'aves',
+  coelho: 'roedores',
+  roedor: 'roedores',
+  peixe: 'peixes',
+}
+
+const STATUS_ANTIGO_PARA_NOVO: Record<string, string> = {
+  pendente: 'aguardando',
+  em_separacao: 'separacao',
+  em_transito: 'entrega',
+  entregue: 'concluido',
+  cancelado: 'cancelado',
+}
+
+function slugify(texto: string) {
+  return texto
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)/g, '')
+}
+
+type ProdutoAntigo = {
+  id: string
+  marca: string
+  tipo: string | null
+  sabor: string | null
+  fase: string | null
+  animal: string
+  peso_saco: number
+  quantidade: number
+  preco_pix: string
+  preco_cartao: string | null
+  imagem: string | null
+}
+
+export default class extends BaseSchema {
+  async up() {
+    // 1. Categorias
+    this.schema.createTable('categorias', (table) => {
+      table.increments('id')
+      table.string('nome', 60).notNullable()
+      table.string('slug', 60).notNullable().unique()
+      table.integer('ordem').notNullable().defaultTo(0)
+      table.timestamp('created_at', { useTz: true }).defaultTo(this.now())
+      table.timestamp('updated_at', { useTz: true }).defaultTo(this.now())
+    })
+
+    // 2. Novas colunas do produto pai
+    this.schema.alterTable('produtos', (table) => {
+      table.string('nome', 150).nullable()
+      table.string('slug', 180).nullable()
+      table.integer('categoria_id').unsigned().nullable().references('id').inTable('categorias')
+      table.string('pet', 20).nullable()
+      table.text('descricao').nullable()
+      table.jsonb('opcoes').notNullable().defaultTo('[]')
+      table.jsonb('detalhes').notNullable().defaultTo('{}')
+      table.boolean('ativo').notNullable().defaultTo(true)
+      table.boolean('destaque').notNullable().defaultTo(false)
+    })
+
+    // 3. Variações
+    this.schema.createTable('produto_variacoes', (table) => {
+      table.uuid('id').primary().defaultTo(this.raw('gen_random_uuid()'))
+      table
+        .uuid('produto_id')
+        .notNullable()
+        .references('id')
+        .inTable('produtos')
+        .onDelete('CASCADE')
+      table.string('sku', 60).nullable().unique()
+      table.jsonb('atributos').notNullable().defaultTo('{}')
+      table.decimal('preco', 10, 2).notNullable()
+      table.decimal('preco_cartao', 10, 2).nullable()
+      table.decimal('preco_antigo', 10, 2).nullable()
+      table.integer('estoque').notNullable().defaultTo(0)
+      table.string('imagem').nullable()
+      table.boolean('ativo').notNullable().defaultTo(true)
+      table.integer('ordem').notNullable().defaultTo(0)
+      table.timestamp('created_at', { useTz: true }).defaultTo(this.now())
+      table.timestamp('updated_at', { useTz: true }).defaultTo(this.now())
+      table.index(['produto_id'])
+    })
+
+    // 4. Itens de pedido apontam para a variação e guardam o nome completo
+    this.schema.alterTable('pedido_itens', (table) => {
+      table
+        .uuid('variacao_id')
+        .nullable()
+        .references('id')
+        .inTable('produto_variacoes')
+        .onDelete('SET NULL')
+      table.string('produto_nome').nullable()
+      table.string('variacao_descricao').nullable()
+    })
+
+    // 5. Pedidos: número, entrega, pagamento e nota interna
+    this.schema.alterTable('pedidos', (table) => {
+      table.specificType('numero', 'integer generated by default as identity (start with 1001)')
+      table.string('tipo_entrega', 20).notNullable().defaultTo('domicilio')
+      table.string('forma_pagamento', 20).notNullable().defaultTo('pix')
+      table.boolean('pago').notNullable().defaultTo(false)
+      table.text('observacao_interna').nullable()
+    })
+
+    this.defer(async (db) => {
+      await db.table('categorias').multiInsert(CATEGORIAS)
+      await this.migrarProdutos(db)
+      await this.migrarPedidos(db)
+    })
+
+    // 6. Remove colunas antigas e trava as novas
+    this.schema.alterTable('produtos', (table) => {
+      table.dropColumns(
+        'tipo',
+        'sabor',
+        'fase',
+        'animal',
+        'peso_saco',
+        'quantidade',
+        'preco_pix',
+        'preco_cartao'
+      )
+      table.string('nome', 150).notNullable().alter()
+      table.string('slug', 180).notNullable().alter()
+      table.unique(['slug'])
+      table.string('marca').nullable().alter()
+      table.index(['ativo', 'categoria_id'])
+    })
+
+    this.schema.alterTable('pedido_itens', (table) => {
+      table.dropForeign(['produto_id'])
+      table.dropColumns('produto_tipo', 'produto_peso')
+    })
+    this.schema.alterTable('pedido_itens', (table) => {
+      table.uuid('produto_id').nullable().alter()
+      table.foreign('produto_id').references('id').inTable('produtos').onDelete('SET NULL')
+      table.string('produto_nome').notNullable().alter()
+      table.string('produto_marca').nullable().alter()
+    })
+
+    this.schema.alterTable('pedidos', (table) => {
+      table.unique(['numero'])
+      for (const coluna of ['cep', 'logradouro', 'numero', 'bairro', 'cidade', 'estado']) {
+        table
+          .string(`endereco_${coluna}`, coluna === 'estado' ? 2 : 255)
+          .nullable()
+          .alter()
+      }
+    })
+  }
+
+  /**
+   * Agrupa as rações antigas por marca + tipo + animal. O que varia dentro
+   * do grupo (fase, sabor, peso) vira opção; o que é igual vira detalhe.
+   */
+  private async migrarProdutos(db: QueryClientContract) {
+    const antigos: ProdutoAntigo[] = await db.from('produtos').select('*').orderBy('marca')
+    const racao = await db.from('categorias').where('slug', 'racao').first()
+
+    const grupos = new Map<string, ProdutoAntigo[]>()
+    for (const p of antigos) {
+      const chave = [p.marca, p.tipo ?? '', p.animal].map((v) => v.trim().toLowerCase()).join('|')
+      grupos.set(chave, [...(grupos.get(chave) ?? []), p])
+    }
+
+    const slugsUsados = new Set<string>()
+
+    for (const itens of grupos.values()) {
+      const base = itens[0]
+      const campos = {
+        Fase: (p: ProdutoAntigo) => p.fase?.trim() || null,
+        Sabor: (p: ProdutoAntigo) => p.sabor?.trim() || null,
+        Peso: (p: ProdutoAntigo) => (p.peso_saco ? `${p.peso_saco} kg` : null),
+      }
+
+      const opcoes: string[] = []
+      const detalhes: Record<string, string> = {}
+      for (const [nome, ler] of Object.entries(campos)) {
+        const valores = new Set(itens.map(ler))
+        if (valores.size > 1) opcoes.push(nome)
+        else if (ler(base)) detalhes[nome] = ler(base)!
+      }
+
+      const pet = ANIMAIS[slugify(base.animal)] ?? null
+      const animalTexto = base.animal ? ` para ${base.animal}` : ''
+      const nome = [base.marca, base.tipo].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim()
+      const nomeFinal = itens.length === 1 || base.tipo ? nome : `${nome}${animalTexto}`
+
+      let slug = slugify(`racao ${nomeFinal} ${pet ?? ''}`)
+      while (slugsUsados.has(slug)) slug = `${slug}-2`
+      slugsUsados.add(slug)
+
+      const imagens = new Set(itens.map((p) => p.imagem).filter(Boolean))
+
+      // O primeiro registro do grupo vira o produto pai (mantém o id)
+      await db
+        .from('produtos')
+        .where('id', base.id)
+        .update({
+          nome: `Ração ${nomeFinal}`,
+          slug,
+          categoria_id: racao.id,
+          pet,
+          opcoes: JSON.stringify(opcoes),
+          detalhes: JSON.stringify(detalhes),
+          ativo: true,
+          destaque: false,
+        })
+
+      for (const [ordem, p] of itens.entries()) {
+        const atributos: Record<string, string> = {}
+        for (const opcao of opcoes) {
+          atributos[opcao] = campos[opcao as keyof typeof campos](p) ?? '—'
+        }
+
+        const [variacao] = await db
+          .table('produto_variacoes')
+          .insert({
+            produto_id: base.id,
+            atributos: JSON.stringify(atributos),
+            preco: p.preco_pix,
+            preco_cartao: p.preco_cartao,
+            estoque: p.quantidade,
+            imagem: imagens.size > 1 ? p.imagem : null,
+            ordem,
+          })
+          .returning('id')
+
+        // Itens de pedido antigos passam a apontar para o produto pai e a variação
+        await db
+          .from('pedido_itens')
+          .where('produto_id', p.id)
+          .update({
+            produto_id: base.id,
+            variacao_id: variacao.id ?? variacao,
+            produto_nome: `Ração ${nomeFinal}`,
+            variacao_descricao: Object.values(atributos).join(' / ') || null,
+          })
+
+        if (p.id !== base.id) {
+          await db.from('produtos').where('id', p.id).delete()
+        }
+      }
+    }
+
+    // Itens de pedido que ficaram sem nome (produto já não existia)
+    await db.rawQuery(`
+      UPDATE pedido_itens
+         SET produto_nome = TRIM(CONCAT(produto_marca, ' ', COALESCE(produto_tipo, '')))
+       WHERE produto_nome IS NULL
+    `)
+  }
+
+  private async migrarPedidos(db: QueryClientContract) {
+    await db.rawQuery('ALTER TABLE pedidos DROP CONSTRAINT IF EXISTS pedidos_status_check')
+    await db.rawQuery('ALTER TABLE pedidos ALTER COLUMN status TYPE varchar(20)')
+    for (const [antigo, novo] of Object.entries(STATUS_ANTIGO_PARA_NOVO)) {
+      await db.from('pedidos').where('status', antigo).update({ status: novo })
+    }
+    await db.rawQuery(`ALTER TABLE pedidos ALTER COLUMN status SET DEFAULT 'aguardando'`)
+    await db.rawQuery(`
+      ALTER TABLE pedidos ADD CONSTRAINT pedidos_status_check
+      CHECK (status IN ('aguardando','confirmado','separacao','pronto','entrega','concluido','cancelado'))
+    `)
+  }
+
+  async down() {
+    throw new Error(
+      'Esta migration reorganiza dados (agrupa produtos em variações) e não pode ser desfeita automaticamente. ' +
+        'Restaure um backup do banco se precisar voltar.'
+    )
+  }
+}

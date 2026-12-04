@@ -1,76 +1,11 @@
-@layout.app({title:"Ops!"})
-
-@slot('main')
-
-<main class="min-h-[calc(100vh-5rem)] flex items-center justify-center px-6 py-24 relative overflow-hidden">
-
-  <!-- Elementos decorativos -->
-  <div class="absolute top-1/4 left-0 w-72 h-72 bg-primary/5 rounded-full blur-3xl -z-10"></div>
-  <div class="absolute bottom-1/4 right-0 w-80 h-80 bg-secondary/5 rounded-full blur-3xl -z-10"></div>
-
-  <span class="absolute top-[18%] left-[12%] material-symbols-outlined text-primary text-6xl opacity-50 rotate-12">
-    error
-  </span>
-
-  <span
-    class="absolute top-[28%] right-[14%] material-symbols-outlined text-secondary-container text-5xl opacity-50 -rotate-45">
-    pets
-  </span>
-
-  <span class="absolute bottom-[22%] left-[8%] material-symbols-outlined text-primary text-4xl opacity-40 rotate-180">
-    build
-  </span>
-
-  <span
-    class="absolute bottom-[18%] right-[10%] material-symbols-outlined text-secondary-container text-4xl opacity-40">
-    question_mark
-  </span>
-
-
-  <!-- Conteúdo -->
-  <div class="relative z-10 w-full max-w-2xl text-center">
-
-    <!-- Código do erro -->
-    <div class="w-64 h-64 md:w-72 md:h-72 flex items-center justify-center mb-6 mx-auto">
-      <img src="/images/page-eaten.svg" alt="Página não encontrada" class="w-full h-full object-contain" />
+@layout.loja({ titulo: 'Algo deu errado' })
+  <div class="container-loja grid place-items-center gap-5 py-20 text-center">
+    <span class="grid h-24 w-24 place-items-center rounded-blob bg-erro-100">{{{ icone('i-alert', 'h-10 w-10 text-erro') }}}</span>
+    <h1 class="text-4xl">Algo deu errado</h1>
+    <p class="max-w-[44ch] text-lg text-marinho-500">Tente de novo em instantes. Se o problema continuar, fale com a gente pelo WhatsApp.</p>
+    <div class="flex flex-wrap justify-center gap-3">
+      <a href="{{ route('home') }}" class="btn btn-primary btn-lg">Ir para o início</a>
+      <a href="{{ loja.whatsappLink }}" class="btn btn-ghost btn-lg">{{{ icone('i-chat') }}} WhatsApp</a>
     </div>
-
-
-    <!-- Título e descrição -->
-    <div class="space-y-5">
-
-      <h1 class="font-display text-4xl md:text-6xl font-extrabold text-on-surface tracking-tighter leading-tight">
-        Ops! <span class="text-secondary-container">Deu ruim</span>.
-      </h1>
-
-      <p class="font-body text-base md:text-lg text-on-surface-variant leading-relaxed max-w-xl mx-auto">
-        Parece que o nosso pet fez uma bagunça por aqui.
-        Tivemos um problema inesperado no servidor. Tente novamente em alguns instantes.
-      </p>
-
-    </div>
-
-
-    <!-- Botão -->
-    <div class="flex justify-center pt-8">
-
-      <a href="/"
-        class="btn-gradient px-8 py-4 bg-primary rounded-full text-on-primary font-bold text-sm tracking-wide   active:scale-95 transition-all duration-300 flex items-center gap-2 group">
-
-        <span class="material-symbols-outlined text-xl group-hover:rotate-180 transition-transform duration-300">
-          refresh
-        </span>
-
-        Tentar novamente
-
-      </a>
-
-    </div>
-
   </div>
-
-</main>
-
-@end
-
 @end

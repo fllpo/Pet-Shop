@@ -1,23 +1,33 @@
 import vine from '@vinejs/vine'
 
-export const criarUsuarioValidator = vine.compile(
+const telefone = vine
+  .string()
+  .trim()
+  .regex(/^[\d\s()+-]{10,20}$/)
+
+export const cadastroValidator = vine.compile(
   vine.object({
-    nome: vine.string().minLength(3).maxLength(100),
-    telefone: vine.string().minLength(10).maxLength(15),
-    //cep: vine.string().minLength(8).maxLength(9),
-    //logradouro: vine.string().minLength(3).maxLength(100),
-    //numero: vine.number().min(1),
-    //cidade: vine.string().minLength(2).maxLength(100),
-    //bairro: vine.string().minLength(2).maxLength(100),
-    //estado: vine.string().minLength(2).maxLength(2),
-    email: vine.string().email().trim(),
-    senha: vine.string().minLength(6).maxLength(100),
+    nome: vine.string().trim().minLength(3).maxLength(100),
+    telefone,
+    email: vine.string().trim().email().maxLength(254),
+    senha: vine
+      .string()
+      .minLength(8)
+      .maxLength(100)
+      .confirmed({ confirmationField: 'senhaConfirmacao' }),
   })
 )
 
-export const loginUsuarioValidator = vine.compile(
+export const atualizarPerfilValidator = vine.compile(
   vine.object({
-    email: vine.string().email().trim(),
-    senha: vine.string().minLength(6).maxLength(100),
+    nome: vine.string().trim().minLength(3).maxLength(100),
+    telefone,
+  })
+)
+
+export const loginValidator = vine.compile(
+  vine.object({
+    email: vine.string().trim().email().maxLength(254),
+    senha: vine.string().minLength(1).maxLength(100),
   })
 )

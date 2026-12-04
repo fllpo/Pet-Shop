@@ -1,0 +1,24 @@
+{{-- Paginação a partir de um paginator do Lucid --}}
+@if(paginator.lastPage > 1)
+  @let(atual = paginator.currentPage)
+  @let(ultima = paginator.lastPage)
+  @let(paginas = [...new Set([1, atual - 1, atual, atual + 1, ultima])].filter((n) => n >= 1 && n <= ultima).sort((a, b) => a - b))
+  <nav class="mt-10 flex items-center justify-center gap-1.5" aria-label="Paginação">
+    @if(atual > 1)
+      <a href="{{ paginator.getUrl(atual - 1) }}" class="grid h-11 w-11 place-items-center rounded-full border-2 border-marinho-200 hover:border-marinho" aria-label="Página anterior">{{{ icone('i-chevron-left') }}}</a>
+    @end
+    @each((n, i) in paginas)
+      @if(i > 0 && n - paginas[i - 1] > 1)
+        <span class="px-1 text-marinho-400" aria-hidden="true">…</span>
+      @end
+      @if(n === atual)
+        <span class="grid h-11 min-w-11 place-items-center rounded-full border-2 border-marinho bg-marinho px-3 font-semibold text-white" aria-current="page">{{ n }}</span>
+      @else
+        <a href="{{ paginator.getUrl(n) }}" class="grid h-11 min-w-11 place-items-center rounded-full border-2 border-marinho-200 px-3 font-semibold hover:border-marinho">{{ n }}</a>
+      @end
+    @end
+    @if(atual < ultima)
+      <a href="{{ paginator.getUrl(atual + 1) }}" class="grid h-11 w-11 place-items-center rounded-full border-2 border-marinho-200 hover:border-marinho" aria-label="Próxima página">{{{ icone('i-chevron-right') }}}</a>
+    @end
+  </nav>
+@end

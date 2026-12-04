@@ -1,0 +1,18 @@
+{{-- Lista de itens e totais de um pedido --}}
+<ul class="mt-4 space-y-3 text-sm">
+  @each(item in pedido.itens)
+    <li class="flex items-center gap-3">
+      <span class="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] border-2 border-marinho bg-azul-100"><img src="{{ item.imagemUrl }}" alt="" class="h-10 w-10 object-contain"></span>
+      <span class="min-w-0 flex-1">
+        <span class="block font-semibold leading-snug">{{ item.produtoNome }}</span>
+        <span class="text-marinho-500">{{ item.variacaoDescricao ? item.variacaoDescricao + ' · ' : '' }}{{ item.quantidade }} x {{ brl(item.precoUnitario) }}</span>
+      </span>
+      <span class="font-semibold">{{ brl(item.subtotal) }}</span>
+    </li>
+  @end
+</ul>
+<dl class="mt-4 space-y-1.5 border-t-2 border-marinho-100 pt-4 text-sm">
+  <div class="flex justify-between"><dt class="text-marinho-500">Subtotal</dt><dd class="font-semibold">{{ brl(pedido.subtotal) }}</dd></div>
+  <div class="flex justify-between"><dt class="text-marinho-500">{{ pedido.entregaNome }}</dt><dd class="font-semibold">{{ pedido.frete === 0 ? 'Grátis' : brl(pedido.frete) }}</dd></div>
+  <div class="flex justify-between text-base"><dt class="font-bold">Total</dt><dd class="font-bold">{{ brl(pedido.total) }}</dd></div>
+</dl>

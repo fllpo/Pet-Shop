@@ -1,0 +1,54 @@
+@layout.loja({ titulo: `Pedido #${pedido.numero} recebido` })
+  <div class="container-loja py-10 sm:py-14">
+    <div class="mx-auto max-w-3xl">
+      <div class="flex flex-col items-center text-center">
+        <span class="grid h-28 w-28 place-items-center rounded-blob border-2 border-marinho bg-sucesso-100">
+          <span class="grid h-16 w-16 place-items-center rounded-full border-2 border-marinho bg-sucesso text-white">{{{ icone('i-check', 'h-9 w-9') }}}</span>
+        </span>
+        <h1 class="mt-6 text-4xl sm:text-5xl">Pedido recebido!</h1>
+        <p class="mt-3 max-w-[52ch] text-lg text-marinho-500">Obrigado, {{ auth.user.primeiroNome }}. Enviamos a confirmação para {{ auth.user.email }}.</p>
+        <p class="mt-5 inline-flex items-center gap-2 rounded-full border-2 border-marinho bg-white px-4 py-1.5 font-semibold">Pedido <span class="text-azul">#{{ pedido.numero }}</span></p>
+      </div>
+
+      @if(pedido.formaPagamento === 'pix')
+        <section class="card card-selo mt-10 flex gap-4 p-6 sm:p-8" aria-labelledby="pix-titulo">
+          <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-azul-100 text-azul">{{{ icone('i-pix', 'h-7 w-7') }}}</span>
+          <div class="min-w-0">
+            <h2 id="pix-titulo" class="text-2xl">Pagamento por Pix</h2>
+            <p class="mt-2 text-marinho-500">Enviamos a chave Pix pelo WhatsApp {{ auth.user.telefone }} em instantes. Assim que o pagamento cair, confirmamos o pedido e começamos a separar.</p>
+            <a class="btn btn-accent mt-4" href="{{ linkWhatsapp(loja.whatsapp, `Olá! Acabei de fazer o pedido #${pedido.numero} e quero pagar com Pix.`) }}">{{{ icone('i-chat') }}} Pedir a chave agora</a>
+          </div>
+        </section>
+      @end
+
+      <div class="mt-8 grid gap-6 md:grid-cols-2">
+        <section class="card p-6" aria-labelledby="agora-titulo">
+          <h2 id="agora-titulo" class="text-xl">O que acontece agora</h2>
+          <ol class="mt-4 space-y-4">
+            <li class="flex gap-3">
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-marinho bg-laranja font-bold">1</span>
+              <p><span class="font-semibold">Confirmamos o pedido.</span> {{ pedido.formaPagamento === 'pix' ? 'Assim que o Pix for compensado.' : 'A loja confere o estoque e confirma.' }}</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-marinho bg-white font-bold">2</span>
+              <p><span class="font-semibold">Separamos o seu pedido.</span> A equipe da loja prepara tudo.</p>
+            </li>
+            <li class="flex gap-3">
+              <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-marinho bg-white font-bold">3</span>
+              <p><span class="font-semibold">Avisamos você.</span> {{ pedido.tipoEntrega === 'retirada' ? 'Quando estiver pronto, é só retirar na loja.' : 'Quando o pedido sair para entrega.' }}</p>
+            </li>
+          </ol>
+        </section>
+        <section class="card p-6" aria-labelledby="resumo-pedido-titulo">
+          <h2 id="resumo-pedido-titulo" class="text-xl">Resumo</h2>
+          @!pedido.itens({ pedido })
+        </section>
+      </div>
+
+      <div class="mt-10 flex flex-wrap justify-center gap-3">
+        <a class="btn btn-ghost btn-lg" href="{{ route('conta.pedidos.show', { id: pedido.id }) }}">Acompanhar pedido</a>
+        <a class="btn btn-primary btn-lg" href="{{ route('catalogo.index') }}">Continuar comprando</a>
+      </div>
+    </div>
+  </div>
+@end

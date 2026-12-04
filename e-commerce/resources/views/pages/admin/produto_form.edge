@@ -1,0 +1,157 @@
+@layout.admin({ titulo: produto ? `Editar ${produto.nome}` : 'Novo produto' })
+  @let(acao = produto ? route('admin.produtos.update', { id: produto.id }, { qs: { _method: 'PUT' } }) : route('admin.produtos.store'))
+  @let(linhasDetalhes = [...(old('detalhes') || detalhes), ...Array(6).fill({})].slice(0, Math.max(6, detalhes.length + 2)))
+
+  @!breadcrumb({ itens: [{ nome: 'Produtos', url: route('admin.produtos.index') }, { nome: produto ? 'Editar produto' : 'Novo produto' }] })
+  <header class="mt-3 flex flex-wrap items-end justify-between gap-3">
+    <div>
+      <h1 class="text-3xl sm:text-4xl">{{ produto ? produto.nome : 'Novo produto' }}</h1>
+      @if(produto)
+        <p class="mt-1 text-marinho-500">Última alteração em {{ dataCurta(produto.updatedAt) }}.</p>
+      @end
+    </div>
+    @if(produto && produto.ativo)
+      <a class="btn btn-ghost btn-sm" href="{{ route('catalogo.show', { slug: produto.slug }) }}" target="_blank" rel="noopener">Ver na loja</a>
+    @end
+  </header>
+
+  <form id="form-produto" action="{{ acao }}" method="POST" enctype="multipart/form-data" class="mt-6">
+    {{ csrfField() }}
+    <div class="grid items-start gap-6 lg:grid-cols-[1fr_340px]">
+      <div class="min-w-0 space-y-6">
+        <section class="card space-y-5 p-5 sm:p-6" aria-labelledby="info-titulo">
+          <h2 id="info-titulo" class="text-xl">Informações</h2>
+          @!campo({ nome: 'nome', rotulo: 'Nome do produto', valor: produto?.nome, obrigatorio: true, maxlength: 150, placeholder: 'Ex.: Ração Finotrato Gold, Coleira Ajustável' })
+          @!campo({ nome: 'marca', rotulo: 'Marca', valor: produto?.marca, maxlength: 80 })
+          @!campo({ nome: 'descricao', rotulo: 'Descrição', tipo: 'textarea', linhas: 5, valor: produto?.descricao, maxlength: 5000 })
+        </section>
+
+        <section class="card space-y-4 p-5 sm:p-6" aria-labelledby="foto-titulo">
+          <h2 id="foto-titulo" class="text-xl">Foto principal</h2>
+          <div class="flex flex-wrap items-center gap-5">
+            <div class="grid h-36 w-36 place-items-center rounded-[18px] border-2 border-marinho bg-azul-100 p-2">
+              <img id="previa-foto" src="{{ produto ? produto.imagemUrl : '/images/mascote.svg' }}" alt="" class="h-full w-full object-contain">
+            </div>
+            <div class="space-y-2">
+              <label class="btn btn-ghost cursor-pointer">
+                {{{ icone('i-plus') }}} Escolher foto
+                <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp" class="sr-only" data-previa="#previa-foto">
+              </label>
+              <p class="hint">JPG, PNG ou WEBP até 4 MB. Cada variação pode ter a sua foto na tabela abaixo.</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="card overflow-hidden" aria-labelledby="var-titulo" data-editor-variacoes>
+          <script type="application/json" data-editor-json>{{{ json(editor) }}}</script>
+          <div class="space-y-4 p-5 pb-3 sm:p-6 sm:pb-3">
+            <div>
+              <h2 id="var-titulo" class="text-xl">Variações</h2>
+              <p class="text-sm text-marinho-500">Dê nome às opções que mudam entre as versões do produto (ex.: <strong>Fase</strong> e <strong>Peso</strong> numa ração, <strong>Tamanho</strong> e <strong>Cor</strong> numa coleira). Cada linha é uma versão à venda, com preço e estoque próprios. Produto sem opções: deixe os nomes em branco e use uma linha só.</p>
+            </div>
+            <div class="grid gap-3 sm:grid-cols-3">
+              @each(k in [0, 1, 2])
+                <div class="field">
+                  <label for="opcao-{{ k }}" class="label">Opção {{ k + 1 }}</label>
+                  <input id="opcao-{{ k }}" name="opcoes[{{ k }}]" value="{{ opcoes[k] || '' }}" class="input" maxlength="30" placeholder="{{ ['Ex.: Tamanho', 'Ex.: Cor', 'Ex.: Sabor'][k] }}" data-opcao-nome>
+                </div>
+              @end
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="tabela min-w-[56rem]">
+              <thead data-cabecalho></thead>
+              <tbody data-linhas></tbody>
+            </table>
+          </div>
+          <noscript><p class="alerta alerta-aviso m-4">Ative o JavaScript para editar as variações.</p></noscript>
+          <div class="border-t-2 border-marinho-100 p-4">
+            <button class="btn btn-ghost btn-sm" type="button" data-adicionar-variacao>{{{ icone('i-plus') }}} Adicionar variação</button>
+          </div>
+        </section>
+
+        <section class="card space-y-4 p-5 sm:p-6" aria-labelledby="det-titulo">
+          <div>
+            <h2 id="det-titulo" class="text-xl">Informações fixas</h2>
+            <p class="text-sm text-marinho-500">Aparecem na página do produto. Ex.: Sabor: Carne, Material: Nylon.</p>
+          </div>
+          <div class="grid gap-2">
+            @each((d, i) in linhasDetalhes)
+              <div class="grid grid-cols-[1fr_2fr] gap-2">
+                <label class="sr-only" for="det-nome-{{ i }}">Nome da informação {{ i + 1 }}</label>
+                <input id="det-nome-{{ i }}" name="detalhes[{{ i }}][nome]" value="{{ d.nome || '' }}" class="input !py-2" maxlength="40" placeholder="Nome">
+                <label class="sr-only" for="det-valor-{{ i }}">Valor da informação {{ i + 1 }}</label>
+                <input id="det-valor-{{ i }}" name="detalhes[{{ i }}][valor]" value="{{ d.valor || '' }}" class="input !py-2" maxlength="120" placeholder="Valor">
+              </div>
+            @end
+          </div>
+        </section>
+      </div>
+
+      <div class="min-w-0 space-y-6 lg:sticky lg:top-6">
+        <section class="card space-y-5 p-5" aria-labelledby="vis-titulo">
+          <h2 id="vis-titulo" class="text-xl">Visibilidade</h2>
+          @!switch({ nome: 'ativo', rotulo: 'Visível na loja', texto: 'Desligue para esconder sem apagar.', marcado: old('ativo') ?? (produto ? produto.ativo : true) })
+          @!switch({ nome: 'destaque', rotulo: 'Mostrar em “Mais pedidos”', marcado: old('destaque') ?? produto?.destaque })
+        </section>
+        <section class="card space-y-5 p-5" aria-labelledby="org-titulo">
+          <h2 id="org-titulo" class="text-xl">Organização</h2>
+          @let(categoriaId = old('categoriaId') ?? produto?.categoriaId)
+          <div class="field">
+            <label for="categoria" class="label">Categoria</label>
+            <select id="categoria" name="categoriaId" class="input">
+              <option value="">Sem categoria</option>
+              @each(cat in categorias)
+                <option value="{{ cat.id }}" {{ String(categoriaId) === String(cat.id) ? 'selected' : '' }}>{{ cat.nome }}</option>
+              @end
+            </select>
+          </div>
+          @let(pet = old('pet') ?? produto?.pet)
+          <div class="field">
+            <label for="pet" class="label">Para qual pet</label>
+            <select id="pet" name="pet" class="input">
+              <option value="">Todos / não se aplica</option>
+              @each((info, slug) in PETS)
+                <option value="{{ slug }}" {{ pet === slug ? 'selected' : '' }}>{{ info.nome }}</option>
+              @end
+            </select>
+          </div>
+        </section>
+        @if(produto && produto.variacoes.length)
+          <section aria-labelledby="prev-titulo">
+            <h2 id="prev-titulo" class="mb-3 text-xl">Como aparece na loja</h2>
+            <div class="max-w-[260px]">
+              @!produto.card({ produto })
+            </div>
+          </section>
+        @end
+      </div>
+    </div>
+
+    <div class="sticky bottom-0 z-10 -mx-4 mt-8 flex flex-wrap items-center justify-between gap-3 border-t-2 border-marinho bg-white px-4 py-3 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      @if(produto)
+        <button type="button" class="btn btn-perigo btn-sm" data-abrir="excluir-produto">{{{ icone('i-trash', 'h-4 w-4') }}} Excluir produto</button>
+      @else
+        <span></span>
+      @end
+      <div class="flex flex-wrap gap-3">
+        <a class="btn btn-ghost" href="{{ route('admin.produtos.index') }}">Cancelar</a>
+        <button class="btn btn-accent" type="submit">Salvar produto</button>
+      </div>
+    </div>
+  </form>
+
+  @if(produto)
+    <dialog id="excluir-produto" class="dialogo" aria-labelledby="excluir-produto-titulo">
+      <h2 id="excluir-produto-titulo" class="text-xl">Excluir este produto?</h2>
+      <p class="mt-2 text-marinho-500">Se ele já foi vendido, apenas fica escondido da loja para manter o histórico dos pedidos. Para só esconder, desligue “Visível na loja”.</p>
+      <div class="mt-6 flex flex-wrap justify-end gap-3">
+        <button type="button" class="btn btn-ghost" data-fechar>Voltar</button>
+        <form method="POST" action="{{ route('admin.produtos.destroy', { id: produto.id }, { qs: { _method: 'DELETE' } }) }}">
+          {{ csrfField() }}
+          <button type="submit" class="btn btn-perigo">Excluir produto</button>
+        </form>
+      </div>
+    </dialog>
+  @end
+@end

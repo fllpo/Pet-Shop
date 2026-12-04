@@ -1,0 +1,15 @@
+{{-- itens: [{ nome, url? }]; o último é a página atual --}}
+<nav aria-label="Você está em" class="text-sm">
+  <ol class="flex flex-wrap items-center gap-1.5 text-marinho-500">
+    @each((item, i) in itens)
+      <li class="flex items-center gap-1.5">
+        @if(i < itens.length - 1)
+          <a href="{{ item.url }}" class="font-medium hover:text-azul hover:underline">{{ item.nome }}</a>
+          {{{ icone('i-chevron-right', 'h-4 w-4 text-marinho-200') }}}
+        @else
+          <span aria-current="page" class="font-semibold text-marinho">{{ item.nome }}</span>
+        @end
+      </li>
+    @end
+  </ol>
+</nav>

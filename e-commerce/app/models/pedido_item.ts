@@ -1,9 +1,16 @@
 import { DateTime } from 'luxon'
 import { BaseModel, column, belongsTo } from '@adonisjs/lucid/orm'
 import type { BelongsTo } from '@adonisjs/lucid/types/relations'
-import Pedido from './pedido.js'
-import Produto from './produto.js'
+import Pedido from '#models/pedido'
+import Produto, { urlImagemProduto } from '#models/produto'
+import ProdutoVariacao from '#models/produto_variacao'
 
+const numero = { consume: (v: string | number) => Number(v) }
+
+/**
+ * Item de um pedido. Guarda uma cópia (snapshot) de nome, variação, imagem e
+ * preço no momento da compra: o pedido não muda se o produto for editado.
+ */
 export default class PedidoItem extends BaseModel {
   static table = 'pedido_itens'
 
@@ -14,27 +21,30 @@ export default class PedidoItem extends BaseModel {
   declare pedidoId: string
 
   @column()
-  declare produtoId: string
+  declare produtoId: string | null
 
   @column()
-  declare produtoMarca: string
+  declare variacaoId: string | null
 
   @column()
-  declare produtoTipo: string
+  declare produtoNome: string
 
   @column()
-  declare produtoPeso: number
+  declare produtoMarca: string | null
 
   @column()
-  declare produtoImagem: string
+  declare variacaoDescricao: string | null
 
   @column()
+  declare produtoImagem: string | null
+
+  @column(numero)
   declare precoUnitario: number
 
   @column()
   declare quantidade: number
 
-  @column()
+  @column(numero)
   declare subtotal: number
 
   @column.dateTime({ autoCreate: true })
@@ -48,4 +58,11 @@ export default class PedidoItem extends BaseModel {
 
   @belongsTo(() => Produto)
   declare produto: BelongsTo<typeof Produto>
+
+  @belongsTo(() => ProdutoVariacao, { foreignKey: 'variacaoId' })
+  declare variacao: BelongsTo<typeof ProdutoVariacao>
+
+  get imagemUrl() {
+    return urlImagemProduto(this.produtoImagem)
+  }
 }

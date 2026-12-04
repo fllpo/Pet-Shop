@@ -1,0 +1,42 @@
+@layout.admin({ titulo: 'Seções da loja' })
+  <form action="{{ route('admin.secoes.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="space-y-6">
+    {{ csrfField() }}
+    <header class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-3xl sm:text-4xl">Seções da loja</h1>
+        <p class="mt-1 text-marinho-500">Escolha o que aparece no menu, na página inicial e nos filtros. Produtos de seções escondidas também saem da loja.</p>
+      </div>
+      <button type="submit" class="btn btn-accent">{{{ icone('i-check') }}} Salvar</button>
+    </header>
+
+    <div class="grid gap-6 lg:grid-cols-2">
+      <section class="card p-5 sm:p-6" aria-labelledby="titulo-pets">
+        <h2 id="titulo-pets" class="text-xl">Pets</h2>
+        <p class="mt-1 text-sm text-marinho-500">Os botões "Compre por tipo de pet" e o menu da loja.</p>
+        <div class="mt-5 divide-y-2 divide-marinho-100">
+          @each(pet in secoes.petsVisiveis.concat(secoes.petsOcultos.map((slug) => ({ slug, ...PETS[slug] }))).sort((a, b) => Object.keys(PETS).indexOf(a.slug) - Object.keys(PETS).indexOf(b.slug)))
+            <div class="py-3">
+              @!switch({ nome: 'pets[]', valor: pet.slug, rotulo: pet.nome, texto: (porPet[pet.slug] || 0) + ' produto(s) cadastrado(s)', marcado: !secoes.petsOcultos.includes(pet.slug) })
+            </div>
+          @end
+        </div>
+      </section>
+
+      <section class="card p-5 sm:p-6" aria-labelledby="titulo-categorias">
+        <h2 id="titulo-categorias" class="text-xl">Categorias</h2>
+        <p class="mt-1 text-sm text-marinho-500">O menu de categorias e o filtro do catálogo. Ração não aparece no menu, só nos filtros.</p>
+        <div class="mt-5 divide-y-2 divide-marinho-100">
+          @each(cat in secoes.categorias)
+            <div class="py-3">
+              @!switch({ nome: 'categorias[]', valor: cat.id, rotulo: cat.nome, texto: (porCategoria[cat.id] || 0) + ' produto(s) cadastrado(s)', marcado: cat.visivel })
+            </div>
+          @end
+        </div>
+      </section>
+    </div>
+
+    <div class="flex justify-end">
+      <button type="submit" class="btn btn-accent">{{{ icone('i-check') }}} Salvar</button>
+    </div>
+  </form>
+@end

@@ -1,292 +1,219 @@
 import { BaseSeeder } from '@adonisjs/lucid/seeders'
+import db from '@adonisjs/lucid/services/db'
+import Categoria from '#models/categoria'
 import Produto from '#models/produto'
+import { slugify } from '#utils/formatacao'
+import type { Pet } from '#constants/catalogo'
+
+type Variacao = {
+  atributos?: Record<string, string>
+  preco: number
+  precoCartao?: number
+  precoAntigo?: number
+  estoque?: number
+  imagem?: string
+}
+
+type Exemplo = {
+  nome: string
+  marca?: string
+  categoria: string
+  pet?: Pet
+  imagem?: string
+  descricao?: string
+  opcoes?: string[]
+  detalhes?: Record<string, string>
+  destaque?: boolean
+  variacoes: Variacao[]
+}
+
+/**
+ * Catálogo de exemplo. Não duplica: produtos com o mesmo slug são ignorados.
+ * Mostra os três formatos possíveis:
+ *   - ração com variações de Fase e Peso (Finotrato Gold Filhote/Adulto)
+ *   - acessório com Tamanho e Cor (coleira)
+ *   - produto simples, com uma variação só
+ */
+const EXEMPLOS: Exemplo[] = [
+  {
+    nome: 'Ração Finotrato Gold',
+    marca: 'Finotrato',
+    categoria: 'racao',
+    pet: 'caes',
+    imagem: 'dzeejvkb6br9ki3n1qv5uz9i.webp',
+    descricao: 'Ração super premium para cães, com proteínas selecionadas e sem corantes.',
+    opcoes: ['Fase'],
+    detalhes: { Peso: '15 kg' },
+    destaque: true,
+    variacoes: [
+      {
+        atributos: { Fase: 'Filhote' },
+        preco: 202,
+        precoCartao: 205,
+        imagem: 'rvd3gygh269tkbgivcnqt4l3.webp',
+      },
+      { atributos: { Fase: 'Adulto' }, preco: 178, precoCartao: 180, precoAntigo: 189.9 },
+    ],
+  },
+  {
+    nome: 'Ração Golden Mini Bits',
+    marca: 'Golden',
+    categoria: 'racao',
+    pet: 'caes',
+    opcoes: ['Fase'],
+    detalhes: { Sabor: 'Frango e Arroz', Peso: '15 kg' },
+    variacoes: [
+      { atributos: { Fase: 'Filhote' }, preco: 140, precoCartao: 142 },
+      { atributos: { Fase: 'Adulto' }, preco: 170, precoCartao: 172 },
+    ],
+  },
+  {
+    nome: 'Ração Golden Especial',
+    marca: 'Golden',
+    categoria: 'racao',
+    pet: 'caes',
+    imagem: 'qh0zr4ojudkqa2r4spy2zocz.webp',
+    detalhes: { Sabor: 'Carne e Frango', Fase: 'Adulto', Peso: '15 kg' },
+    destaque: true,
+    variacoes: [{ preco: 160, precoCartao: 163 }],
+  },
+  {
+    nome: 'Ração Foster',
+    marca: 'Foster',
+    categoria: 'racao',
+    pet: 'caes',
+    imagem: 'xcn3ahp3lqrfryetvkwaz4bx.webp',
+    detalhes: { Sabor: 'Carne', Fase: 'Adulto', Peso: '15 kg' },
+    variacoes: [{ preco: 92, precoCartao: 94 }],
+  },
+  {
+    nome: 'Ração Whiskas',
+    marca: 'Whiskas',
+    categoria: 'racao',
+    pet: 'gatos',
+    imagem: 'qcf0w5x0jfp4asijqonckjcy.webp',
+    opcoes: ['Sabor'],
+    detalhes: { Fase: 'Adulto', Peso: '10 kg' },
+    destaque: true,
+    variacoes: [
+      { atributos: { Sabor: 'Peixe' }, preco: 170 },
+      { atributos: { Sabor: 'Carne' }, preco: 170 },
+    ],
+  },
+  {
+    nome: 'Ração Multicat',
+    marca: 'Multicat',
+    categoria: 'racao',
+    pet: 'gatos',
+    imagem: 'a1t2ev0lq2tsmnbifchnlm9j.webp',
+    opcoes: ['Linha'],
+    detalhes: { Peso: '10 kg' },
+    variacoes: [
+      { atributos: { Linha: 'Mix' }, preco: 89.9, precoCartao: 92 },
+      {
+        atributos: { Linha: 'Castrado' },
+        preco: 119,
+        precoCartao: 123,
+        imagem: 'dx59ye1aktqcvh53uhk7nba9.webp',
+      },
+    ],
+  },
+  {
+    nome: 'Milho para aves',
+    categoria: 'racao',
+    pet: 'aves',
+    imagem: 'auuxoilaprhlmuaxhwbqupuf.webp',
+    opcoes: ['Tipo'],
+    detalhes: { Peso: '15 kg' },
+    variacoes: [
+      { atributos: { Tipo: 'Grão' }, preco: 45 },
+      { atributos: { Tipo: 'Picado' }, preco: 49 },
+    ],
+  },
+  {
+    nome: 'Ração para coelhos',
+    categoria: 'racao',
+    pet: 'roedores',
+    imagem: 'ladzi8wkilikt3hycon1dng5.webp',
+    detalhes: { Peso: '20 kg' },
+    variacoes: [{ preco: 89 }],
+  },
+  {
+    nome: 'Coleira Ajustável Nylon',
+    marca: 'Lipe Show',
+    categoria: 'acessorios',
+    pet: 'caes',
+    descricao: 'Coleira de nylon com fivela de engate rápido e argola para guia. Lavável.',
+    opcoes: ['Tamanho', 'Cor'],
+    detalhes: { Material: 'Nylon' },
+    destaque: true,
+    variacoes: [
+      { atributos: { Tamanho: 'P', Cor: 'Azul' }, preco: 24.9, estoque: 8 },
+      { atributos: { Tamanho: 'P', Cor: 'Laranja' }, preco: 24.9, estoque: 6 },
+      { atributos: { Tamanho: 'M', Cor: 'Azul' }, preco: 29.9, estoque: 10 },
+      { atributos: { Tamanho: 'M', Cor: 'Laranja' }, preco: 29.9, estoque: 3 },
+      { atributos: { Tamanho: 'G', Cor: 'Azul' }, preco: 34.9, estoque: 5 },
+      { atributos: { Tamanho: 'G', Cor: 'Laranja' }, preco: 34.9, estoque: 0 },
+    ],
+  },
+  {
+    nome: 'Petisco Bifinho de Carne',
+    marca: 'Keldog',
+    categoria: 'petiscos',
+    pet: 'caes',
+    opcoes: ['Peso'],
+    variacoes: [
+      { atributos: { Peso: '65 g' }, preco: 6.9 },
+      { atributos: { Peso: '500 g' }, preco: 39.9, precoAntigo: 44.9 },
+    ],
+  },
+]
+
 export default class extends BaseSeeder {
   async run() {
-    await Produto.createMany([
-      {
-        marca: 'Foster',
-        imagem: 'xcn3ahp3lqrfryetvkwaz4bx.webp',
-        tipo: 'Comum',
-        sabor: 'Carne',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 100,
-        preco_pix: 92.0,
-        preco_cartao: 94.0,
-      },
-      {
-        marca: 'Chacal',
-        imagem: 't1y6r9pq9wj97dhfhj538p86.webp',
-        tipo: 'Comum',
-        sabor: 'Carne',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 100,
-        preco_pix: 71.9,
-        preco_cartao: 75.0,
-      },
-      {
-        marca: 'Tuko',
-        imagem: 'ych7mf6611ot8rkgdop3n20g.webp',
-        tipo: 'Comum',
-        sabor: 'Carne',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 14,
-        quantidade: 100,
-        preco_pix: 64.9,
-        preco_cartao: 69.9,
-      },
-      {
-        marca: 'Multidog',
-        imagem: 'sftp6ukkf8g92ecjtwgfvgvy.webp',
-        tipo: 'Vitaminada',
-        sabor: 'Carne',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 100,
-        preco_pix: 98.9,
-        preco_cartao: 102.0,
-      },
-      {
-        marca: 'Multidog',
-        imagem: 'k9kc031c3zl1cjjq56l80mcd.webp',
-        tipo: 'Chips',
-        sabor: 'Carne e Frango',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 90,
-        preco_pix: 98.9,
-        preco_cartao: 102.0,
-      },
-      {
-        marca: 'Golden',
-        tipo: 'Porte grande',
-        sabor: 'Frango e Arroz',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 100,
-        preco_pix: 170.0,
-        preco_cartao: 172.0,
-      },
-      {
-        marca: 'Golden',
-        tipo: 'Mini Bits',
-        sabor: 'Frango e Arroz',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 100,
-        preco_pix: 170.0,
-        preco_cartao: 172.0,
-      },
-      {
-        marca: 'Golden',
-        tipo: 'Mini Bits',
-        sabor: 'Frango e Arroz',
-        fase: 'Filhote',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 50,
-        preco_pix: 140.0,
-        preco_cartao: 142.0,
-      },
-      {
-        marca: 'Golden',
-        imagem: 'qh0zr4ojudkqa2r4spy2zocz.webp',
-        tipo: 'Especial',
-        sabor: 'Carne e Frango',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 50,
-        preco_pix: 160.0,
-        preco_cartao: 163.0,
-      },
-      {
-        marca: 'Finotrato',
-        imagem: 'dzeejvkb6br9ki3n1qv5uz9i.webp',
-        tipo: 'Gold',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 70,
-        preco_pix: 178.0,
-        preco_cartao: 180.0,
-      },
-      {
-        marca: 'Finotrato',
-        imagem: 'rvd3gygh269tkbgivcnqt4l3.webp',
-        tipo: 'Gold',
-        fase: 'Filhote',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 70,
-        preco_pix: 202.0,
-        preco_cartao: 205.0,
-      },
-      {
-        marca: 'Finotrato ',
-        imagem: 'n3wci5bxhjtdqifwwf16adw6.webp',
-        tipo: 'Active',
-        sabor: 'Frango e Arroz',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 70,
-        preco_pix: 169.0,
-        preco_cartao: 172.0,
-      },
-      {
-        marca: 'Finotrato ',
-        tipo: 'Senior',
-        fase: 'Idoso',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 70,
-        preco_pix: 169.0,
-        preco_cartao: 172.0,
-      },
-      {
-        marca: 'Bonavitta',
-        sabor: 'Frango e Arroz',
-        fase: 'Adulto',
-        animal: 'Cachorro',
-        peso_saco: 15,
-        quantidade: 40,
-        preco_pix: 168.0,
-        preco_cartao: 172.0,
-      },
-      {
-        marca: 'Whiskas',
-        imagem: 'qcf0w5x0jfp4asijqonckjcy.webp',
-        tipo: 'Comum',
-        sabor: 'Peixe',
-        fase: 'Adulto',
-        animal: 'Gato',
-        peso_saco: 10,
-        quantidade: 110,
-        preco_pix: 170.0,
-        preco_cartao: 170.0,
-      },
-      {
-        marca: 'Whiskas',
-        tipo: 'Comum',
-        sabor: 'Carne',
-        fase: 'Adulto',
-        animal: 'Gato',
-        peso_saco: 10,
-        quantidade: 110,
-        preco_pix: 170.0,
-        preco_cartao: 170.0,
-      },
-      {
-        marca: 'Multicat',
-        imagem: 'a1t2ev0lq2tsmnbifchnlm9j.webp',
-        tipo: 'Mix',
-        fase: 'Adulto',
-        animal: 'Gato',
-        peso_saco: 10,
-        quantidade: 130,
-        preco_pix: 89.9,
-        preco_cartao: 92.0,
-      },
-      {
-        marca: 'Multicat',
-        sabor: 'Peixe',
-        fase: 'Adulto',
-        animal: 'Gato',
-        peso_saco: 10,
-        quantidade: 100,
-        preco_pix: 89.9,
-        preco_cartao: 92.0,
-      },
-      {
-        marca: 'Multicat',
-        imagem: 'dx59ye1aktqcvh53uhk7nba9.webp',
-        tipo: 'Castrado',
-        fase: 'Adulto',
-        animal: 'Gato',
-        peso_saco: 10,
-        quantidade: 100,
-        preco_pix: 119.0,
-        preco_cartao: 123.0,
-      },
-      {
-        marca: 'Golden',
-        imagem: 'f4fdaglg27glfq6z81jujwgc.webp',
-        sabor: 'Salmão',
-        fase: 'Adulto',
-        animal: 'Gato',
-        peso_saco: 10,
-        quantidade: 95,
-        preco_pix: 160.0,
-        preco_cartao: 162.0,
-      },
-      {
-        marca: 'Golden',
-        sabor: 'Carne',
-        fase: 'Adulto',
-        animal: 'Gato',
-        peso_saco: 10,
-        quantidade: 95,
-        preco_pix: 160.0,
-        preco_cartao: 162.0,
-      },
-      {
-        marca: 'Golden',
-        sabor: 'Salmão',
-        fase: 'Adulto',
-        tipo: 'Castrado',
-        animal: 'Gato',
-        peso_saco: 10,
-        quantidade: 95,
-        preco_pix: 176.0,
-        preco_cartao: 178.0,
-      },
-      {
-        marca: 'Crescimento',
-        animal: 'Galinha',
-        peso_saco: 20,
-        quantidade: 150,
-        preco_pix: 81.0,
-        preco_cartao: 81.0,
-        imagem: 'elfaxbn6lvakq0y0lef1baun.webp',
-      },
-      {
-        marca: 'Milho',
-        imagem: 'auuxoilaprhlmuaxhwbqupuf.webp',
-        tipo: 'Grão',
-        animal: 'Galinha',
-        peso_saco: 15,
-        quantidade: 160,
-        preco_pix: 45.0,
-        preco_cartao: 45.0,
-      },
-      {
-        marca: 'Milho',
-        imagem: 'auuxoilaprhlmuaxhwbqupuf.webp',
-        tipo: 'Picado',
-        animal: 'Galinha',
-        peso_saco: 15,
-        quantidade: 160,
-        preco_pix: 49.0,
-        preco_cartao: 49.0,
-      },
-      {
-        marca: 'Coelho',
-        imagem: 'ladzi8wkilikt3hycon1dng5.webp',
-        animal: 'Coelho',
-        peso_saco: 20,
-        quantidade: 80,
-        preco_pix: 89.0,
-        preco_cartao: 89.0,
-      },
-    ])
+    const todas = await Categoria.all()
+    const categorias = new Map(todas.map((c) => [c.slug, c.id]))
+    // Rações de exemplo só entram num banco vazio (bancos antigos já têm as migradas)
+    const temRacoes = !!(await Produto.query()
+      .where('categoria_id', categorias.get('racao') ?? 0)
+      .first())
+
+    await db.transaction(async (trx) => {
+      for (const exemplo of EXEMPLOS) {
+        if (exemplo.categoria === 'racao' && temRacoes) continue
+        const slug = slugify(exemplo.nome)
+        if (await Produto.query({ client: trx }).where('slug', slug).first()) continue
+
+        const produto = await Produto.create(
+          {
+            nome: exemplo.nome,
+            slug,
+            marca: exemplo.marca ?? null,
+            categoriaId: categorias.get(exemplo.categoria) ?? null,
+            pet: exemplo.pet ?? null,
+            descricao: exemplo.descricao ?? null,
+            imagem: exemplo.imagem ?? null,
+            opcoes: exemplo.opcoes ?? [],
+            detalhes: exemplo.detalhes ?? {},
+            ativo: true,
+            destaque: exemplo.destaque ?? false,
+          },
+          { client: trx }
+        )
+
+        await produto.related('variacoes').createMany(
+          exemplo.variacoes.map((v, ordem) => ({
+            atributos: v.atributos ?? {},
+            preco: v.preco,
+            precoCartao: v.precoCartao ?? null,
+            precoAntigo: v.precoAntigo ?? null,
+            estoque: v.estoque ?? 50,
+            imagem: v.imagem ?? null,
+            ativo: true,
+            ordem,
+          }))
+        )
+      }
+    })
   }
 }

@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  @include('partials/head')
+  <meta name="robots" content="noindex">
+</head>
+<body class="bg-azul-50">
+  @include('partials/icones')
+  <a href="#conteudo" class="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-50 focus:rounded-full focus:bg-laranja focus:px-4 focus:py-2 focus:font-semibold">Ir para o conteúdo</a>
+  <div class="min-h-screen lg:grid lg:grid-cols-[250px_1fr]">
+    <aside class="bg-marinho text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:flex-col">
+      <div class="flex items-center justify-between gap-3 px-4 py-3 lg:flex-col lg:items-start lg:px-6 lg:pb-4 lg:pt-6">
+        <a href="{{ route('admin.pedidos.index') }}" aria-label="{{ loja.nome }}, painel"><img src="/images/logo-reverso.svg" alt="{{ loja.nome }}" width="180" height="46" class="h-9 w-auto lg:h-11"></a>
+        <span class="badge badge-laranja">Painel da loja</span>
+      </div>
+      <nav class="flex gap-1.5 overflow-x-auto px-3 pb-3 lg:flex-col lg:px-4 lg:pb-0" aria-label="Painel">
+        @each(item in [{ rota: 'admin.pedidos', nome: 'Pedidos', icone: 'i-box' }, { rota: 'admin.produtos', nome: 'Produtos', icone: 'i-tag' }, { rota: 'admin.secoes', nome: 'Seções da loja', icone: 'i-menu' }])
+          @let(ativo = (rotaAtual || '').startsWith(item.rota))
+          <a href="{{ route(item.rota + '.index') }}" class="flex items-center gap-2.5 whitespace-nowrap rounded-full px-4 py-2.5 font-semibold {{ ativo ? 'bg-laranja text-marinho' : 'text-white hover:bg-marinho-500' }}" {{ ativo ? 'aria-current=page' : '' }}>
+            {{{ icone(item.icone) }}} {{ item.nome }}
+          </a>
+        @end
+        <a href="{{ route('home') }}" class="flex items-center gap-2.5 whitespace-nowrap rounded-full px-4 py-2.5 font-semibold text-white hover:bg-marinho-500 lg:mt-4">{{{ icone('i-store') }}} Ver a loja</a>
+      </nav>
+      <div class="mt-auto hidden border-t border-marinho-500 p-4 lg:block">
+        <p class="text-sm font-semibold">{{ auth.user.nome }}</p>
+        <form action="{{ route('auth.sair') }}" method="POST">
+          {{ csrfField() }}
+          <button type="submit" class="mt-1 text-sm text-marinho-200 underline underline-offset-4 hover:text-white">Sair</button>
+        </form>
+      </div>
+    </aside>
+    <div class="min-w-0">
+      <main id="conteudo" class="p-4 sm:p-6 lg:p-8">
+        <div class="mx-auto max-w-[1280px]">
+          {{{ await $slots.main() }}}
+        </div>
+      </main>
+    </div>
+  </div>
+  @include('partials/flash')
+</body>
+</html>

@@ -1,101 +1,11 @@
-@layout.app({title:"Ops!"})
-
-@slot('main')
-
-<main class="min-h-[calc(100vh-5rem)] flex items-center justify-center px-6 py-24 relative overflow-hidden">
-
-
-  <div class="absolute top-1/4 left-0 w-72 h-72 bg-primary/5 rounded-full blur-3xl -z-10"></div>
-  <div class="absolute bottom-1/4 right-0 w-80 h-80 bg-secondary/5 rounded-full blur-3xl -z-10"></div>
-
-  <span
-    class="material-symbols-outlined bone-particle absolute top-[18%] left-[12%] text-primary text-6xl rotate-12 opacity-60">
-    pets
-  </span>
-
-  <span
-    class="material-symbols-outlined bone-particle absolute top-[28%] right-[14%] text-secondary-container text-5xl -rotate-45 opacity-50">
-    question_mark
-  </span>
-
-  <span
-    class="material-symbols-outlined bone-particle absolute bottom-[22%] left-[8%] text-primary text-4xl rotate-180 opacity-40">
-    search
-  </span>
-
-  <span
-    class="material-symbols-outlined bone-particle absolute bottom-[18%] right-[10%] text-secondary-container text-4xl rotate-12 opacity-40">
-    pets
-  </span>
-
-
-
-  <div class="relative z-10 w-full max-w-2xl text-center">
-
-
-    <div class="w-64 h-64 md:w-72 md:h-72 flex items-center justify-center mb-6 mx-auto">
-      <img src="/images/page-eaten.svg" alt="Página não encontrada" class="w-full h-full object-contain" />
-    </div>
-
-
-    <div class="space-y-5">
-
-      <h1 class="font-display text-4xl md:text-6xl font-extrabold text-on-surface tracking-tighter leading-tight">
-        Ops! <span class="text-secondary-container">Sumiu</span>.
-      </h1>
-
-      <p class="font-body text-base md:text-lg text-on-surface-variant leading-relaxed max-w-xl mx-auto">
-        Parece que o nosso pet comeu uma das nossas páginas.
-        Mas não se preocupe, vamos te ajudar a encontrar o caminho de volta.
-      </p>
-
-    </div>
-
-
-    <div class="flex justify-center pt-8">
-
-      <a href="/"
-        class="btn-gradient px-8 py-4 bg-primary rounded-full text-on-primary font-bold text-sm tracking-wide   active:scale-95 transition-all duration-300 flex items-center gap-2 group">
-
-        <span class="material-symbols-outlined text-xl ">
-          arrow_back
-        </span>
-
-        Voltar para a página inicial
-
-      </a>
-
-    </div>
-
+@layout.loja({ titulo: 'Página não encontrada' })
+<div class="container-loja grid place-items-center gap-5 py-20 text-center">
+  <img src="/images/mascote.svg" alt="" width="240" height="212" class="w-56">
+  <h1 class="text-4xl">Não achamos esta página</h1>
+  <p class="max-w-[44ch] text-lg text-marinho-500">O endereço pode ter mudado ou o produto saiu do catálogo.</p>
+  <div class="flex flex-wrap justify-center gap-3">
+    <a href="{{ route('home') }}" class="btn btn-primary btn-lg">Ir para o início</a>
+    <a href="{{ route('catalogo.index') }}" class="btn btn-ghost btn-lg">Ver produtos</a>
   </div>
-
-</main>
-
-
-<script>
-  document.addEventListener('mousemove', (e) => {
-
-    const moveX = (e.clientX - window.innerWidth / 2) * 0.01;
-    const moveY = (e.clientY - window.innerHeight / 2) * 0.01;
-
-    document.querySelectorAll('.bone-particle').forEach((icon, index) => {
-
-      const speed = (index + 1) * 0.4;
-
-      const rotation =
-        icon.classList.contains('rotate-12')
-          ? '12deg'
-          : icon.classList.contains('-rotate-45')
-            ? '-45deg'
-            : '180deg';
-
-      icon.style.transform =
-        `translate(${moveX * speed}px, ${moveY * speed}px) rotate(${rotation})`;
-    });
-
-  });
-</script>
-
-@end
-
+</div>
 @end
