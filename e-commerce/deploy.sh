@@ -25,9 +25,8 @@ OBRIGATORIAS=(PORT HOST APP_KEY APP_URL LOG_LEVEL SESSION_DRIVER
 
 ENV_PRODUCAO="${ENV_PRODUCAO:-}"
 if [ -n "$ENV_PRODUCAO" ]; then
-  # Colado no Windows, o secret pode vir com  no fim das linhas
-  ENV_PRODUCAO="$(printf '%s
-' "$ENV_PRODUCAO" | tr -d '')"
+  # Colado no Windows, o secret pode vir com \r no fim das linhas
+  ENV_PRODUCAO="$(printf '%s\n' "$ENV_PRODUCAO" | tr -d '\r')"
   faltando=()
   for nome in "${OBRIGATORIAS[@]}"; do
     grep -qE "^${nome}=.+" <<<"$ENV_PRODUCAO" || faltando+=("$nome")
@@ -63,8 +62,7 @@ echo "3/6  Backup do banco (~/backups, últimos $BACKUPS_MANTIDOS)..."
 
 if [ -n "$ENV_PRODUCAO" ]; then
   echo "     Atualizando o .env do servidor (anterior em .env.anterior)..."
-  printf '%s
-' "$ENV_PRODUCAO" | "${SSH[@]}" 'umask 077 && cd ~/lipeshow &&
+  printf '%s\n' "$ENV_PRODUCAO" | "${SSH[@]}" 'umask 077 && cd ~/lipeshow &&
     { [ ! -f .env ] || cp -p .env .env.anterior; } && cat > .env.novo && mv .env.novo .env'
 fi
 
