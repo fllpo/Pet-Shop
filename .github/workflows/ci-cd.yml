@@ -9,6 +9,9 @@
 #   SSH_PRIVATE_KEY  conteúdo do LipeShow.pem
 #   SSH_HOST         IP ou domínio do servidor (ex.: 18.231.248.90)
 #   SSH_KNOWN_HOSTS  linha do servidor no known_hosts (ssh-keyscan -t ed25519 <ip>)
+# Opcional:
+#   ENV_PRODUCAO     conteúdo inteiro do .env de produção. Se existir, substitui
+#                    ~/lipeshow/.env a cada deploy (o anterior fica em .env.anterior)
 name: CI/CD
 
 on:
@@ -122,6 +125,7 @@ jobs:
       - name: Deploy
         env:
           SERVIDOR: ubuntu@${{ secrets.SSH_HOST }}
+          ENV_PRODUCAO: ${{ secrets.ENV_PRODUCAO }}
         run: CHAVE="$HOME/.ssh/lipeshow.pem" bash ./deploy.sh
 
       - name: Apagar chave

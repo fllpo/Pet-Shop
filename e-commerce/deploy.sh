@@ -5,7 +5,11 @@
 #
 # O que faz: monta a imagem fora do servidor (ele tem pouca memória), envia por
 # SSH, faz backup do banco, atualiza compose/nginx, reinicia, roda as migrations
-# e confere se o site respondeu. O .env do servidor (~/lipeshow/.env) não é tocado.
+# e confere se o site respondeu.
+#
+# O .env do servidor (~/lipeshow/.env) só é trocado se a variável ENV_PRODUCAO
+# vier preenchida (no GitHub, ela vem do secret de mesmo nome). Sem ela, o .env
+# que já está no servidor continua valendo. A versão anterior fica em .env.anterior.
 set -euo pipefail
 
 SERVIDOR="${SERVIDOR:-ubuntu@18.231.248.90}"
@@ -13,6 +17,30 @@ CHAVE="${CHAVE:-$HOME/.ssh/LipeShow.pem}"
 OPCOES_SSH=(-i "$CHAVE" -o BatchMode=yes -o StrictHostKeyChecking=yes)
 SSH=(ssh "${OPCOES_SSH[@]}" "$SERVIDOR")
 BACKUPS_MANTIDOS=10
+
+# Variáveis que o app (start/env.ts) e o compose exigem preenchidas. NODE_ENV
+# não entra porque o compose já define.
+OBRIGATORIAS=(PORT HOST APP_KEY APP_URL LOG_LEVEL SESSION_DRIVER
+  DB_HOST DB_PORT DB_USER DB_PASSWORD DB_DATABASE SMTP_HOST SMTP_PORT)
+
+ENV_PRODUCAO="${ENV_PRODUCAO:-}"
+if [ -n "$ENV_PRODUCAO" ]; then
+  # Colado no Windows, o secret pode vir com  no fim das linhas
+  ENV_PRODUCAO="$(printf '%s
+' "$ENV_PRODUCAO" | tr -d '')"
+  faltando=()
+  for nome in "${OBRIGATORIAS[@]}"; do
+    grep -qE "^${nome}=.+" <<<"$ENV_PRODUCAO" || faltando+=("$nome")
+  done
+  if [ ${#faltando[@]} -gt 0 ]; then
+    echo "ENV_PRODUCAO sem valor para: ${faltando[*]}. Nada foi publicado." >&2
+    exit 1
+  fi
+  if ! grep -qE '^APP_URL=https?://' <<<"$ENV_PRODUCAO"; then
+    echo "ENV_PRODUCAO: APP_URL precisa começar com http:// ou https://. Nada foi publicado." >&2
+    exit 1
+  fi
+fi
 
 echo "1/6  Montando a imagem..."
 docker build -q -t e-commerce-server:latest . >/dev/null
@@ -33,6 +61,13 @@ echo "3/6  Backup do banco (~/backups, últimos $BACKUPS_MANTIDOS)..."
     echo '     banco ainda não existe, nada a copiar'
   fi"
 
+if [ -n "$ENV_PRODUCAO" ]; then
+  echo "     Atualizando o .env do servidor (anterior em .env.anterior)..."
+  printf '%s
+' "$ENV_PRODUCAO" | "${SSH[@]}" 'umask 077 && cd ~/lipeshow &&
+    { [ ! -f .env ] || cp -p .env .env.anterior; } && cat > .env.novo && mv .env.novo .env'
+fi
+
 echo "4/6  Reiniciando..."
 "${SSH[@]}" 'cd ~/lipeshow && sudo docker compose up -d --remove-orphans >/dev/null 2>&1 && sudo docker image prune -f >/dev/null'
 
@@ -44,6 +79,10 @@ URL="http://${SERVIDOR#*@}/"
 if ! curl -fsS -o /dev/null --retry 10 --retry-delay 3 --retry-all-errors "$URL"; then
   echo "O site não respondeu em $URL. Últimos logs:" >&2
   "${SSH[@]}" 'sudo docker logs --tail 40 adonis_server' >&2 || true
+  if [ -n "$ENV_PRODUCAO" ]; then
+    echo "Se o problema for o .env novo, volte o anterior no servidor:" >&2
+    echo "  cd ~/lipeshow && cp .env.anterior .env && sudo docker compose up -d" >&2
+  fi
   exit 1
 fi
 
