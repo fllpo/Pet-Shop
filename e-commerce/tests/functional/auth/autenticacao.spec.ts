@@ -1,6 +1,6 @@
 import { test } from '@japa/runner'
 import Usuario from '#models/usuario'
-import { SENHA_TESTE, criarUsuario, usarBancoDeTeste } from '#tests/helpers'
+import { SENHA_TESTE, criarUsuario, usarBancoDeTeste, assertErroNoCampo } from '#tests/helpers'
 
 const cadastro = {
   nome: 'Maria Teste',
@@ -38,8 +38,9 @@ test.group('Autenticação', (group) => {
       .form({ ...cadastro, email: 'nao-e-email', senhaConfirmacao: 'outra' })
       .withCsrfToken()
       .redirects(0)
-    resposta.assertHasValidationError('email')
-    resposta.assertHasValidationError('senha')
+    assertErroNoCampo(resposta, 'email')
+    // VineJS 4: o erro do confirmed() fica no campo de confirmação
+    assertErroNoCampo(resposta, 'senhaConfirmacao')
   })
 
   test('cadastro recusa e-mail já usado, sem diferenciar maiúsculas', async ({ client }) => {

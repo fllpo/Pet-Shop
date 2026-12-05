@@ -1,5 +1,5 @@
 import app from '@adonisjs/core/services/app'
-import { cuid } from '@adonisjs/core/helpers'
+import { randomUUID } from 'node:crypto'
 import type { MultipartFile } from '@adonisjs/core/bodyparser'
 import fs from 'node:fs/promises'
 import path from 'node:path'
@@ -30,7 +30,7 @@ export class ImagemService {
       throw new Error('Arquivo de imagem inválido')
     }
 
-    const nome = `${cuid()}.webp`
+    const nome = `${randomUUID()}.webp`
     await fs.mkdir(this.diretorio(pasta), { recursive: true })
 
     const produto = pasta === 'produtos'

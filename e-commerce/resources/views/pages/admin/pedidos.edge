@@ -13,9 +13,9 @@
     </div>
 
     <div class="flex flex-wrap gap-2" role="group" aria-label="Filtrar por status">
-      <a class="chip" aria-pressed="{{ !filtros.status ? 'true' : 'false' }}" href="{{ route('admin.pedidos.index') }}">Todos ({{ totalPedidos }})</a>
+      <a class="chip" aria-pressed="{{ !filtros.status ? 'true' : 'false' }}" href="{{ urlFor('admin.pedidos.index') }}">Todos ({{ totalPedidos }})</a>
       @each((info, status) in STATUS_PEDIDO)
-        <a class="chip" aria-pressed="{{ filtros.status === status ? 'true' : 'false' }}" href="{{ route('admin.pedidos.index', [], { qs: { status } }) }}">{{ info.nome }} ({{ contagem[status] }})</a>
+        <a class="chip" aria-pressed="{{ filtros.status === status ? 'true' : 'false' }}" href="{{ urlFor('admin.pedidos.index', [], { qs: { status } }) }}">{{ info.nome }} ({{ contagem[status] }})</a>
       @end
     </div>
 
@@ -52,7 +52,7 @@
             <tbody>
               @each(pedido in pedidos.all())
                 <tr>
-                  <td class="font-bold"><a href="{{ route('admin.pedidos.show', { id: pedido.id }) }}" class="hover:text-azul">#{{ pedido.numero }}</a></td>
+                  <td class="font-bold"><a href="{{ urlFor('admin.pedidos.show', { id: pedido.id }) }}" class="hover:text-azul">#{{ pedido.numero }}</a></td>
                   <td>
                     <span class="block font-semibold">{{ pedido.usuario?.nome }}</span>
                     <span class="text-sm text-marinho-500">{{ pedido.totalItens }} {{ pedido.totalItens === 1 ? 'item' : 'itens' }}</span>
@@ -62,7 +62,7 @@
                   <td class="text-sm">{{ pedido.pagamentoNome }}<br><span class="{{ pedido.pago ? 'text-sucesso' : 'text-marinho-500' }}">{{ pedido.pago ? 'Pago' : 'Pendente' }}</span></td>
                   <td class="text-sm">{{ pedido.entregaNome }}</td>
                   <td>
-                    <form action="{{ route('admin.pedidos.update', { id: pedido.id }, { qs: { _method: 'PUT' } }) }}" method="POST" class="flex items-center gap-2">
+                    <form action="{{ urlFor('admin.pedidos.update', { id: pedido.id }, { qs: { _method: 'PUT' } }) }}" method="POST" class="flex items-center gap-2">
                       {{ csrfField() }}
                       <input type="hidden" name="avisar" value="1">
                       <label class="sr-only" for="status-{{ pedido.id }}">Status do pedido #{{ pedido.numero }}</label>
@@ -76,7 +76,7 @@
                       @end
                     </form>
                   </td>
-                  <td class="text-right"><a href="{{ route('admin.pedidos.show', { id: pedido.id }) }}" class="btn btn-ghost btn-icon btn-sm" aria-label="Ver pedido #{{ pedido.numero }}">{{{ icone('i-chevron-right') }}}</a></td>
+                  <td class="text-right"><a href="{{ urlFor('admin.pedidos.show', { id: pedido.id }) }}" class="btn btn-ghost btn-icon btn-sm" aria-label="Ver pedido #{{ pedido.numero }}">{{{ icone('i-chevron-right') }}}</a></td>
                 </tr>
               @end
             </tbody>

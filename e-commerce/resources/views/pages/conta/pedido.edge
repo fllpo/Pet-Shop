@@ -1,6 +1,6 @@
 @layout.loja({ titulo: `Pedido #${pedido.numero}` })
   <div class="container-loja py-8">
-    @!breadcrumb({ itens: [{ nome: 'Meus pedidos', url: route('conta.pedidos.index') }, { nome: `Pedido #${pedido.numero}` }] })
+    @!breadcrumb({ itens: [{ nome: 'Meus pedidos', url: urlFor('conta.pedidos.index') }, { nome: `Pedido #${pedido.numero}` }] })
     <div class="mt-4 flex flex-wrap items-center justify-between gap-4">
       <div>
         <h1 class="text-3xl sm:text-4xl">Pedido #{{ pedido.numero }}</h1>
@@ -37,7 +37,7 @@
         @if(pedido.podeSerCancelado)
           <button type="button" class="btn btn-perigo btn-block" data-abrir="dialogo-cancelar">Cancelar pedido</button>
           <dialog id="dialogo-cancelar" class="dialogo" aria-labelledby="cancelar-titulo">
-            <form action="{{ route('conta.pedidos.cancelar', { id: pedido.id }) }}" method="POST" class="space-y-4">
+            <form action="{{ urlFor('conta.pedidos.cancelar', { id: pedido.id }) }}" method="POST" class="space-y-4">
               {{ csrfField() }}
               <h2 id="cancelar-titulo" class="text-xl">Cancelar o pedido #{{ pedido.numero }}?</h2>
               <p class="text-marinho-500">Os produtos voltam para o estoque da loja. Essa ação não pode ser desfeita.</p>

@@ -1,13 +1,13 @@
 @layout.loja({ titulo })
   <div class="container-loja py-8">
-    @!breadcrumb({ itens: [{ nome: 'Início', url: route('home') }, { nome: titulo }] })
+    @!breadcrumb({ itens: [{ nome: 'Início', url: urlFor('home') }, { nome: titulo }] })
 
     <div class="mt-4 flex flex-wrap items-end justify-between gap-4">
       <div>
         <h1 class="text-3xl sm:text-4xl">{{ titulo }}</h1>
         <p class="mt-1 text-marinho-500">{{ produtos.total }} {{ produtos.total === 1 ? 'produto' : 'produtos' }}</p>
       </div>
-      <form method="GET" action="{{ route('catalogo.index') }}" class="flex items-center gap-3" data-auto-enviar>
+      <form method="GET" action="{{ urlFor('catalogo.index') }}" class="flex items-center gap-3" data-auto-enviar>
         @each(campo in ['q', 'categoria', 'pet'])
           @if(filtros[campo])
             <input type="hidden" name="{{ campo }}" value="{{ filtros[campo] }}">
@@ -32,13 +32,13 @@
         @each(chip in chips)
           <a class="chip" aria-pressed="true" href="{{ chip.url }}" aria-label="Remover filtro {{ chip.rotulo }}">{{ chip.rotulo }} {{{ icone('i-x', 'h-4 w-4') }}}</a>
         @end
-        <a href="{{ route('catalogo.index') }}" class="link-sutil ml-1 text-sm">Limpar filtros</a>
+        <a href="{{ urlFor('catalogo.index') }}" class="link-sutil ml-1 text-sm">Limpar filtros</a>
       </div>
     @end
 
     <div class="mt-6 grid gap-8 lg:grid-cols-[260px_1fr]">
       <aside id="filtros" aria-label="Filtros" class="order-last lg:order-none">
-        <form method="GET" action="{{ route('catalogo.index') }}" class="card px-5" data-auto-enviar>
+        <form method="GET" action="{{ urlFor('catalogo.index') }}" class="card px-5" data-auto-enviar>
           @if(filtros.q)
             <input type="hidden" name="q" value="{{ filtros.q }}">
           @end
@@ -95,7 +95,7 @@
             <h2 class="text-xl">Nenhum produto encontrado</h2>
             <p class="max-w-[42ch] text-marinho-500">Tente outra busca ou tire os filtros. Se preferir, pergunte pelo WhatsApp: a gente ajuda a achar.</p>
             <div class="flex flex-wrap justify-center gap-3">
-              <a href="{{ route('catalogo.index') }}" class="btn btn-primary">Ver todos os produtos</a>
+              <a href="{{ urlFor('catalogo.index') }}" class="btn btn-primary">Ver todos os produtos</a>
               <a href="{{ loja.whatsappLink }}" class="btn btn-ghost">{{{ icone('i-chat') }}} WhatsApp</a>
             </div>
           </div>

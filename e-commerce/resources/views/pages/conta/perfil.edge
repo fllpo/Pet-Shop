@@ -6,7 +6,7 @@
     </div>
 
     <div class="mt-8 grid items-start gap-6 lg:grid-cols-2">
-      <form action="{{ route('conta.perfil.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
+      <form action="{{ urlFor('conta.perfil.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
         {{ csrfField() }}
         <h2 class="text-xl">Meus dados</h2>
         @!campo({ nome: 'nome', rotulo: 'Nome completo', valor: auth.user.nome, obrigatorio: true, autocomplete: 'name' })
@@ -19,7 +19,7 @@
         <button type="submit" class="btn btn-primary">Salvar dados</button>
       </form>
 
-      <form action="{{ route('conta.endereco.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
+      <form action="{{ urlFor('conta.endereco.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
         {{ csrfField() }}
         <h2 class="text-xl">Endereço de entrega</h2>
         <div class="grid gap-4 sm:grid-cols-[160px_1fr]">

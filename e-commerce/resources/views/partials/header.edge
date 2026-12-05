@@ -7,10 +7,10 @@
 </div>
 <header class="sticky top-0 z-30 border-b-2 border-marinho bg-white">
   <div class="container-loja flex items-center gap-3 py-3 sm:gap-6">
-    <a href="{{ route('home') }}" class="shrink-0" aria-label="{{ loja.nome }}, página inicial">
+    <a href="{{ urlFor('home') }}" class="shrink-0" aria-label="{{ loja.nome }}, página inicial">
       <img src="/images/logo.svg" alt="{{ loja.nome }}" width="180" height="46" class="h-9 w-auto sm:h-11">
     </a>
-    <form action="{{ route('catalogo.index') }}" method="GET" role="search" class="hidden min-w-0 flex-1 items-center gap-2 rounded-full border-2 border-marinho bg-white py-1 pl-4 pr-1 md:flex">
+    <form action="{{ urlFor('catalogo.index') }}" method="GET" role="search" class="hidden min-w-0 flex-1 items-center gap-2 rounded-full border-2 border-marinho bg-white py-1 pl-4 pr-1 md:flex">
       {{{ icone('i-search', 'text-marinho-400') }}}
       <label for="busca-topo" class="sr-only">Buscar produtos</label>
       <input id="busca-topo" name="q" type="search" value="{{ request?.input('q', '') ?? '' }}" placeholder="Busque ração, coleira, areia..." class="min-w-0 flex-1 border-0 bg-transparent py-1.5 text-sm focus:outline-none" autocomplete="off">
@@ -18,20 +18,20 @@
     </form>
     <nav class="ml-auto flex items-center gap-1 sm:gap-2" aria-label="Conta e carrinho">
       @if(auth?.user?.isAdmin)
-        <a href="{{ route('admin.pedidos.index') }}" class="btn btn-ghost btn-sm hidden border-transparent shadow-none sm:inline-flex">Painel</a>
+        <a href="{{ urlFor('admin.pedidos.index') }}" class="btn btn-ghost btn-sm hidden border-transparent shadow-none sm:inline-flex">Painel</a>
       @end
       @if(auth?.user)
-        <a href="{{ route('conta.perfil') }}" class="btn btn-ghost border-transparent shadow-none !px-3" aria-label="Minha conta">
+        <a href="{{ urlFor('conta.perfil') }}" class="btn btn-ghost border-transparent shadow-none !px-3" aria-label="Minha conta">
           {{{ icone('i-user', 'h-6 w-6') }}}
           <span class="hidden text-sm lg:inline">{{ auth?.user.primeiroNome }}</span>
         </a>
       @else
-        <a href="{{ route('auth.entrar') }}" class="btn btn-ghost border-transparent shadow-none !px-3" aria-label="Entrar">
+        <a href="{{ urlFor('auth.entrar') }}" class="btn btn-ghost border-transparent shadow-none !px-3" aria-label="Entrar">
           {{{ icone('i-user', 'h-6 w-6') }}}
           <span class="hidden text-sm lg:inline">Entrar</span>
         </a>
       @end
-      <a href="{{ route('carrinho.index') }}" class="btn btn-primary relative !px-4" aria-label="Carrinho, {{ carrinhoQuantidade || 0 }} {{ carrinhoQuantidade === 1 ? 'item' : 'itens' }}">
+      <a href="{{ urlFor('carrinho.index') }}" class="btn btn-primary relative !px-4" aria-label="Carrinho, {{ carrinhoQuantidade || 0 }} {{ carrinhoQuantidade === 1 ? 'item' : 'itens' }}">
         {{{ icone('i-cart', 'h-5 w-5') }}}
         <span class="hidden sm:inline">Carrinho</span>
         @if(carrinhoQuantidade > 0)
@@ -43,15 +43,15 @@
   <div class="border-t-2 border-marinho-100">
     <nav class="container-loja flex gap-1 overflow-x-auto py-2" aria-label="Categorias">
       @each(pet in (petsVisiveis || []))
-        <a href="{{ route('catalogo.index', [], { qs: { pet: pet.slug } }) }}" class="nav-link" {{ request?.input('pet') === pet.slug ? 'aria-current=page' : '' }}>{{ pet.nome }}</a>
+        <a href="{{ urlFor('catalogo.index', [], { qs: { pet: pet.slug } }) }}" class="nav-link" {{ request?.input('pet') === pet.slug ? 'aria-current=page' : '' }}>{{ pet.nome }}</a>
       @end
       @if((petsVisiveis || []).length && (categoriasMenu || []).length)
         <span class="mx-1 my-2 w-px shrink-0 bg-marinho-100" aria-hidden="true"></span>
       @end
       @each(cat in (categoriasMenu || []))
-        <a href="{{ route('catalogo.categoria', { slug: cat.slug }) }}" class="nav-link" {{ request?.url() === `/categorias/${cat.slug}` ? 'aria-current=page' : '' }}>{{ cat.nome }}</a>
+        <a href="{{ urlFor('catalogo.categoria', { slug: cat.slug }) }}" class="nav-link" {{ request?.url() === `/categorias/${cat.slug}` ? 'aria-current=page' : '' }}>{{ cat.nome }}</a>
       @end
-      <a href="{{ route('catalogo.index', [], { qs: { ofertas: 1 } }) }}" class="nav-link ml-auto flex items-center gap-1.5 !text-laranja-600">{{{ icone('i-tag', 'h-4 w-4') }}} Ofertas</a>
+      <a href="{{ urlFor('catalogo.index', [], { qs: { ofertas: 1 } }) }}" class="nav-link ml-auto flex items-center gap-1.5 !text-laranja-600">{{{ icone('i-tag', 'h-4 w-4') }}} Ofertas</a>
     </nav>
   </div>
 </header>

@@ -3,7 +3,7 @@
   carrinho; com várias, o botão leva à página para escolher.
 --}}
 @let(v = produto.variacaoPrincipal)
-@let(url = route('catalogo.show', { slug: produto.slug }))
+@let(url = urlFor('catalogo.show', { slug: produto.slug }))
 @let(unica = produto.variacoesAtivas.length === 1)
 <article class="produto-card">
   <a href="{{ url }}" class="produto-card__img" tabindex="-1" aria-hidden="true">
@@ -41,7 +41,7 @@
         @if(v.estoque <= 0)
           <span class="badge badge-erro shrink-0">Esgotado</span>
         @elseif(unica)
-          <form action="{{ route('carrinho.store') }}" method="POST" class="shrink-0">
+          <form action="{{ urlFor('carrinho.store') }}" method="POST" class="shrink-0">
             {{ csrfField() }}
             <input type="hidden" name="variacaoId" value="{{ v.id }}">
             <input type="hidden" name="quantidade" value="1">

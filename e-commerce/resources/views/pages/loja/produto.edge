@@ -3,8 +3,8 @@
   @let(fotos = [produto.imagemUrl, ...produto.variacoesAtivas.map((x) => x.imagemUrl).filter(Boolean)].filter((u, i, a) => a.indexOf(u) === i))
   <div class="container-loja py-8">
     @!breadcrumb({ itens: [
-      { nome: 'Início', url: route('home') },
-      ...(produto.categoria ? [{ nome: produto.categoria.nome, url: route('catalogo.categoria', { slug: produto.categoria.slug }) }] : []),
+      { nome: 'Início', url: urlFor('home') },
+      ...(produto.categoria ? [{ nome: produto.categoria.nome, url: urlFor('catalogo.categoria', { slug: produto.categoria.slug }) }] : []),
       { nome: produto.nome },
     ] })
 
@@ -51,7 +51,7 @@
           </div>
           <p class="mt-1 text-sm text-marinho-500">{{ cartaoAtivo ? 'Preço à vista no Pix ou na loja.' : `Pagamento por ${textoPagamento}.` }}</p>
 
-          <form action="{{ route('carrinho.store') }}" method="POST" class="mt-8 space-y-6">
+          <form action="{{ urlFor('carrinho.store') }}" method="POST" class="mt-8 space-y-6">
             {{ csrfField() }}
             <input type="hidden" name="variacaoId" value="{{ v.id }}" data-variacao-id>
 
@@ -127,7 +127,7 @@
 
     @if(relacionados.length)
       <section class="mt-16">
-        @!tituloSecao({ titulo: 'Você também pode gostar', link: route('catalogo.index') })
+        @!tituloSecao({ titulo: 'Você também pode gostar', link: urlFor('catalogo.index') })
         <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-4">
           @each((item, indice) in relacionados)
             @!produto.card({ produto: item, indice })

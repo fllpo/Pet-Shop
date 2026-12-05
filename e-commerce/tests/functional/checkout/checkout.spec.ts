@@ -7,6 +7,7 @@ import {
   criarUsuario,
   definirPagamentos,
   usarBancoDeTeste,
+  assertErroNoCampo,
 } from '#tests/helpers'
 
 const dadosCliente = { nome: 'Cliente Checkout', telefone: '21999990000' }
@@ -100,7 +101,7 @@ test.group('Checkout', (group) => {
       .loginAs(usuario)
       .redirects(0)
     semEndereco.assertStatus(302)
-    semEndereco.assertHasValidationError('endereco')
+    assertErroNoCampo(semEndereco, 'endereco')
     assert.isNull(await Pedido.findBy('usuario_id', usuario.id))
 
     const comEndereco = await client

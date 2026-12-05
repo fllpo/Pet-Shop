@@ -5,7 +5,7 @@
         <h1 class="text-3xl sm:text-4xl">Produtos</h1>
         <p class="mt-1 text-marinho-500">Cadastre qualquer tipo de produto, com variações de tamanho, cor, peso...</p>
       </div>
-      <a href="{{ route('admin.produtos.create') }}" class="btn btn-accent">{{{ icone('i-plus') }}} Novo produto</a>
+      <a href="{{ urlFor('admin.produtos.create') }}" class="btn btn-accent">{{{ icone('i-plus') }}} Novo produto</a>
     </header>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -64,7 +64,7 @@
                 @let(estoque = produto.variacoes.filter((v) => v.ativo).reduce((t, v) => t + v.estoque, 0))
                 <tr>
                   <td>
-                    <a href="{{ route('admin.produtos.edit', { id: produto.id }) }}" class="flex items-center gap-3 hover:text-azul">
+                    <a href="{{ urlFor('admin.produtos.edit', { id: produto.id }) }}" class="flex items-center gap-3 hover:text-azul">
                       <span class="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] border-2 border-marinho bg-azul-100"><img src="{{ produto.imagemUrl }}" alt="" class="h-10 w-10 object-contain"></span>
                       <span class="min-w-0"><span class="block font-semibold">{{ produto.nome }}</span><span class="text-sm text-marinho-500">{{ produto.marca || '' }}</span></span>
                     </a>
@@ -89,7 +89,7 @@
                       <span class="badge badge-pessego">Destaque</span>
                     @end
                   </td>
-                  <td class="text-right"><a href="{{ route('admin.produtos.edit', { id: produto.id }) }}" class="btn btn-ghost btn-icon btn-sm" aria-label="Editar {{ produto.nome }}">{{{ icone('i-edit') }}}</a></td>
+                  <td class="text-right"><a href="{{ urlFor('admin.produtos.edit', { id: produto.id }) }}" class="btn btn-ghost btn-icon btn-sm" aria-label="Editar {{ produto.nome }}">{{{ icone('i-edit') }}}</a></td>
                 </tr>
               @end
             </tbody>

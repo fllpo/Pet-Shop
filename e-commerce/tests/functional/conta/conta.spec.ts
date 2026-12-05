@@ -1,7 +1,13 @@
 import { test } from '@japa/runner'
 import Endereco from '#models/endereco'
 import { PedidoService } from '#services/pedido_service'
-import { ENDERECO_TESTE, criarProduto, criarUsuario, usarBancoDeTeste } from '#tests/helpers'
+import {
+  ENDERECO_TESTE,
+  criarProduto,
+  criarUsuario,
+  usarBancoDeTeste,
+  assertErroNoCampo,
+} from '#tests/helpers'
 
 const pedidos = new PedidoService()
 const retirada = { tipoEntrega: 'retirada', formaPagamento: 'pix' } as const
@@ -49,7 +55,7 @@ test.group('Conta do cliente', (group) => {
       .withCsrfToken()
       .loginAs(usuario)
       .redirects(0)
-    invalido.assertHasValidationError('cep')
+    assertErroNoCampo(invalido, 'cep')
 
     await client
       .put('/conta/endereco')

@@ -4,7 +4,7 @@ import hash from '@adonisjs/core/services/hash'
 import mail from '@adonisjs/mail/services/main'
 import Usuario from '#models/usuario'
 import { SenhaService } from '#services/senha_service'
-import { SENHA_TESTE, criarUsuario, usarBancoDeTeste } from '#tests/helpers'
+import { SENHA_TESTE, criarUsuario, usarBancoDeTeste, assertErroNoCampo } from '#tests/helpers'
 
 const servico = new SenhaService()
 const NOVA = 'nova-senha-segura'
@@ -108,7 +108,7 @@ test.group('Esqueci minha senha', (group) => {
       .form({ senha: 'curta', senhaConfirmacao: 'outra' })
       .withCsrfToken()
       .redirects(0)
-    resposta.assertHasValidationError('senha')
+    assertErroNoCampo(resposta, 'senha')
   })
 
   test('não gera outro link em menos de 1 minuto; o novo invalida o antigo', async ({ assert }) => {

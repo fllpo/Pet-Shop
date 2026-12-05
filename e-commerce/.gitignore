@@ -26,14 +26,13 @@ yarn-error.log
 # Platform specific
 .DS_Store
 
-# Docker specific
+# Docker: o compose.yaml local tem senha do banco; Dockerfile, .dockerignore,
+# nginx.conf e compose.servidor.yaml vão para o git porque o CI/CD precisa deles
 compose.yaml
-Dockerfile
-.dockerignore
+compose.local.yaml
 
 database/seeders/usuario_seeder.ts
 
-LightsailDefaultKey-sa-east-1.pem
 *.pem
 *.key
 
@@ -41,7 +40,13 @@ LightsailDefaultKey-sa-east-1.pem
 *.dump
 *.sql
 
-nginx.conf
-
 
 .claude
+claude.md
+# Gerado pelo AdonisJS 7 (indexEntities)
+.adonisjs
+
+# Gerado pelo Lucid a cada migration:run (os models não usam)
+database/schema.ts
+
+.gitignore

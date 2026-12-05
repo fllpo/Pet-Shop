@@ -25,7 +25,9 @@ const sessionConfig = defineConfig({
   cookie: {
     path: '/',
     httpOnly: true,
-    secure: app.inProduction,
+    // Cookie só por HTTPS quando o site estiver em HTTPS (APP_URL https://...).
+    // Com http://IP o navegador recusaria o cookie e ninguém conseguiria entrar.
+    secure: app.inProduction && env.get('APP_URL').startsWith('https://'),
     sameSite: 'lax',
   },
 

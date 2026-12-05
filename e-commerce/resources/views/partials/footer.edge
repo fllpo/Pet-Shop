@@ -7,11 +7,11 @@
     <div>
       <h2 class="text-base text-white">Comprar</h2>
       <ul class="mt-3 space-y-2 text-sm text-marinho-200">
-        <li><a href="{{ route('catalogo.index', [], { qs: { pet: 'caes' } }) }}" class="hover:text-white">Cães</a></li>
-        <li><a href="{{ route('catalogo.index', [], { qs: { pet: 'gatos' } }) }}" class="hover:text-white">Gatos</a></li>
-        <li><a href="{{ route('catalogo.index', [], { qs: { ofertas: 1 } }) }}" class="hover:text-white">Ofertas</a></li>
-        <li><a href="{{ route('carrinho.index') }}" class="hover:text-white">Carrinho</a></li>
-        <li><a href="{{ route('conta.pedidos.index') }}" class="hover:text-white">Meus pedidos</a></li>
+        <li><a href="{{ urlFor('catalogo.index', [], { qs: { pet: 'caes' } }) }}" class="hover:text-white">Cães</a></li>
+        <li><a href="{{ urlFor('catalogo.index', [], { qs: { pet: 'gatos' } }) }}" class="hover:text-white">Gatos</a></li>
+        <li><a href="{{ urlFor('catalogo.index', [], { qs: { ofertas: 1 } }) }}" class="hover:text-white">Ofertas</a></li>
+        <li><a href="{{ urlFor('carrinho.index') }}" class="hover:text-white">Carrinho</a></li>
+        <li><a href="{{ urlFor('conta.pedidos.index') }}" class="hover:text-white">Meus pedidos</a></li>
       </ul>
     </div>
     <div>

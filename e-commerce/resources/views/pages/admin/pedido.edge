@@ -1,5 +1,5 @@
 @layout.admin({ titulo: `Pedido #${pedido.numero}` })
-  @!breadcrumb({ itens: [{ nome: 'Pedidos', url: route('admin.pedidos.index') }, { nome: `Pedido #${pedido.numero}` }] })
+  @!breadcrumb({ itens: [{ nome: 'Pedidos', url: urlFor('admin.pedidos.index') }, { nome: `Pedido #${pedido.numero}` }] })
   <header class="mt-3 flex flex-wrap items-center justify-between gap-3">
     <div>
       <h1 class="text-3xl sm:text-4xl">Pedido #{{ pedido.numero }}</h1>
@@ -20,7 +20,7 @@
       </section>
 
       @if(pedido.status !== 'cancelado')
-        <form action="{{ route('admin.pedidos.update', { id: pedido.id }, { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
+        <form action="{{ urlFor('admin.pedidos.update', { id: pedido.id }, { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
           {{ csrfField() }}
           <h2 class="text-xl">Atualizar pedido</h2>
           <div class="field">
@@ -45,7 +45,7 @@
         </form>
 
         <dialog id="cancelar-pedido" class="dialogo" aria-labelledby="cancelar-titulo">
-          <form action="{{ route('admin.pedidos.update', { id: pedido.id }, { qs: { _method: 'PUT' } }) }}" method="POST" class="space-y-4">
+          <form action="{{ urlFor('admin.pedidos.update', { id: pedido.id }, { qs: { _method: 'PUT' } }) }}" method="POST" class="space-y-4">
             {{ csrfField() }}
             <input type="hidden" name="status" value="cancelado">
             <h2 id="cancelar-titulo" class="text-xl">Cancelar o pedido #{{ pedido.numero }}?</h2>

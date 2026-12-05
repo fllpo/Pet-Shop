@@ -46,8 +46,8 @@
       </div>
 
       <div class="mt-10 flex flex-wrap justify-center gap-3">
-        <a class="btn btn-ghost btn-lg" href="{{ route('conta.pedidos.show', { id: pedido.id }) }}">Acompanhar pedido</a>
-        <a class="btn btn-primary btn-lg" href="{{ route('catalogo.index') }}">Continuar comprando</a>
+        <a class="btn btn-ghost btn-lg" href="{{ urlFor('conta.pedidos.show', { id: pedido.id }) }}">Acompanhar pedido</a>
+        <a class="btn btn-primary btn-lg" href="{{ urlFor('catalogo.index') }}">Continuar comprando</a>
       </div>
     </div>
   </div>

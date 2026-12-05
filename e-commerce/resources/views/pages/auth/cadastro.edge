@@ -1,7 +1,7 @@
 @layout.auth({ titulo: 'Criar conta', chamada: 'Crie sua conta', apoio: 'Compre mais rápido e acompanhe cada pedido do seu pet.' })
   <h1 class="text-3xl sm:text-4xl">Criar conta</h1>
   <p class="mt-2 text-marinho-500">Leva menos de um minuto.</p>
-  <form method="POST" action="{{ route('auth.cadastrar') }}" class="mt-8 space-y-5">
+  <form method="POST" action="{{ urlFor('auth.cadastrar') }}" class="mt-8 space-y-5">
     {{ csrfField() }}
     @!campo({ nome: 'nome', rotulo: 'Nome completo', obrigatorio: true, autocomplete: 'name' })
     @!campo({ nome: 'telefone', rotulo: 'WhatsApp', tipo: 'tel', obrigatorio: true, autocomplete: 'tel', placeholder: '(21) 90000-0000' })
@@ -12,5 +12,5 @@
     </div>
     <button class="btn btn-accent btn-lg btn-block" type="submit">Criar conta</button>
   </form>
-  <p class="mt-8 text-center text-marinho-500">Já tem conta? <a href="{{ route('auth.entrar') }}" class="link-sutil">Entrar</a></p>
+  <p class="mt-8 text-center text-marinho-500">Já tem conta? <a href="{{ urlFor('auth.entrar') }}" class="link-sutil">Entrar</a></p>
 @end

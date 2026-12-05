@@ -1,5 +1,5 @@
 @layout.admin({ titulo: 'Configurações da loja' })
-  <form action="{{ route('admin.secoes.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="space-y-6">
+  <form action="{{ urlFor('admin.secoes.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="space-y-6">
     {{ csrfField() }}
     <header class="flex flex-wrap items-end justify-between gap-3">
       <div>

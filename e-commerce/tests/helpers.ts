@@ -1,7 +1,8 @@
 import type { Session } from '@adonisjs/session'
 import type { Group } from '@japa/runner/core'
+import type { ApiResponse } from '@japa/api-client'
 import Produto from '#models/produto'
-import ProdutoVariacao from '#models/produto_variacao'
+import type ProdutoVariacao from '#models/produto_variacao'
 import Usuario from '#models/usuario'
 import db from '@adonisjs/lucid/services/db'
 import mail from '@adonisjs/mail/services/main'
@@ -115,4 +116,19 @@ export const ENDERECO_TESTE = {
   bairro: 'Cacuia',
   cidade: 'Nova Iguaçu',
   estado: 'RJ',
+}
+
+/**
+ * Confere se o formulário voltou com erro no campo. No AdonisJS 7 os erros de
+ * validação de formulário ficam só em `inputErrorsBag` (o `errors` deixou de
+ * recebê-los), por isso o `assertHasValidationError` nativo não serve aqui.
+ * Aceita também erros de subcampos: `endereco` casa com `endereco.cep`.
+ */
+export function assertErroNoCampo(resposta: ApiResponse, campo: string) {
+  const erros: Record<string, unknown> = resposta.flashMessage('inputErrorsBag') ?? {}
+  const campos = Object.keys(erros)
+  resposta.assert!.isTrue(
+    campos.some((nome) => nome === campo || nome.startsWith(`${campo}.`)),
+    `esperava erro em "${campo}", veio: ${campos.join(', ') || 'nenhum'}`
+  )
 }
