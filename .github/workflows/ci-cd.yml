@@ -99,9 +99,8 @@ jobs:
     if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 20
-    environment:
-      name: production
-      url: http://${{ secrets.SSH_HOST }}
+    # O GitHub não aceita `secrets` no campo `url` do environment, por isso ele não é usado aqui
+    environment: production
     # Um deploy por vez; um novo push espera o anterior terminar.
     concurrency:
       group: deploy-producao
