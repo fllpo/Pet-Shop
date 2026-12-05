@@ -1,4 +1,4 @@
-FROM node:24-alpine AS base
+FROM node:26-alpine AS base
 
 # All deps stage
 FROM base AS deps
@@ -17,7 +17,10 @@ FROM base AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules /app/node_modules
 ADD . .
-RUN node ace build
+# O codegen gera os tipos de rota (.adonisjs/) que o build precisa para compilar.
+# Ele liga a aplicação para ler as rotas, por isso recebe variáveis falsas, só
+# neste comando: não conecta em nada e nada disso vai para a imagem final.
+RUN NODE_ENV=development PORT=3333 HOST=localhost APP_URL=http://localhost     APP_KEY=somente-para-gerar-tipos-0000 LOG_LEVEL=warn SESSION_DRIVER=memory     DB_HOST=localhost DB_PORT=5432 DB_USER=codegen DB_DATABASE=codegen     SMTP_HOST=localhost SMTP_PORT=25     node ace codegen   && node ace build
 
 # Production stage
 FROM base
