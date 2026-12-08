@@ -5,7 +5,7 @@
   <div class="container-loja py-8" data-checkout>
     <h1 class="text-3xl sm:text-4xl">Finalizar pedido</h1>
 
-    <div class="mt-8 grid items-start gap-8 lg:grid-cols-[1fr_380px]">
+    <div class="mt-8 grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_380px]">
       <form action="{{ urlFor('checkout.store') }}" method="POST" class="space-y-8" id="form-checkout">
         {{ csrfField() }}
         <section class="card space-y-4 p-5 sm:p-6">
@@ -27,7 +27,7 @@
             @!opcaoRadio({ nome: 'tipoEntrega', valor: 'domicilio', marcado: tipoEntrega === 'domicilio', iconeId: 'i-truck', titulo: 'Receber em casa', texto: `Grátis acima de ${brl(freteGratisAPartirDe)}.`, extra: freteDomicilio === 0 ? 'Grátis' : brl(freteDomicilio) })
           </div>
           <div class="space-y-4" data-so-domicilio>
-            <div class="grid gap-4 sm:grid-cols-[160px_1fr]">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-[160px_1fr]">
               @!campo({ nome: 'endereco.cep', rotulo: 'CEP', valor: endereco?.cep, inputmode: 'numeric', autocomplete: 'postal-code', placeholder: '00000-000', maxlength: 9 })
               @!campo({ nome: 'endereco.logradouro', rotulo: 'Rua', valor: endereco?.logradouro, autocomplete: 'address-line1' })
             </div>
@@ -36,7 +36,7 @@
               @!campo({ nome: 'endereco.complemento', rotulo: 'Complemento', valor: endereco?.complemento, dica: 'Opcional' })
               @!campo({ nome: 'endereco.bairro', rotulo: 'Bairro', valor: endereco?.bairro })
             </div>
-            <div class="grid gap-4 sm:grid-cols-[1fr_100px]">
+            <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_100px]">
               @!campo({ nome: 'endereco.cidade', rotulo: 'Cidade', valor: endereco?.cidade, autocomplete: 'address-level2' })
               @!campo({ nome: 'endereco.estado', rotulo: 'UF', valor: endereco?.estado, maxlength: 2, autocomplete: 'address-level1' })
             </div>
@@ -67,7 +67,7 @@
             <li class="flex gap-3 text-sm">
               <span class="grid h-12 w-12 shrink-0 place-items-center rounded-[12px] border-2 border-marinho bg-white"><img src="{{ item.variacao.imagemUrl || item.variacao.produto.imagemUrl }}" alt="" class="h-10 w-10 object-contain"></span>
               <span class="min-w-0 flex-1"><span class="block font-semibold">{{ item.quantidade }}x {{ item.variacao.produto.nome }}</span><span class="text-marinho-500">{{ item.variacao.descricao }}</span></span>
-              <span class="font-semibold">{{ brl(item.subtotal) }}</span>
+              <span class="shrink-0 whitespace-nowrap font-semibold">{{ brl(item.subtotal) }}</span>
             </li>
           @end
         </ul>

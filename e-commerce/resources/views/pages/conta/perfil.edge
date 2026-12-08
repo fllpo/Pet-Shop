@@ -22,7 +22,7 @@
       <form action="{{ urlFor('conta.endereco.update', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="card space-y-4 p-5 sm:p-6">
         {{ csrfField() }}
         <h2 class="text-xl">Endereço de entrega</h2>
-        <div class="grid gap-4 sm:grid-cols-[160px_1fr]">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[160px_1fr]">
           @!campo({ nome: 'cep', rotulo: 'CEP', valor: endereco?.cep, obrigatorio: true, inputmode: 'numeric', autocomplete: 'postal-code', maxlength: 9 })
           @!campo({ nome: 'logradouro', rotulo: 'Rua', valor: endereco?.logradouro, obrigatorio: true, autocomplete: 'address-line1' })
         </div>
@@ -31,7 +31,7 @@
           @!campo({ nome: 'complemento', rotulo: 'Complemento', valor: endereco?.complemento })
           @!campo({ nome: 'bairro', rotulo: 'Bairro', valor: endereco?.bairro, obrigatorio: true })
         </div>
-        <div class="grid gap-4 sm:grid-cols-[1fr_100px]">
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-[1fr_100px]">
           @!campo({ nome: 'cidade', rotulo: 'Cidade', valor: endereco?.cidade, obrigatorio: true })
           @!campo({ nome: 'estado', rotulo: 'UF', valor: endereco?.estado, obrigatorio: true, maxlength: 2 })
         </div>

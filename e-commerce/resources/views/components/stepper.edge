@@ -1,7 +1,7 @@
 {{-- Seletor de quantidade (resources/js/app.js trata [data-stepper]) --}}
 <div class="inline-flex items-center rounded-full border-2 border-marinho bg-white" role="group" aria-label="Quantidade{{ rotulo ? ' de ' + rotulo : '' }}" data-stepper>
-  <button type="button" class="grid h-10 w-10 place-items-center rounded-l-full hover:bg-azul-100" data-step="-1" aria-label="Diminuir quantidade">{{{ icone('i-minus') }}}</button>
+  <button type="button" class="grid h-10 w-9 place-items-center rounded-l-full sm:w-10 hover:bg-azul-100" data-step="-1" aria-label="Diminuir quantidade">{{{ icone('i-minus') }}}</button>
   <input type="number" name="{{ nome || 'quantidade' }}" value="{{ valor || 1 }}" min="1" max="{{ max || 99 }}" inputmode="numeric"
     class="h-10 w-12 border-0 bg-transparent p-0 text-center text-base font-semibold [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none" aria-label="Quantidade">
-  <button type="button" class="grid h-10 w-10 place-items-center rounded-r-full hover:bg-azul-100" data-step="1" aria-label="Aumentar quantidade">{{{ icone('i-plus') }}}</button>
+  <button type="button" class="grid h-10 w-9 place-items-center rounded-r-full sm:w-10 hover:bg-azul-100" data-step="1" aria-label="Aumentar quantidade">{{{ icone('i-plus') }}}</button>
 </div>

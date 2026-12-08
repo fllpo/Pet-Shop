@@ -431,6 +431,13 @@
     line-height: 2.5rem;
     letter-spacing: -0.015em;
   }
+  @media (width < 40rem) {
+    .preco-lg .preco-tag {
+      padding: 0.125rem 0.75rem;
+      font-size: 1.75rem;
+      line-height: 2.25rem;
+    }
+  }
   .preco-antigo {
     font-size: 0.875rem;
     line-height: 1.35rem;
@@ -589,7 +596,42 @@
     padding: 1rem;
   }
 
+  /*
+   * Celular: na grade de 2 colunas o card tem ~165px e o preço não divide a
+   * linha com o botão. O botão sobe para o canto da foto: o card é um container
+   * e a foto é quadrada, então 100cqw é a altura dela.
+   */
+  .produto-card {
+    container-type: inline-size;
+  }
+  @media (width < 40rem) {
+    .produto-card__corpo {
+      padding: 0.75rem;
+    }
+    .produto-card .preco-tag {
+      padding: 0 0.5rem;
+      font-size: 1rem;
+      line-height: 1.6rem;
+    }
+    .produto-card__acao {
+      position: absolute;
+      right: 0.5rem;
+      top: calc(100cqw - 3rem);
+      z-index: 10;
+    }
+  }
+
   /* Navegação por categorias */
+  /* No celular o menu rola para o lado: o fim esmaecido mostra que tem mais */
+  @media (width < 40rem) {
+    .nav-categorias {
+      scrollbar-width: none;
+      mask-image: linear-gradient(to right, #000 calc(100% - 2.5rem), transparent);
+    }
+    .nav-categorias::-webkit-scrollbar {
+      display: none;
+    }
+  }
   .nav-link {
     white-space: nowrap;
     border-radius: 9999px;

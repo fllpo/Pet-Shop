@@ -15,7 +15,7 @@
       @!stat({ iconeId: 'i-x', valor: estatisticas.sem_estoque, rotulo: 'Sem estoque' })
     </div>
 
-    <form class="card grid gap-3 p-4 md:grid-cols-[1fr_200px_200px_auto]" role="search" aria-label="Filtrar produtos">
+    <form class="card grid grid-cols-1 gap-3 p-4 md:grid-cols-[1fr_200px_200px_auto]" role="search" aria-label="Filtrar produtos">
       <div>
         <label for="q-produto" class="sr-only">Buscar por nome, marca ou código</label>
         <input id="q-produto" name="q" type="search" value="{{ filtros.q || '' }}" placeholder="Buscar por nome, marca ou código" class="input">

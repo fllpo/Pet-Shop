@@ -19,7 +19,7 @@
       @end
     </div>
 
-    <form class="card grid gap-3 p-4 md:grid-cols-[1fr_auto]" role="search" aria-label="Buscar pedidos">
+    <form class="card grid grid-cols-1 gap-3 p-4 md:grid-cols-[1fr_auto]" role="search" aria-label="Buscar pedidos">
       @if(filtros.status)
         <input type="hidden" name="status" value="{{ filtros.status }}">
       @end

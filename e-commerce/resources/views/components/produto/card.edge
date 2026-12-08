@@ -41,14 +41,14 @@
         @if(v.estoque <= 0)
           <span class="badge badge-erro shrink-0">Esgotado</span>
         @elseif(unica)
-          <form action="{{ urlFor('carrinho.store') }}" method="POST" class="shrink-0">
+          <form action="{{ urlFor('carrinho.store') }}" method="POST" class="produto-card__acao shrink-0">
             {{ csrfField() }}
             <input type="hidden" name="variacaoId" value="{{ v.id }}">
             <input type="hidden" name="quantidade" value="1">
             <button type="submit" class="btn btn-accent btn-icon" aria-label="Adicionar {{ produto.nome }} ao carrinho">{{{ icone('i-plus') }}}</button>
           </form>
         @else
-          <a href="{{ url }}" class="btn btn-accent btn-icon shrink-0" aria-label="Escolher opções de {{ produto.nome }}">{{{ icone('i-chevron-right') }}}</a>
+          <a href="{{ url }}" class="produto-card__acao btn btn-accent btn-icon shrink-0" aria-label="Escolher opções de {{ produto.nome }}">{{{ icone('i-chevron-right') }}}</a>
         @end
       @end
     </div>

@@ -41,7 +41,7 @@
     </nav>
   </div>
   <div class="border-t-2 border-marinho-100">
-    <nav class="container-loja flex gap-1 overflow-x-auto py-2" aria-label="Categorias">
+    <nav class="nav-categorias container-loja flex gap-1 overflow-x-auto py-2 max-sm:pr-12" aria-label="Categorias">
       @each(pet in (petsVisiveis || []))
         <a href="{{ urlFor('catalogo.index', [], { qs: { pet: pet.slug } }) }}" class="nav-link" {{ request?.input('pet') === pet.slug ? 'aria-current=page' : '' }}>{{ pet.nome }}</a>
       @end

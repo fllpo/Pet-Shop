@@ -36,7 +36,7 @@
       </div>
     @end
 
-    <div class="mt-6 grid gap-8 lg:grid-cols-[260px_1fr]">
+    <div class="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[260px_1fr]">
       <aside id="filtros" aria-label="Filtros" class="order-last lg:order-none">
         <form method="GET" action="{{ urlFor('catalogo.index') }}" class="card px-5" data-auto-enviar>
           @if(filtros.q)
@@ -83,7 +83,7 @@
 
       <section aria-label="Produtos">
         @if(produtos.total)
-          <div class="grid grid-cols-2 gap-3 sm:gap-5 xl:grid-cols-3">
+          <div class="grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-2 xl:grid-cols-3">
             @each((produto, indice) in produtos.all())
               @!produto.card({ produto, indice })
             @end
