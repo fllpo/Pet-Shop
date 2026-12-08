@@ -22,9 +22,11 @@ services:
     container_name: postgres_db
     restart: always
     environment:
-      POSTGRES_USER: ${DB_USER}
-      POSTGRES_PASSWORD: ${DB_PASSWORD}
-      POSTGRES_DB: ${DB_DATABASE}
+      # Só valem quando o volume pgdata é criado. Para trocar a senha de um banco
+      # que já existe, use ./trocar-senha-banco.sh
+      POSTGRES_USER: ${DB_USER:?defina DB_USER no .env}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?defina DB_PASSWORD no .env}
+      POSTGRES_DB: ${DB_DATABASE:?defina DB_DATABASE no .env}
     volumes:
       - pgdata:/var/lib/postgresql/data
     networks:

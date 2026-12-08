@@ -1,4 +1,4 @@
-import sharp from 'sharp'
+import sharp, { type Sharp } from 'sharp'
 
 /** A partir deste tom (0-255, nos três canais) um pixel conta como "branco de fundo" */
 const LIMIAR_BRANCO = 248
@@ -12,7 +12,7 @@ const LIMIAR_BORDA = 200
  * dos cantos), então partes brancas dentro do produto, como o rótulo de um
  * saco de ração, continuam como estão.
  */
-export async function removerFundoBranco(imagem: sharp.Sharp): Promise<sharp.Sharp> {
+export async function removerFundoBranco(imagem: Sharp): Promise<Sharp> {
   const { data, info } = await imagem.ensureAlpha().raw().toBuffer({ resolveWithObject: true })
   const { width: largura, height: altura } = info
   const total = largura * altura

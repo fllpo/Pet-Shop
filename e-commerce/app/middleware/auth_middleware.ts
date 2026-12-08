@@ -20,6 +20,9 @@ export default class AuthMiddleware {
     } = {}
   ) {
     await ctx.auth.authenticateUsing(options.guards, { loginRoute: this.redirectTo })
+    // Páginas com dados da conta não ficam no cache do navegador: depois de sair,
+    // o botão "voltar" num computador compartilhado não mostra pedidos e endereço
+    ctx.response.header('Cache-Control', 'no-store')
     return next()
   }
 }

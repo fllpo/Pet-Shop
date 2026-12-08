@@ -4,9 +4,20 @@ import { defineConfig } from '@adonisjs/core/http'
 /**
  * The configuration settings used by the HTTP server
  */
+/**
+ * Em produção o app fica atrás do nginx (rede interna do Docker). Confiar
+ * nesses endereços faz `request.ip()` e `request.protocol()` usarem o
+ * X-Forwarded-* que o nginx envia, ou seja, o IP real do cliente. Sem isso,
+ * todo mundo teria o IP do nginx e os limites de tentativa valeriam para todos.
+ * Endereços públicos nunca são confiados, então o cabeçalho não pode ser forjado
+ * de fora.
+ */
+const REDE_INTERNA = /^(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|^::1$/
+
 export const http = defineConfig({
   generateRequestId: true,
   allowMethodSpoofing: true,
+  trustProxy: (endereco: string) => REDE_INTERNA.test(endereco),
 
   /**
    * Enabling async local storage will let you access HTTP context

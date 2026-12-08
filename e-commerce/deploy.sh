@@ -35,6 +35,12 @@ if [ -n "$ENV_PRODUCAO" ]; then
     echo "ENV_PRODUCAO sem valor para: ${faltando[*]}. Nada foi publicado." >&2
     exit 1
   fi
+  # Barra a senha padrão: um secret antigo também desfaria uma troca de senha do banco
+  senha_banco="$(grep -E '^DB_PASSWORD=' <<<"$ENV_PRODUCAO" | head -n1 | cut -d= -f2- | tr -d "\"'")"
+  if [ "$senha_banco" = postgres ] || [ ${#senha_banco} -lt 16 ]; then
+    echo "ENV_PRODUCAO: DB_PASSWORD é a padrão ou tem menos de 16 caracteres. Rode ./trocar-senha-banco.sh. Nada foi publicado." >&2
+    exit 1
+  fi
   if ! grep -qE '^APP_URL=https?://' <<<"$ENV_PRODUCAO"; then
     echo "ENV_PRODUCAO: APP_URL precisa começar com http:// ou https://. Nada foi publicado." >&2
     exit 1
@@ -64,6 +70,10 @@ if [ -n "$ENV_PRODUCAO" ]; then
   echo "     Atualizando o .env do servidor (anterior em .env.anterior)..."
   printf '%s\n' "$ENV_PRODUCAO" | "${SSH[@]}" 'umask 077 && cd ~/lipeshow &&
     { [ ! -f .env ] || cp -p .env .env.anterior; } && cat > .env.novo && mv .env.novo .env'
+fi
+
+if "${SSH[@]}" 'grep -qxE "DB_PASSWORD=[\"'"'"']?postgres[\"'"'"']?" ~/lipeshow/.env'; then
+  echo "     AVISO: o banco ainda usa a senha padrão. Rode ./trocar-senha-banco.sh" >&2
 fi
 
 echo "4/6  Reiniciando..."

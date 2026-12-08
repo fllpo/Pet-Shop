@@ -2,6 +2,7 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { UsuarioService } from '#services/usuario_service'
 import { EmailService } from '#services/email_service'
 import { cadastroValidator } from '#validators/usuario'
+import { limites, mensagemLimite, ThrottleException } from '#utils/limites'
 
 export default class CadastroController {
   private usuarios = new UsuarioService()
@@ -13,6 +14,14 @@ export default class CadastroController {
 
   async store({ request, auth, session, response }: HttpContext) {
     const dados = await request.validateUsing(cadastroValidator)
+    try {
+      await limites.cadastro(request.ip())
+    } catch (erro) {
+      if (!(erro instanceof ThrottleException)) throw erro
+      session.flashExcept(['senha', 'senhaConfirmacao'])
+      session.flash('erro', mensagemLimite(erro))
+      return response.redirect().back()
+    }
 
     if (await this.usuarios.buscarPorEmail(dados.email)) {
       session.flashExcept(['senha', 'senhaConfirmacao'])

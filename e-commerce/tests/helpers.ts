@@ -6,6 +6,7 @@ import type ProdutoVariacao from '#models/produto_variacao'
 import Usuario from '#models/usuario'
 import db from '@adonisjs/lucid/services/db'
 import mail from '@adonisjs/mail/services/main'
+import limiter from '@adonisjs/limiter/services/main'
 import testUtils from '@adonisjs/core/services/test_utils'
 import { SecoesService } from '#services/secoes_service'
 import { FORMAS_PAGAMENTO_SLUGS, type FormaPagamento } from '#constants/catalogo'
@@ -80,14 +81,16 @@ export function sessaoFalsa() {
 
 /**
  * Prepara um grupo de testes que mexe no banco: cada teste roda numa
- * transação desfeita no fim, com e-mails falsos e o cache de configurações
- * da loja limpo antes e depois.
+ * transação desfeita no fim, com e-mails falsos, limites de tentativa zerados
+ * e o cache de configurações da loja limpo antes e depois.
  *   test.group('...', (group) => usarBancoDeTeste(group))
  */
 export function usarBancoDeTeste(group: Group) {
   group.each.setup(async () => {
     SecoesService.limparCache()
     mail.fake()
+    // Limites de tentativa (login, cadastro...) não passam de um teste para outro
+    await limiter.clear()
     const rollback = await testUtils.db().withGlobalTransaction()
     return async () => {
       await rollback()

@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { SenhaService, ErroSenha, VALIDADE_LINK_MINUTOS } from '#services/senha_service'
 import { esqueciSenhaValidator, redefinirSenhaValidator } from '#validators/usuario'
+import { limites, mensagemLimite, ThrottleException } from '#utils/limites'
 
 /** Esqueci minha senha → e-mail com link → nova senha */
 export default class SenhaController {
@@ -12,6 +13,13 @@ export default class SenhaController {
 
   async enviar({ request, session, response }: HttpContext) {
     const { email } = await request.validateUsing(esqueciSenhaValidator)
+    try {
+      await limites.esqueciSenha(request.ip())
+    } catch (erro) {
+      if (!(erro instanceof ThrottleException)) throw erro
+      session.flash('erro', mensagemLimite(erro))
+      return response.redirect().toRoute('auth.esqueci')
+    }
     await this.senhas.solicitar(email)
     // Mesma mensagem com ou sem conta: não revela quais e-mails estão cadastrados
     session.flash(
