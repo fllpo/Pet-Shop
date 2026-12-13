@@ -8,6 +8,12 @@
 | em @layer components.
 */
 @import 'tailwindcss';
+/* Fonte servida pelo próprio site: o Google Fonts receberia o IP de cada visitante (LGPD) */
+@import '@fontsource/poppins/latin-400.css';
+@import '@fontsource/poppins/latin-500.css';
+@import '@fontsource/poppins/latin-600.css';
+@import '@fontsource/poppins/latin-700.css';
+@import '@fontsource/poppins/latin-800.css';
 
 @source '../views';
 @source '../js';
@@ -242,6 +248,59 @@
   }
   .link-sutil:hover {
     color: var(--color-azul-700);
+  }
+
+  /* Textos longos: termos de uso e política de privacidade */
+  .texto-legal {
+    max-width: 72ch;
+    color: var(--color-marinho-500);
+    line-height: 1.7;
+  }
+  .texto-legal h2 {
+    margin-top: 2.5rem;
+    font-size: 1.375rem;
+    color: var(--color-marinho);
+  }
+  .texto-legal h3 {
+    margin-top: 1.5rem;
+    font-size: 1.0625rem;
+    color: var(--color-marinho);
+  }
+  .texto-legal p,
+  .texto-legal ul,
+  .texto-legal table {
+    margin-top: 0.75rem;
+  }
+  .texto-legal ul {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .texto-legal li + li {
+    margin-top: 0.375rem;
+  }
+  .texto-legal strong {
+    color: var(--color-marinho);
+  }
+  .texto-legal a {
+    font-weight: 600;
+    color: var(--color-azul);
+    text-decoration: underline;
+  }
+  .texto-legal table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .texto-legal th,
+  .texto-legal td {
+    border: 1px solid var(--color-marinho-100);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .texto-legal th {
+    background-color: var(--color-marinho-100);
+    color: var(--color-marinho);
   }
 
   /* Formulários */

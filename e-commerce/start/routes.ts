@@ -21,6 +21,8 @@ const AdminPedidosController = () => import('#controllers/admin/pedidos_controll
 const AdminProdutosController = () => import('#controllers/admin/produtos_controller')
 const SenhaController = () => import('#controllers/auth/senha_controller')
 const AdminSecoesController = () => import('#controllers/admin/secoes_controller')
+const GoogleController = () => import('#controllers/auth/google_controller')
+const CookiesController = () => import('#controllers/loja/cookies_controller')
 
 const uuid = router.matchers.uuid()
 
@@ -30,6 +32,11 @@ router.get('/', [HomeController, 'index']).as('home')
 router.get('/produtos', [CatalogoController, 'index']).as('catalogo.index')
 router.get('/produtos/:slug', [CatalogoController, 'show']).as('catalogo.show')
 router.get('/categorias/:slug', [CatalogoController, 'categoria']).as('catalogo.categoria')
+
+// Documentos da LGPD e o aviso de cookies
+router.on('/termos-de-uso').render('pages/loja/termos').as('termos')
+router.on('/privacidade').render('pages/loja/privacidade').as('privacidade')
+router.post('/aviso-de-cookies', [CookiesController, 'dispensar']).as('cookies.dispensar')
 
 router
   .group(() => {
@@ -62,6 +69,9 @@ router
     router.post('/esqueci-senha', [SenhaController, 'enviar']).as('esqueci.enviar')
     router.get('/redefinir-senha/:token', [SenhaController, 'redefinir']).as('redefinir')
     router.post('/redefinir-senha/:token', [SenhaController, 'atualizar']).as('redefinir.salvar')
+    // Login com Google: link comum (GET); um form que redireciona seria barrado pelo CSP
+    router.get('/entrar/google', [GoogleController, 'redirecionar']).as('google')
+    router.get('/entrar/google/retorno', [GoogleController, 'retorno']).as('google.retorno')
   })
   .as('auth')
   .use(middleware.guest())

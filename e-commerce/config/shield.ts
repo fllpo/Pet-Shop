@@ -16,13 +16,9 @@ const shieldConfig = defineConfig({
     directives: {
       defaultSrc: [`'self'`],
       scriptSrc: [`'self'`, '@viteUrl'],
-      styleSrc: [
-        `'self'`,
-        'https://fonts.googleapis.com',
-        '@viteUrl',
-        ...(app.inProduction ? [] : [`'unsafe-inline'`]),
-      ],
-      fontSrc: [`'self'`, 'https://fonts.gstatic.com'],
+      styleSrc: [`'self'`, '@viteUrl', ...(app.inProduction ? [] : [`'unsafe-inline'`])],
+      // Fontes servidas pelo próprio site (@fontsource), sem Google Fonts
+      fontSrc: [`'self'`, '@viteUrl'],
       // blob: é a prévia da foto escolhida no painel, antes do upload
       imgSrc: [`'self'`, 'data:', 'blob:'],
       // O cliente do Vite (só em desenvolvimento) usa um worker blob: para o HMR

@@ -1,0 +1,10 @@
+{{-- Quem é o vendedor/controlador dos dados. Razão social e CNPJ vêm do .env (LOJA_RAZAO_SOCIAL, LOJA_CNPJ) --}}
+<ul>
+  <li><strong>Loja:</strong> {{ loja.nome }}{{ loja.razaoSocial ? ` (${loja.razaoSocial})` : '' }}</li>
+  @if(loja.cnpj)
+    <li><strong>CNPJ:</strong> {{ loja.cnpj }}</li>
+  @end
+  <li><strong>Endereço:</strong> {{ loja.endereco }}</li>
+  <li><strong>E-mail:</strong> <a href="mailto:{{ loja.emailRemetente }}">{{ loja.emailRemetente }}</a></li>
+  <li><strong>WhatsApp:</strong> <a href="{{ loja.whatsappLink }}">{{ loja.whatsappFormatado }}</a> ({{ loja.horario }})</li>
+</ul>

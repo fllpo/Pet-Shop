@@ -9,6 +9,7 @@ import './toast.js'
 import './variacoes.js'
 import './editor_variacoes.js'
 import './cep.js'
+import './aviso_cookies.js'
 
 // Seletor de quantidade: botões [data-step] dentro de [data-stepper]
 document.addEventListener('click', (evento) => {

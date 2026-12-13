@@ -57,4 +57,14 @@ export default await Env.create(new URL('../', import.meta.url), {
   LOJA_WHATSAPP_FORMATADO: Env.schema.string.optional(),
   LOJA_ENDERECO: Env.schema.string.optional(),
   LOJA_EMAIL: Env.schema.string.optional(),
+  LOJA_RAZAO_SOCIAL: Env.schema.string.optional(),
+  LOJA_CNPJ: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
+  | Login com Google (opcional; sem elas o botão não aparece)
+  |----------------------------------------------------------
+  */
+  GOOGLE_CLIENT_ID: Env.schema.string.optional(),
+  GOOGLE_CLIENT_SECRET: Env.schema.string.optional(),
 })

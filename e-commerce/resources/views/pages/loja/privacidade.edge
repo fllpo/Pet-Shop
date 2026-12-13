@@ -1,0 +1,99 @@
+@layout.loja({ titulo: 'Política de Privacidade e Cookies', descricao: `Como a ${loja.nome} trata os seus dados pessoais, de acordo com a LGPD.` })
+  <div class="container-loja py-8">
+    @!breadcrumb({ itens: [{ nome: 'Início', url: urlFor('home') }, { nome: 'Política de Privacidade' }] })
+    <article class="texto-legal mt-6">
+      <h1 class="text-3xl text-marinho sm:text-4xl">Política de Privacidade e Cookies</h1>
+      <p class="text-sm">Atualizada em {{ loja.documentosAtualizadosEm }}.</p>
+
+      <p>Esta política explica quais dados pessoais a {{ loja.nome }} coleta quando você usa este site, para que eles servem, com quem são compartilhados e como você exerce os seus direitos, conforme a Lei Geral de Proteção de Dados (Lei nº 13.709/2018, a LGPD).</p>
+
+      <h2 id="quem-somos">1. Quem cuida dos seus dados</h2>
+      <p>A {{ loja.nome }} é a controladora dos dados pessoais tratados neste site:</p>
+      @include('partials/identificacao_loja')
+      <p>Para qualquer assunto sobre dados pessoais, inclusive como encarregado (art. 41 da LGPD), fale com a gente pelos contatos acima.</p>
+
+      <h2 id="dados">2. Quais dados coletamos</h2>
+      <ul>
+        <li><strong>Cadastro:</strong> nome, e-mail, WhatsApp e senha. A senha é guardada só de forma cifrada (hash); nem a loja consegue lê-la.</li>
+        <li><strong>Entrar com Google</strong> (se você escolher): nome, e-mail e o identificador da sua conta Google. Não recebemos a sua senha do Google.</li>
+        <li><strong>Pedidos:</strong> produtos, valores, forma de pagamento escolhida, tipo de entrega, endereço de entrega e observações que você escrever.</li>
+        <li><strong>Dados técnicos:</strong> endereço IP, navegador, data e hora dos acessos, usados em registros de acesso e para bloquear tentativas repetidas de login.</li>
+      </ul>
+      <p>O site não coleta dados de cartão nem dados sensíveis (como saúde, religião ou biometria).</p>
+
+      <h2 id="finalidades">3. Para que usamos e com qual base legal</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Finalidade</th><th scope="col">Base legal (LGPD)</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Criar e manter a sua conta, permitir o login</td><td>Execução de contrato (art. 7º, V)</td></tr>
+          <tr><td>Receber, separar, entregar ou preparar a retirada dos pedidos e avisar sobre eles por e-mail ou WhatsApp</td><td>Execução de contrato (art. 7º, V)</td></tr>
+          <tr><td>Guardar registros de vendas e de acesso exigidos por lei</td><td>Cumprimento de obrigação legal (art. 7º, II)</td></tr>
+          <tr><td>Segurança do site, prevenção de fraudes e limite de tentativas de login</td><td>Legítimo interesse (art. 7º, IX)</td></tr>
+          <tr><td>Responder dúvidas, trocas e pedidos de atendimento</td><td>Execução de contrato (art. 7º, V)</td></tr>
+        </tbody>
+      </table>
+      <p>Não vendemos os seus dados e não os usamos para publicidade.</p>
+
+      <h2 id="compartilhamento">4. Com quem compartilhamos</h2>
+      <p>Só com quem precisa deles para o site funcionar:</p>
+      <ul>
+        <li><strong>Amazon Web Services:</strong> hospedagem do site e do banco de dados.</li>
+        <li><strong>Provedor de e-mail:</strong> envio dos e-mails da loja (confirmação de pedido, redefinição de senha).</li>
+        <li><strong>Google:</strong> apenas se você escolher entrar com Google.</li>
+        <li><strong>ViaCEP:</strong> quando você digita o CEP, ele é consultado para preencher o endereço. Só o CEP é enviado.</li>
+        <li><strong>WhatsApp (Meta):</strong> quando você fala com a loja por lá.</li>
+        <li><strong>Autoridades públicas:</strong> quando houver obrigação legal ou ordem judicial.</li>
+      </ul>
+      <p>Alguns desses serviços podem guardar dados fora do Brasil. Nesses casos, a transferência segue o art. 33 da LGPD, com fornecedores que adotam garantias de proteção de dados.</p>
+
+      <h2 id="cookies">5. Cookies</h2>
+      <p>Cookies são pequenos arquivos que o site grava no seu navegador. Usamos <strong>apenas cookies essenciais</strong>, sem os quais o login e o carrinho não funcionam. Não usamos cookies de publicidade, de redes sociais nem de estatísticas de visita.</p>
+      <table>
+        <thead>
+          <tr><th scope="col">Cookie</th><th scope="col">Para que serve</th><th scope="col">Duração</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>adonis-session e o cookie de dados da sessão</td><td>Mantém você conectado, guarda o carrinho e protege os formulários contra envios forjados (CSRF)</td><td>2 horas sem uso</td></tr>
+          <tr><td>google_oauth_state</td><td>Protege o login com Google; só existe durante esse login</td><td>Minutos (apagado ao voltar do Google)</td></tr>
+          <tr><td>aviso_cookies</td><td>Lembra que você já viu o aviso de cookies</td><td>1 ano</td></tr>
+        </tbody>
+      </table>
+      <p>Por serem essenciais, esses cookies não dependem de consentimento (art. 7º, V e IX da LGPD). Você pode apagá-los ou bloqueá-los nas configurações do navegador, mas aí não será possível entrar na conta nem usar o carrinho. As fontes e os scripts do site são servidos pelo próprio site, sem rastreadores de terceiros.</p>
+
+      <h2 id="retencao">6. Por quanto tempo guardamos</h2>
+      <ul>
+        <li><strong>Conta:</strong> enquanto ela estiver ativa. Você pode pedir a exclusão a qualquer momento.</li>
+        <li><strong>Pedidos:</strong> 5 anos após a compra, pelo prazo das leis fiscais e do Código de Defesa do Consumidor. Depois disso, são apagados ou anonimizados.</li>
+        <li><strong>Registros de acesso:</strong> 6 meses, como exige o Marco Civil da Internet (art. 15 da Lei nº 12.965/2014).</li>
+        <li><strong>Links de redefinição de senha:</strong> valem por 60 minutos e só podem ser usados uma vez.</li>
+      </ul>
+      <p>Se você pedir a exclusão da conta, apagamos os dados de cadastro e guardamos apenas o que a lei obriga, pelo prazo que ela determina.</p>
+
+      <h2 id="seguranca">7. Como protegemos os dados</h2>
+      <p>Senhas cifradas, links de redefinição de uso único, limite de tentativas de login, acesso ao painel restrito à equipe da loja e cópias de segurança do banco de dados. Nenhum sistema é totalmente imune a falhas; se ocorrer um incidente que possa trazer risco a você, avisaremos você e a Autoridade Nacional de Proteção de Dados (ANPD), como manda o art. 48 da LGPD.</p>
+
+      <h2 id="direitos">8. Seus direitos</h2>
+      <p>Pelo art. 18 da LGPD, você pode pedir a qualquer momento:</p>
+      <ul>
+        <li>confirmação de que tratamos os seus dados e acesso a eles;</li>
+        <li>correção de dados incompletos, errados ou desatualizados;</li>
+        <li>anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desacordo com a lei;</li>
+        <li>portabilidade dos dados a outro fornecedor;</li>
+        <li>eliminação dos dados, ressalvado o que a lei obriga a guardar;</li>
+        <li>informação sobre com quem compartilhamos os seus dados;</li>
+        <li>revisão de decisões tomadas só por meio automatizado.</li>
+      </ul>
+      <p>Nome e WhatsApp você mesmo corrige em <a href="{{ urlFor('conta.perfil') }}">Minha conta</a>. Para os demais pedidos, fale com a gente pelo e-mail ou WhatsApp da seção 1. Respondemos em até 15 dias. Você também pode reclamar à ANPD em <a href="https://www.gov.br/anpd">gov.br/anpd</a>.</p>
+
+      <h2 id="menores">9. Menores de idade</h2>
+      <p>As compras no site devem ser feitas por maiores de 18 anos. Não coletamos de propósito dados de crianças e adolescentes.</p>
+
+      <h2 id="alteracoes">10. Alterações nesta política</h2>
+      <p>Podemos atualizar esta política quando o site mudar. A data no topo mostra a versão em vigor; mudanças importantes serão avisadas no site.</p>
+
+      <p class="mt-10">Veja também os <a href="{{ urlFor('termos') }}">Termos de Uso</a>.</p>
+    </article>
+  </div>
+@end

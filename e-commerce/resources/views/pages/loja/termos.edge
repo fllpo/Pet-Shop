@@ -1,0 +1,66 @@
+@layout.loja({ titulo: 'Termos de Uso', descricao: `Regras de uso do site e de compra na ${loja.nome}.` })
+  <div class="container-loja py-8">
+    @!breadcrumb({ itens: [{ nome: 'Início', url: urlFor('home') }, { nome: 'Termos de Uso' }] })
+    <article class="texto-legal mt-6">
+      <h1 class="text-3xl text-marinho sm:text-4xl">Termos de Uso</h1>
+      <p class="text-sm">Atualizados em {{ loja.documentosAtualizadosEm }}.</p>
+
+      <p>Estes termos valem para quem navega e compra neste site. Ao criar uma conta ou fazer um pedido, você declara que leu e concorda com eles e com a <a href="{{ urlFor('privacidade') }}">Política de Privacidade</a>. As regras do Código de Defesa do Consumidor (Lei nº 8.078/1990) valem sempre, mesmo que algo aqui pareça dizer o contrário.</p>
+
+      <h2 id="loja">1. Sobre a loja</h2>
+      @include('partials/identificacao_loja')
+
+      <h2 id="conta">2. Sua conta</h2>
+      <ul>
+        <li>Para comprar, é preciso ter 18 anos ou mais e criar uma conta com dados verdadeiros.</li>
+        <li>A senha é pessoal. Não a compartilhe; se suspeitar que alguém a conhece, troque-a em "Esqueci minha senha".</li>
+        <li>Você pode entrar com e-mail e senha ou com a sua conta Google, quando essa opção estiver disponível.</li>
+        <li>Podemos suspender contas usadas para fraude ou para tentar burlar o site.</li>
+      </ul>
+
+      <h2 id="produtos">3. Produtos e preços</h2>
+      <ul>
+        <li>As fotos são ilustrativas; embalagens podem mudar conforme o fabricante.</li>
+        <li>O preço que vale é o mostrado no momento em que você finaliza o pedido. O preço no cartão pode ser diferente do preço no Pix, e os dois aparecem antes de você concluir.</li>
+        <li>O estoque é limitado. Se um item acabar antes da confirmação, avisamos e você escolhe entre trocar o produto ou receber o valor de volta.</li>
+        <li>Se houver um erro de preço evidente (por exemplo, um produto anunciado por R$ 0,01), entramos em contato antes de confirmar o pedido.</li>
+      </ul>
+
+      <h2 id="pedidos">4. Pedidos e pagamento</h2>
+      <ul>
+        <li>Depois de finalizar, o pedido fica como "aguardando" até a confirmação da loja. No Pix, enviamos a chave pelo WhatsApp e confirmamos quando o pagamento cair.</li>
+        <li>As formas de pagamento disponíveis aparecem no checkout. Pagamentos com cartão, quando aceitos, são feitos na entrega ou na retirada; o site não recebe dados de cartão.</li>
+        <li>Enquanto o pedido estiver aguardando ou confirmado, você pode cancelá-lo em <a href="{{ urlFor('conta.pedidos.index') }}">Meus pedidos</a>. Depois que ele sai para entrega ou fica pronto para retirada, fale com a loja.</li>
+      </ul>
+
+      <h2 id="entrega">5. Entrega e retirada</h2>
+      <ul>
+        <li><strong>Retirada na loja:</strong> sem custo, no endereço e horário da seção 1.</li>
+        <li><strong>Entrega:</strong> grátis para compras a partir de {{ brl(loja.freteGratisAPartirDe) }}; abaixo disso, taxa de {{ brl(loja.taxaEntrega) }}. A área atendida e o prazo são combinados pelo WhatsApp após a confirmação.</li>
+        <li>Confira o produto ao receber. Se algo vier errado ou avariado, avise a loja o quanto antes.</li>
+      </ul>
+
+      <h2 id="arrependimento">6. Desistência, trocas e devoluções</h2>
+      <ul>
+        <li><strong>Direito de arrependimento:</strong> em compras pela internet, você pode desistir em até 7 dias corridos a partir do recebimento, sem precisar explicar o motivo (art. 49 do CDC). Devolvemos o valor pago, inclusive a taxa de entrega.</li>
+        <li><strong>Produto com defeito:</strong> você tem 30 dias para reclamar de produtos não duráveis (como ração e petiscos) e 90 dias para duráveis (como acessórios), contados do recebimento (art. 26 do CDC).</li>
+        <li>Para desistir, trocar ou devolver, fale com a loja pelo WhatsApp ou e-mail informando o número do pedido.</li>
+      </ul>
+
+      <h2 id="uso">7. Uso do site</h2>
+      <p>Não é permitido usar o site para fins ilegais, tentar acessar áreas restritas ou contas de outras pessoas, alterar preços ou pedidos por meios não previstos, nem sobrecarregar o site com acessos automatizados. Tentativas assim podem levar ao bloqueio da conta e à comunicação às autoridades.</p>
+
+      <h2 id="conteudo">8. Conteúdo do site</h2>
+      <p>Textos, marca, logotipo, ilustrações e layout pertencem à {{ loja.nome }} ou são usados com autorização. Marcas e fotos de produtos pertencem aos respectivos fabricantes.</p>
+
+      <h2 id="disponibilidade">9. Disponibilidade</h2>
+      <p>Fazemos o possível para manter o site no ar, mas ele pode ficar indisponível por manutenção ou falhas técnicas. Pedidos já confirmados não são afetados.</p>
+
+      <h2 id="privacidade">10. Privacidade</h2>
+      <p>O tratamento dos seus dados pessoais e o uso de cookies estão descritos na <a href="{{ urlFor('privacidade') }}">Política de Privacidade e Cookies</a>.</p>
+
+      <h2 id="alteracoes">11. Alterações e foro</h2>
+      <p>Podemos atualizar estes termos; a versão em vigor é a publicada nesta página, e o pedido segue os termos vigentes no dia da compra. Eventuais conflitos podem ser resolvidos no foro do domicílio do consumidor.</p>
+    </article>
+  </div>
+@end

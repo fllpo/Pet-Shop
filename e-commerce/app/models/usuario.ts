@@ -19,8 +19,9 @@ export default class Usuario extends compose(BaseModel, AuthFinder) {
   @column()
   declare nome: string
 
+  /** Pode faltar em contas criadas pelo Google; o checkout pede e grava */
   @column()
-  declare telefone: string
+  declare telefone: string | null
 
   @column()
   declare email: string
@@ -33,6 +34,10 @@ export default class Usuario extends compose(BaseModel, AuthFinder) {
 
   @hasMany(() => Pedido)
   declare pedidos: HasMany<typeof Pedido>
+
+  /** Id da conta Google vinculada (login com Google), ou null */
+  @column({ serializeAs: null })
+  declare googleId: string | null
 
   @column()
   declare isAdmin: boolean
