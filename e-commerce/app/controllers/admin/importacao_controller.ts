@@ -130,11 +130,16 @@ export default class AdminImportacaoController {
     return response.redirect().toRoute('admin.produtos.fotos')
   }
 
-  /** Produtos sem foto, com atalho para buscar no Google Imagens */
+  /**
+   * Produtos com variação à venda sem foto nenhuma (sem foto principal e sem
+   * foto própria da variação), com atalho para buscar no Google Imagens. Quem
+   * tem foto em todas as variações não aparece, mesmo sem a principal.
+   */
   async fotos({ view }: HttpContext) {
     const produtos = await Produto.query()
       .whereNull('imagem')
       .where('ativo', true)
+      .whereHas('variacoes', (v) => v.where('ativo', true).whereNull('imagem'))
       .preload('variacoes')
       .orderBy('nome')
     const itens = produtos.map((produto) => {

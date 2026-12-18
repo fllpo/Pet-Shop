@@ -30,6 +30,8 @@ const AvisosController = () => import('#controllers/loja/avisos_controller')
 const VitrineController = () => import('#controllers/loja/vitrine_controller')
 const LembretesController = () => import('#controllers/loja/lembretes_controller')
 const FavoritosController = () => import('#controllers/conta/favoritos_controller')
+const AdminImagensController = () => import('#controllers/admin/imagens_controller')
+const AdminPostsController = () => import('#controllers/admin/posts_controller')
 
 const uuid = router.matchers.uuid()
 
@@ -190,6 +192,11 @@ router
       .where('id', uuid)
 
     router.get('/relatorios', [AdminRelatoriosController, 'index']).as('relatorios.index')
+    router.get('/posts', [AdminPostsController, 'index']).as('posts.index')
+
+    // Sugestão de fotos no formulário de produto
+    router.get('/imagens/sugestoes', [AdminImagensController, 'sugestoes']).as('imagens.sugestoes')
+    router.get('/imagens/miniatura', [AdminImagensController, 'miniatura']).as('imagens.miniatura')
 
     router.get('/secoes', [AdminSecoesController, 'index']).as('secoes.index')
     router.put('/secoes', [AdminSecoesController, 'update']).as('secoes.update')

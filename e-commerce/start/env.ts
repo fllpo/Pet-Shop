@@ -61,6 +61,8 @@ export default await Env.create(new URL('../', import.meta.url), {
   LOJA_CNPJ: Env.schema.string.optional(),
   /** Chave Pix mostrada ao cliente no fim da compra */
   LOJA_CHAVE_PIX: Env.schema.string.optional(),
+  /** Site mostrado nos posts de rede social (padrão: o domínio do APP_URL) */
+  LOJA_SITE: Env.schema.string.optional(),
   /** Para onde vai o aviso de pedido novo (padrão: LOJA_EMAIL) */
   LOJA_EMAIL_PEDIDOS: Env.schema.string.optional(),
 
@@ -80,6 +82,15 @@ export default await Env.create(new URL('../', import.meta.url), {
   */
   GOOGLE_ANALYTICS_ID: Env.schema.string.optional(),
   META_PIXEL_ID: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
+  | Sugestão de fotos no cadastro de produtos (opcional; uma
+  | das duas). Sem chave, o painel mostra o atalho do Google.
+  |----------------------------------------------------------
+  */
+  BUSCA_IMAGENS_SERPER_KEY: Env.schema.string.optional(),
+  BUSCA_IMAGENS_BRAVE_KEY: Env.schema.string.optional(),
 
   /**
    * Lembretes automáticos (carrinho abandonado, recompra de ração, avise-me).

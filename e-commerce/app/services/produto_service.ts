@@ -38,6 +38,8 @@ export type DadosVariacao = {
   imagem?: MultipartFile | null
   /** Tira a foto própria: a variação passa a usar a foto principal */
   removerImagem?: boolean
+  /** Link de uma foto (sugestão ou colado): baixada ao salvar */
+  imagemLink?: string | null
 }
 
 export type DadosProduto = {
@@ -51,6 +53,8 @@ export type DadosProduto = {
   ativo: boolean
   destaque: boolean
   imagem?: MultipartFile | null
+  /** Link da foto principal (sugestão ou colado), usado se não vier arquivo */
+  imagemLink?: string | null
   /** Tirar o fundo branco das fotos enviadas agora (padrão: sim) */
   removerFundo?: boolean
   variacoes: DadosVariacao[]
@@ -406,11 +410,12 @@ export class ProdutoService {
         }
 
         // Foto principal antiga: variações que usavam o mesmo arquivo passam a seguir a nova
-        const principalAntiga = dados.imagem ? produto.imagem : null
-        if (dados.imagem) {
-          const nome = await this.imagens.salvar(dados.imagem, 'produtos', {
-            removerFundo: dados.removerFundo,
-          })
+        const opcoesFoto = { removerFundo: dados.removerFundo }
+        const principalAntiga = dados.imagem || dados.imagemLink ? produto.imagem : null
+        if (dados.imagem || dados.imagemLink) {
+          const nome = dados.imagem
+            ? await this.imagens.salvar(dados.imagem, 'produtos', opcoesFoto)
+            : await this.imagens.salvarDeLink(dados.imagemLink!, 'produtos', undefined, opcoesFoto)
           novasImagens.push(nome)
           if (produto.imagem) imagensParaRemover.push(produto.imagem)
           produto.imagem = nome
@@ -440,10 +445,10 @@ export class ProdutoService {
             ordem,
           })
 
-          if (item.imagem) {
-            const nome = await this.imagens.salvar(item.imagem, 'produtos', {
-              removerFundo: dados.removerFundo,
-            })
+          if (item.imagem || item.imagemLink) {
+            const nome = item.imagem
+              ? await this.imagens.salvar(item.imagem, 'produtos', opcoesFoto)
+              : await this.imagens.salvarDeLink(item.imagemLink!, 'produtos', undefined, opcoesFoto)
             novasImagens.push(nome)
             if (variacao.imagem) imagensParaRemover.push(variacao.imagem)
             variacao.imagem = nome

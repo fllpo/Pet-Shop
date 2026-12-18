@@ -144,12 +144,22 @@ function iniciar(raiz) {
         )
 
         const foto = criar('label', {
+          id: `var-foto-${i}`,
           class:
             'grid h-10 w-10 cursor-pointer place-items-center overflow-hidden rounded-[12px] border-2 border-dashed border-marinho-400 hover:border-marinho',
           title: 'Foto desta variação (opcional)',
         })
         const temFoto = linha.imagemUrl && !linha.removerImagem
-        if (temFoto) {
+        if (linha.imagemLink) {
+          // Foto escolhida nas sugestões: mostrada pela miniatura do próprio site
+          foto.append(
+            criar('img', {
+              src: `/admin/imagens/miniatura?url=${encodeURIComponent(linha.imagemLink)}`,
+              alt: '',
+              class: 'h-full w-full object-contain',
+            })
+          )
+        } else if (temFoto) {
           foto.append(criar('img', { src: linha.imagemUrl, alt: '', class: 'h-full w-full object-contain' }))
         } else {
           foto.append(icone('i-plus'))
@@ -157,12 +167,31 @@ function iniciar(raiz) {
         foto.append(
           criar('input', {
             type: 'file',
+            id: `var-arquivo-${i}`,
             name: `${p}[imagem]`,
             accept: 'image/jpeg,image/png,image/webp',
             class: 'sr-only',
             'aria-label': `Foto da ${nome}`,
           })
         )
+        // Link da foto escolhida nas sugestões (resources/js/sugestao_fotos.js)
+        const link = criar('input', {
+          type: 'hidden',
+          id: `var-link-${i}`,
+          name: `${p}[imagem_link]`,
+          value: linha.imagemLink ?? '',
+          'data-campo': 'imagemLink',
+        })
+        const sugerir = criar('button', {
+          type: 'button',
+          class: 'text-xs font-semibold text-azul underline hover:text-marinho',
+          'data-sugerir-foto': '',
+          'data-campo': `#var-link-${i}`,
+          'data-previa': `#var-foto-${i}`,
+          'data-arquivo': `#var-arquivo-${i}`,
+          'aria-label': `Sugerir foto para ${nome}`,
+          text: 'Sugerir',
+        })
 
         return criar('tr', { 'data-linha': i }, [
           ...valores,
@@ -205,6 +234,8 @@ function iniciar(raiz) {
           criar('td', {}, [
             criar('div', { class: 'flex items-center gap-1' }, [
               foto,
+              link,
+              sugerir,
               // × tira a foto própria: a variação passa a usar a foto principal
               linha.imagemUrl
                 ? criar('button', {

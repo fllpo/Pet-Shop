@@ -8,6 +8,8 @@
 import './toast.js'
 import './variacoes.js'
 import './editor_variacoes.js'
+import './sugestao_fotos.js'
+import './gerador_posts.js'
 import './cep.js'
 import './checkout.js'
 // Nome neutro de propósito: bloqueadores de "aviso de cookies" barram arquivos com

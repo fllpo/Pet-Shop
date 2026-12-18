@@ -33,10 +33,16 @@
               <img id="previa-foto" src="{{ produto ? produto.imagemUrl : '/images/mascote.svg' }}" alt="" class="h-full w-full object-contain">
             </div>
             <div class="space-y-2">
-              <label class="btn btn-ghost cursor-pointer">
-                {{{ icone('i-plus') }}} Escolher foto
-                <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp" class="sr-only" data-previa="#previa-foto">
-              </label>
+              <div class="flex flex-wrap gap-2">
+                <label class="btn btn-ghost cursor-pointer">
+                  {{{ icone('i-plus') }}} Escolher foto
+                  <input id="arquivo-foto" type="file" name="imagem" accept="image/jpeg,image/png,image/webp" class="sr-only" data-previa="#previa-foto">
+                </label>
+                {{-- Pesquisa fotos com o nome e a marca digitados (resources/js/sugestao_fotos.js) --}}
+                <button type="button" class="btn btn-primary" data-sugerir-foto data-campo="#imagem-link" data-previa="#previa-foto" data-arquivo="#arquivo-foto">{{{ icone('i-search') }}} Sugerir fotos</button>
+              </div>
+              <input type="hidden" id="imagem-link" name="imagemLink" value="{{ old('imagemLink') || '' }}">
+              <p class="hint" data-aviso-link="#imagem-link" {{ old('imagemLink') ? '' : 'hidden' }}>Foto escolhida: ela é baixada quando você salvar o produto.</p>
               <p class="hint">JPG, PNG ou WEBP até 4 MB. Aparece no catálogo e nas variações sem foto própria. Cada variação pode ter a sua foto na tabela abaixo (o × tira a foto da variação).</p>
               @!opcaoFundo({ marcado: old('opcaoFundo') ? !!old('removerFundo') : true, texto: 'Deixa o fundo transparente. Desmarque para manter a foto como ela é (vale para a principal e as das variações enviadas agora).' })
             </div>
@@ -178,6 +184,29 @@
       </div>
     </div>
   </form>
+
+  {{-- Fotos sugeridas: aberto pelos botões [data-sugerir-foto] (foto principal e variações) --}}
+  <dialog id="dialogo-fotos" class="dialogo dialogo-largo" aria-labelledby="dialogo-fotos-titulo" data-dialogo-fotos>
+    <div class="flex items-start justify-between gap-3">
+      <h2 id="dialogo-fotos-titulo" class="text-xl">Escolha uma foto</h2>
+      <button type="button" class="btn btn-ghost btn-icon btn-sm" data-fechar aria-label="Fechar">{{{ icone('i-x') }}}</button>
+    </div>
+    <div class="mt-4 flex gap-2" role="search">
+      <label for="busca-fotos" class="sr-only">Buscar fotos</label>
+      <input id="busca-fotos" type="search" class="input min-w-0 flex-1" data-busca-fotos placeholder="Ex.: Ração Golden Mini Bits 15 kg">
+      <button type="button" class="btn btn-primary" data-buscar-fotos>{{{ icone('i-search') }}} Buscar</button>
+    </div>
+    <p class="mt-3 text-sm text-marinho-500" data-estado-fotos role="status"></p>
+    <ul class="mt-3 grid max-h-[55vh] grid-cols-2 gap-3 overflow-y-auto sm:grid-cols-3 md:grid-cols-4" data-resultados-fotos></ul>
+    <div class="mt-5 border-t-2 border-marinho-100 pt-4">
+      <label for="link-foto-colado" class="label">Ou cole o link de uma imagem</label>
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <input id="link-foto-colado" type="url" class="input min-w-0 flex-1" placeholder="https://..." data-link-colado>
+        <button type="button" class="btn btn-ghost" data-usar-link>Usar este link</button>
+      </div>
+      <p class="hint">No Google Imagens: abra a foto, clique com o botão direito e "Copiar endereço da imagem". <a href="https://www.google.com/search?tbm=isch" target="_blank" rel="noopener" class="link-sutil" data-google-imagens>Abrir o Google Imagens</a></p>
+    </div>
+  </dialog>
 
   @if(produto)
     <dialog id="excluir-produto" class="dialogo" aria-labelledby="excluir-produto-titulo">

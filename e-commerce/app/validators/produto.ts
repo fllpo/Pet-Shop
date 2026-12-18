@@ -38,6 +38,7 @@ export const produtoValidator = vine.compile(
       .optional(),
     ativo: vine.boolean().optional(),
     destaque: vine.boolean().optional(),
+    imagemLink: vine.string().trim().url().maxLength(2000).nullable().optional(),
     variacoes: vine
       .array(
         vine.object({
@@ -53,6 +54,8 @@ export const produtoValidator = vine.compile(
           estoque: vine.number().withoutDecimals().min(0).max(100000),
           ativo: vine.boolean().optional(),
           remover_imagem: vine.boolean().optional(),
+          // Foto escolhida nas sugestões (ou colada): baixada ao salvar
+          imagem_link: vine.string().trim().url().maxLength(2000).nullable().optional(),
         })
       )
       .minLength(1)

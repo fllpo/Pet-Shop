@@ -9,6 +9,7 @@ import { produtoValidator, filtrosAdminProdutosValidator } from '#validators/pro
 import { AvisoEstoqueService } from '#services/aviso_estoque_service'
 import { ExportacaoService } from '#services/exportacao_service'
 import { querRemoverFundo } from '#utils/opcao_fundo'
+import { ErroDownload } from '#utils/baixar_da_web'
 import type Produto from '#models/produto'
 
 /** Nome amigável de cada campo da tabela de variações */
@@ -105,6 +106,7 @@ export default class AdminProdutosController {
           precoAntigo: v.preco_antigo ?? '',
           estoque: v.estoque ?? 0,
           ativo: !!v.ativo,
+          imagemLink: v.imagem_link ?? '',
         }))
       : (produto?.variacoes ?? []).map((v) => ({
           id: v.id,
@@ -168,6 +170,12 @@ export default class AdminProdutosController {
     try {
       return await this.produtos.salvar(produto, dados)
     } catch (error: any) {
+      // Foto escolhida por link que não deu para baixar: nada é salvo
+      if (error instanceof ErroDownload) {
+        session.flashAll()
+        session.flash('erro', `Não deu para baixar a foto escolhida: ${error.message}`)
+        return null
+      }
       const mensagens: Record<string, string> = {
         '23505': 'Já existe uma variação com um desses códigos (SKU).',
         '23503': 'Categoria inválida.',
@@ -278,6 +286,7 @@ export default class AdminProdutosController {
         ativo: v.ativo ?? false,
         imagem: foto,
         removerImagem: v.remover_imagem ?? false,
+        imagemLink: v.imagem_link ?? null,
       })
     }
 
@@ -301,6 +310,7 @@ export default class AdminProdutosController {
       ativo: form.ativo ?? false,
       destaque: form.destaque ?? false,
       imagem,
+      imagemLink: form.imagemLink ?? null,
       removerFundo: querRemoverFundo((campo) => request.input(campo)),
       variacoes,
     }

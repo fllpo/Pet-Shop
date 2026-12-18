@@ -224,6 +224,33 @@ test.group('Admin | fotos pendentes', (group) => {
     )
   })
 
+  test('foto em todas as variações tira o produto da lista; falta numa, continua', async ({
+    client,
+    assert,
+  }) => {
+    const admin = await criarUsuario({ isAdmin: true })
+    const completo = await criarProduto({ nome: 'Ração Fotos Variações', opcoes: ['Peso'] }, [
+      { atributos: { Peso: '1 kg' } },
+      { atributos: { Peso: '15 kg' } },
+      // Variação escondida não conta
+      { atributos: { Peso: '25 kg' }, ativo: false },
+    ])
+    const incompleto = await criarProduto({ nome: 'Ração Foto Faltando', opcoes: ['Peso'] }, [
+      { atributos: { Peso: '1 kg' } },
+      { atributos: { Peso: '15 kg' } },
+    ])
+    for (const [i, v] of completo.variacoes.slice(0, 2).entries()) {
+      v.imagem = `variacao-${i}.webp`
+      await v.save()
+    }
+    incompleto.variacoes[0].imagem = 'so-uma.webp'
+    await incompleto.variacoes[0].save()
+
+    const resposta = await client.get('/admin/produtos/fotos').loginAs(admin)
+    assert.notInclude(resposta.text(), 'Ração Fotos Variações')
+    resposta.assertTextIncludes('Ração Foto Faltando')
+  })
+
   test('link para a rede interna é recusado', async ({ client, assert }) => {
     const admin = await criarUsuario({ isAdmin: true })
     const produto = await criarProduto()

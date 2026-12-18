@@ -1,0 +1,143 @@
+@layout.admin({ titulo: 'Posts para redes sociais' })
+  {{--
+    Gerador de posts (feed 4:5 e story 9:16) com os produtos do catálogo.
+    Tudo é desenhado no navegador (resources/js/gerador_posts.js); os ajustes de
+    cada post (selo, botão, zoom...) ficam salvos neste navegador.
+  --}}
+  <div class="space-y-6" data-gerador-posts>
+    <script type="application/json" data-posts-json>{{{ json(dados) }}}</script>
+
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl">Posts para redes sociais</h1>
+        <p class="mt-1 max-w-[70ch] text-marinho-500">Escolha um produto e baixe a imagem pronta para o Instagram, Facebook ou status do WhatsApp. Nome, preço e foto vêm do cadastro; mude o que quiser só para o post.</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="flex rounded-full border-2 border-marinho bg-white p-1" role="group" aria-label="Formato">
+          <button type="button" class="chip" data-formato="feed" aria-pressed="true">Feed 4:5</button>
+          <button type="button" class="chip" data-formato="story" aria-pressed="false">Story 9:16</button>
+        </div>
+        <button type="button" class="btn btn-primary" data-baixar-marcados disabled>Baixar marcados (0)</button>
+      </div>
+    </header>
+
+    <div class="grid grid-cols-1 items-start gap-6 xl:grid-cols-[minmax(0,1fr)_420px]">
+      <section class="card space-y-4 p-4 sm:p-5" aria-labelledby="titulo-lista-posts">
+        <h2 id="titulo-lista-posts" class="sr-only">Produtos</h2>
+        <div class="grid grid-cols-1 gap-3 md:grid-cols-[1fr_200px]">
+          <div class="field">
+            <label for="busca-posts" class="label">Buscar</label>
+            <input id="busca-posts" type="search" class="input" placeholder="Nome, marca, sabor..." data-filtro-busca>
+          </div>
+          <div class="field">
+            <label for="categoria-posts" class="label">Categoria</label>
+            <select id="categoria-posts" class="input" data-filtro-categoria>
+              <option value="">Todas</option>
+              @each(nome in categorias)
+                <option value="{{ nome }}">{{ nome }}</option>
+              @end
+            </select>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-x-5 gap-y-2 text-sm">
+          <label class="flex items-center gap-2"><input type="checkbox" class="check" data-filtro-estoque checked> Só com estoque</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="check" data-filtro-oferta> Só em oferta</label>
+          <label class="flex items-center gap-2"><input type="checkbox" class="check" data-filtro-visivel checked> Só visíveis na loja</label>
+          <span class="flex-1"></span>
+          <label class="flex items-center gap-2">
+            <span class="text-marinho-500">Botão de todos:</span>
+            <select class="input !w-auto !py-1.5" data-botao-todos>
+              <option value="">Escolher...</option>
+              <option value="whatsapp">Peça pelo WhatsApp</option>
+              <option value="site">Peça pelo site</option>
+            </select>
+          </label>
+        </div>
+        <p class="text-sm text-marinho-500" data-contagem-posts role="status"></p>
+        <div class="max-h-[70vh] overflow-auto rounded-[16px] border-2 border-marinho-100">
+          <table class="tabela">
+            <thead>
+              <tr>
+                <th scope="col" class="w-10"><label class="sr-only" for="marcar-todos">Marcar todos</label><input id="marcar-todos" type="checkbox" class="check" data-marcar-todos></th>
+                <th scope="col" class="w-16">Foto</th>
+                <th scope="col">Produto</th>
+                <th scope="col" class="whitespace-nowrap">Peso / tam.</th>
+                <th scope="col" class="text-right">Preço</th>
+                <th scope="col" class="text-right">Estoque</th>
+              </tr>
+            </thead>
+            <tbody data-linhas-posts></tbody>
+          </table>
+          <p class="hidden p-8 text-center text-marinho-500" data-vazio-posts>Nenhum produto com esses filtros.</p>
+        </div>
+      </section>
+
+      <aside class="card space-y-4 p-4 sm:p-5 xl:sticky xl:top-6" aria-labelledby="titulo-previa-post">
+        <div class="flex items-center justify-between gap-3">
+          <h2 id="titulo-previa-post" class="text-xl">Prévia</h2>
+          <button type="button" class="btn btn-ghost btn-sm" data-restaurar-post title="Volta nome, preço e foto para os dados do cadastro">Voltar ao cadastro</button>
+        </div>
+        <div class="rounded-[16px] bg-azul-50 p-3">
+          <canvas width="1080" height="1350" class="block h-auto w-full rounded-lg bg-white shadow-selo-sm" data-canvas-post aria-label="Prévia do post"></canvas>
+        </div>
+        <div class="grid grid-cols-2 gap-3" data-form-post>
+          <div class="field col-span-2"><label class="label" for="post-nome">Nome do produto</label><input id="post-nome" class="input" data-campo-post="nome"></div>
+          <div class="field"><label class="label" for="post-marca">Marca</label><input id="post-marca" class="input" placeholder="já no nome" data-campo-post="marca"></div>
+          <div class="field"><label class="label" for="post-para">Para</label><input id="post-para" class="input" list="lista-para" data-campo-post="para"></div>
+          <div class="field col-span-2">
+            <label class="label" for="post-medida">Destaque ao lado do preço</label>
+            <input id="post-medida" class="input" placeholder="Ex.: 15 kg, 120 ml, Tamanho G (vazio: sem destaque)" data-campo-post="medida">
+          </div>
+          {{-- Fase, sabor, tipo... uma etiqueta por informação, na ordem de importância --}}
+          <fieldset class="col-span-2">
+            <legend class="label">Etiquetas no post</legend>
+            <div class="space-y-2" data-infos-post></div>
+            <p class="hint">Desmarque o que não quer no post. Se não couber tudo, as últimas ficam de fora.</p>
+          </fieldset>
+          <div class="field"><label class="label" for="post-preco">Preço</label><input id="post-preco" class="input" inputmode="decimal" data-campo-post="preco"></div>
+          <div class="field"><label class="label" for="post-antigo">Preço antigo</label><input id="post-antigo" class="input" inputmode="decimal" placeholder="opcional" data-campo-post="antigo"></div>
+          <div class="field col-span-2"><label class="label" for="post-selo">Selo</label><input id="post-selo" class="input" list="lista-selo" data-campo-post="selo"></div>
+          <div class="field col-span-2">
+            <label class="label" for="post-botao">Botão do post</label>
+            <select id="post-botao" class="input" data-campo-post="botao">
+              <option value="whatsapp">Peça pelo WhatsApp</option>
+              <option value="site">Peça pelo site</option>
+            </select>
+          </div>
+          <div class="field"><label class="label" for="post-zoom">Tamanho da foto</label><input id="post-zoom" type="range" min="0.5" max="1.4" step="0.01" class="accent-laranja" data-campo-post="zoom"></div>
+          <div class="field"><label class="label" for="post-offy">Posição vertical</label><input id="post-offy" type="range" min="-150" max="150" step="1" class="accent-laranja" data-campo-post="offY"></div>
+        </div>
+        <div class="space-y-2">
+          <div class="flex flex-wrap gap-2">
+            <label class="btn btn-ghost flex-1 cursor-pointer">
+              {{{ icone('i-imagem') }}} Outra foto só no post
+              <input type="file" accept="image/*" class="sr-only" data-foto-post>
+            </label>
+            <button type="button" class="btn btn-accent flex-1" data-baixar-post>Baixar este post</button>
+          </div>
+          <label class="flex items-center gap-2 text-sm"><input type="checkbox" class="check" checked data-tirar-fundo-post> Tirar o fundo branco da foto escolhida</label>
+          <p class="hint">A foto escolhida aqui vale só para o post: o cadastro do produto não muda.</p>
+        </div>
+        <details class="rounded-[14px] border-2 border-marinho-100 p-3 text-sm">
+          <summary class="cursor-pointer font-semibold">Dados da loja no rodapé</summary>
+          <div class="mt-3 grid gap-3">
+            <div class="field"><label class="label" for="post-wpp">WhatsApp</label><input id="post-wpp" class="input" data-loja-post="wpp"></div>
+            <div class="field"><label class="label" for="post-site">Site</label><input id="post-site" class="input" data-loja-post="site"></div>
+            <div class="field"><label class="label" for="post-end">Endereço</label><input id="post-end" class="input" data-loja-post="end"></div>
+          </div>
+        </details>
+      </aside>
+    </div>
+
+    <datalist id="lista-para">
+      @each(opcao in ['cães', 'gatos', 'cães e gatos', 'gatos castrados', 'aves', 'galinhas', 'coelhos', 'peixes', 'roedores'])
+        <option value="{{ opcao }}"></option>
+      @end
+    </datalist>
+    <datalist id="lista-selo">
+      @each(opcao in ['DESTAQUE DA LOJA', 'PROMOÇÃO', 'NOVIDADE', 'CHEGOU!', 'OFERTA DA SEMANA', 'ÚLTIMAS UNIDADES', 'MAIS VENDIDO'])
+        <option value="{{ opcao }}"></option>
+      @end
+    </datalist>
+  </div>
+@end

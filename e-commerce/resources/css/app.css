@@ -615,6 +615,26 @@
   .dialogo::backdrop {
     background: rgb(18 41 107 / 0.55);
   }
+  .dialogo-largo {
+    width: min(94vw, 56rem);
+  }
+  /* Foto sugerida: botão com a miniatura */
+  .foto-sugerida {
+    display: grid;
+    aspect-ratio: 1 / 1;
+    width: 100%;
+    place-items: center;
+    overflow: hidden;
+    border: 2px solid var(--color-marinho-200);
+    border-radius: 14px;
+    background: #fff;
+    padding: 0.375rem;
+  }
+  .foto-sugerida:hover,
+  .foto-sugerida:focus-visible {
+    border-color: var(--color-marinho);
+    box-shadow: var(--shadow-selo-sm);
+  }
 
   /* Cartão de produto */
   .produto-card {
