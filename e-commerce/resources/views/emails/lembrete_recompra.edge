@@ -1,0 +1,8 @@
+@email.layout({ titulo: 'Hora de repor a ração', preheader: 'Pelas nossas contas, a ração do seu pet está perto do fim.', appUrl: appUrl, loja: loja, logo: imagemEmail(embedImage, appUrl, 'logo-horizontal-reverso.png'), descadastro: descadastro })
+@let(F = "'Poppins','Segoe UI',Helvetica,Arial,sans-serif")
+<h1 class="h1" style="margin:0 0 12px;font-family:{{ F }};font-size:28px;line-height:34px;font-weight:700;color:#12296B;">Oi, {{ ((cliente.nome || '').trim().split(' ')[0]) || 'tudo bem' }}! A ração deve estar acabando</h1>
+<p style="margin:0 0 20px;font-family:{{ F }};font-size:16px;line-height:26px;color:#12296B;">Pelas nossas contas, o que você levou no pedido #{{ numero }} está perto do fim. Para o seu pet não ficar sem, peça de novo em um clique:</p>
+@!email.listaProdutos({ itens: itens })
+@!email.botao({ href: url, rotulo: 'Comprar de novo' })
+<p style="margin:24px 0 0;font-family:{{ F }};font-size:14px;line-height:22px;color:#5A6B9A;">Ainda tem bastante? Pode ignorar este e-mail. Preços atuais da loja.</p>
+@end

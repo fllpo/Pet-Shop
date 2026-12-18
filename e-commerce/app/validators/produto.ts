@@ -4,10 +4,13 @@ import { paraDecimal } from '#utils/formatacao'
 
 /** Aceita "189,90", "1.189,90" ou "189.90" e converte para número */
 const PRECO = /^(\d{1,3}(\.\d{3})+|\d+)(,\d{1,2})?$|^\d+(\.\d{1,2})?$/
+/** "R$ 1.189,90" e " 189,90 " também valem: tira o R$ e os espaços antes de conferir */
+const limparPreco = (valor: unknown) =>
+  typeof valor === 'string' ? valor.replace(/R\$/gi, '').replace(/\s+/g, '') : valor
 const preco = () =>
   vine
     .string()
-    .trim()
+    .parse(limparPreco)
     .regex(PRECO)
     .transform((v) => paraDecimal(v) as number)
 
@@ -21,7 +24,7 @@ export const produtoValidator = vine.compile(
     nome: vine.string().trim().minLength(3).maxLength(150),
     marca: vine.string().trim().maxLength(80).nullable().optional(),
     categoriaId: vine.number().withoutDecimals().positive().nullable().optional(),
-    pet: vine.enum(PET_SLUGS).nullable().optional(),
+    pets: vine.array(vine.enum(PET_SLUGS)).maxLength(PET_SLUGS.length).optional(),
     descricao: vine.string().trim().maxLength(5000).nullable().optional(),
     opcoes: vine.array(vine.string().trim().maxLength(30).nullable()).maxLength(3).optional(),
     detalhes: vine
@@ -49,6 +52,7 @@ export const produtoValidator = vine.compile(
           preco_antigo: preco().nullable().optional(),
           estoque: vine.number().withoutDecimals().min(0).max(100000),
           ativo: vine.boolean().optional(),
+          remover_imagem: vine.boolean().optional(),
         })
       )
       .minLength(1)

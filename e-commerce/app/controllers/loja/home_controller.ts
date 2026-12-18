@@ -4,15 +4,19 @@ import { ProdutoService } from '#services/produto_service'
 export default class HomeController {
   private produtos = new ProdutoService()
 
+  /**
+   * Página inicial direto nos produtos: uma faixa curta no topo e a primeira
+   * página do catálogo (destaques primeiro), sem precisar pesquisar.
+   */
   async index({ view }: HttpContext) {
-    const [destaques, categorias, ofertas] = await Promise.all([
-      this.produtos.destaques(8),
-      this.produtos.categorias(),
+    const [catalogo, ofertas] = await Promise.all([
+      this.produtos.catalogo({ ordem: 'relevancia', pagina: 1 }),
       this.produtos.catalogo({ ofertas: true, pagina: 1 }),
     ])
     return view.render('pages/loja/home', {
-      destaques,
-      categorias,
+      produtos: catalogo.all(),
+      totalProdutos: catalogo.total,
+      temMaisProdutos: catalogo.hasMorePages,
       oferta: ofertas.all()[0] ?? null,
     })
   }

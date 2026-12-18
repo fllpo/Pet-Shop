@@ -38,5 +38,30 @@
         <button type="submit" class="btn btn-primary">Salvar endereço</button>
       </form>
     </div>
+
+    <form action="{{ urlFor('conta.lembretes', [], { qs: { _method: 'PUT' } }) }}" method="POST" class="card mt-6 space-y-4 p-5 sm:p-6">
+      {{ csrfField() }}
+      <h2 class="text-xl">Lembretes por e-mail</h2>
+      @!switch({ nome: 'receberLembretes', rotulo: 'Receber lembretes', texto: 'Avisamos quando você esquece itens no carrinho e quando a ração do seu pet deve estar acabando.', marcado: auth.user.receberLembretes })
+      <button type="submit" class="btn btn-primary">Salvar</button>
+    </form>
+
+    {{-- Exclusão da conta (LGPD). <details> abre sem JS; aberto de volta se a confirmação falhar --}}
+    @if(!auth.user.isAdmin)
+      <details class="card mt-6 p-5 sm:p-6" {{ flashMessages.has('inputErrorsBag.confirmacao') ? 'open' : '' }}>
+        <summary class="cursor-pointer text-xl font-semibold text-marinho">Excluir minha conta</summary>
+        <div class="texto-legal mt-2 text-sm">
+          <p>Ao excluir, apagamos seu nome, e-mail, WhatsApp, endereço e senha, e você sai da conta em todos os aparelhos. Isso não pode ser desfeito.</p>
+          <p>Se você já comprou com a gente, os pedidos continuam guardados sem os seus dados de contato, porque a lei obriga a loja a manter os registros de venda por 5 anos. Pedidos em andamento precisam ser concluídos ou cancelados antes.</p>
+        </div>
+        <form action="{{ urlFor('conta.excluir', [], { qs: { _method: 'DELETE' } }) }}" method="POST" class="mt-4 flex flex-col gap-4 sm:flex-row sm:items-end">
+          {{ csrfField() }}
+          <div class="sm:w-64">
+            @!campo({ nome: 'confirmacao', rotulo: 'Digite EXCLUIR para confirmar', obrigatorio: true, autocomplete: 'off' })
+          </div>
+          <button type="submit" class="btn btn-perigo">Excluir minha conta</button>
+        </form>
+      </details>
+    @end
   </div>
 @end

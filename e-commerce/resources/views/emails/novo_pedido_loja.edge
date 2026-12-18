@@ -1,0 +1,21 @@
+@email.layout({ titulo: 'Pedido novo', preheader: 'Pedido #' + pedido.numero + ' de ' + pedido.cliente.nome, appUrl: appUrl, loja: loja, logo: imagemEmail(embedImage, appUrl, 'logo-horizontal-reverso.png'), rodapeNota: 'Aviso automático da loja virtual para a equipe.' })
+@let(F = "'Poppins','Segoe UI',Helvetica,Arial,sans-serif")
+<h1 class="h1" style="margin:0 0 12px;font-family:{{ F }};font-size:28px;line-height:34px;font-weight:700;color:#12296B;">Pedido novo #{{ pedido.numero }}</h1>
+<p style="margin:0 0 20px;font-family:{{ F }};font-size:16px;line-height:26px;color:#12296B;">
+  <strong>{{ pedido.cliente.nome }}</strong>{{ telefone ? ' · ' + telefone : '' }}<br>
+  {{ pedido.pagamento.forma }} · {{ pedido.entrega.tipo === 'domicilio' ? 'Entrega: ' + pedido.entrega.endereco : 'Retirada na loja' }}
+</p>
+@if(pedido.entrega.diaSeguinte)
+<p style="margin:0 0 20px;font-family:{{ F }};font-size:15px;line-height:22px;font-weight:700;color:#C2540A;">Feito depois do limite de hoje: entregar no dia seguinte.</p>
+@end
+@if(pedido.observacoes)
+<p style="margin:0 0 20px;font-family:{{ F }};font-size:15px;line-height:24px;color:#12296B;border-left:4px solid #FF7A1A;padding-left:12px;">Observação do cliente: {{ pedido.observacoes }}</p>
+@end
+@!email.itens({ itens: pedido.itens, subtotal: pedido.subtotal, frete: pedido.frete, desconto: 0, total: pedido.total })
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin-top:24px;"><tr><td>
+@!email.botao({ href: pedido.url, rotulo: 'Abrir no painel' })
+</td></tr></table>
+@if(whatsappCliente)
+<p style="margin:16px 0 0;font-family:{{ F }};font-size:15px;line-height:22px;"><a href="{{ whatsappCliente }}" target="_blank" style="color:#1F5FD6;font-weight:700;">Chamar o cliente no WhatsApp</a></p>
+@end
+@end

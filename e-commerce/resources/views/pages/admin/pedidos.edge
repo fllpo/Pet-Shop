@@ -60,7 +60,7 @@
                   <td class="whitespace-nowrap text-sm">{{ dataCurta(pedido.createdAt) }}</td>
                   <td class="text-right font-semibold">{{ brl(pedido.total) }}</td>
                   <td class="text-sm">{{ pedido.pagamentoNome }}<br><span class="{{ pedido.pago ? 'text-sucesso' : 'text-marinho-500' }}">{{ pedido.pago ? 'Pago' : 'Pendente' }}</span></td>
-                  <td class="text-sm">{{ pedido.entregaNome }}</td>
+                  <td class="text-sm">{{ pedido.entregaNome }}{{ pedido.entregaNoDiaSeguinte ? ' (dia seguinte)' : '' }}</td>
                   <td>
                     <form action="{{ urlFor('admin.pedidos.update', { id: pedido.id }, { qs: { _method: 'PUT' } }) }}" method="POST" class="flex items-center gap-2">
                       {{ csrfField() }}

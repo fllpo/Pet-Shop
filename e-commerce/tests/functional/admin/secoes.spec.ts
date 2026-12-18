@@ -58,6 +58,18 @@ test.group('Painel - seções da loja', (group) => {
     const secoes = await new SecoesService().obter()
     assert.deepEqual(secoes.formasPagamento, ['pix', 'cartao'])
     assert.equal(secoes.textoPagamento, 'Pix ou cartão')
+
+    // Sem Pix nem "Pagar na loja", a retirada ficaria sem pagamento
+    const semRetirada = await client
+      .put('/admin/secoes')
+      .form({ ...base, 'pagamentos[]': ['entrega'] })
+      .withCsrfToken()
+      .loginAs(admin)
+      .redirects(0)
+    semRetirada.assertFlashMessage(
+      'erro',
+      '"Retirar na loja" ficaria sem forma de pagamento. Deixe o Pix ou outra opção ligada.'
+    )
   })
 
   test('cartão vem desligado por padrão', async ({ assert }) => {

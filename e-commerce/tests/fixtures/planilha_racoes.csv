@@ -1,0 +1,29 @@
+Ração,,,,,,,,
+Marca,tipo,PIX,Cartão,Sabor,Fase,Animal,peso/saco,Quantidade em estoque
+Foster,Comum," R$  92,00 "," R$  94,00 ",Carne,Adulto,Cachorro,15 kg,1
+Chacal,Comum," R$  71,90 "," R$  75,00 ",Carne,Adulto,Cachorro,15 kg,1
+Tuko,Comum," R$  64,90 "," R$  69,90 ",Carne,Adulto,Cachorro,14 kg,1
+Multidog,Vitaminada," R$  98,90 "," R$  102,00 ",Carne,Adulto,Cachorro,15 kg,1
+Multidog,Chips," R$  98,90 "," R$  102,00 ",Carne e Frango,Adulto,Cachorro,15 kg,1
+Golden,Formula," R$  170,00 "," R$  172,00 ",Frango e arroz,Adulto,Cachorro,15 kg,1
+Golden,Mini Bits," R$  170,00 "," R$  172,00 ",Frango e arroz,Adulto,Cachorro,15 kg,1
+Golden,Mini Bits," R$  140,00 "," R$  142,00 ",Frango e arroz,Filhote,Cachorro,15 kg,1
+Golden,Especial," R$  160,00 "," R$  163,00 ",Carne e Frango,Adulto,Cachorro,15 kg,1
+Finotrato,Gold," R$  193,00 "," R$  193,00 ",,Adulto,Cachorro,15 kg,1
+Finotrato,Gold," R$  202,00 "," R$  205,00 ",,Filhote,Cachorro,15 kg,1
+Finotrato,Active," R$  169,00 "," R$  172,00 ",Frango e arroz,Adulto,Cachorro,15 kg,1
+Finotrato ,Select," R$  125,00 "," R$  127,00 ",,Adulto ,Cachorro,15 kg,
+Finotrato,Senior," R$  169,00 "," R$  172,00 ",,Idoso,Cachorro,15 kg,1
+Bonavitta,," R$  168,00 "," R$  172,00 ",Frango e arroz,Adulto,Cachorro,15 kg,1
+Whiskas,Comum," R$  170,00 "," R$  170,00 ",Peixe,Adulto,Gato,10 kg,1
+Whiskas,Comum," R$  170,00 "," R$  170,00 ",Carne,Adulto,Gato,10 kg,1
+Multicat,Mix," R$  89,90 "," R$  92,00 ",,Adulto,Gato,10 kg,1
+Multicat,," R$  89,90 "," R$  92,00 ",Peixe,Adulto,Gato,10 kg,1
+Multicat,Castrado," R$  119,00 "," R$  123,00 ",,Adulto,Gato,10 kg,1
+Golden,," R$  160,00 "," R$  162,00 ",Salmão,Adulto,Gato,10,1
+Golden,," R$  160,00 "," R$  162,00 ",Carne,Adulto, Gato,10,1
+Golden,Castrado," R$  176,00 "," R$  178,00 ",Salmão,Adulto,Gato,10,1
+Crescimento,," R$  81,00 "," R$  81,00 ",,,Galinha,20 kg,1
+Milho,Grão," R$  45,00 "," R$  45,00 ",,,Galinha,15 kg,1
+Milho,Picado," R$  49,90 "," R$  49,90 ",,,Galinha,15 kg,1
+Coelho,," R$  89,00 "," R$  89,00 ",,,Coelho,20 kg,1

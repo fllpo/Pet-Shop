@@ -1,0 +1,39 @@
+@layout.admin({ titulo: 'Fotos pendentes' })
+  <div class="space-y-6">
+    <header>
+      <a href="{{ urlFor('admin.produtos.index') }}" class="link-sutil text-sm">Voltar aos produtos</a>
+      <h1 class="mt-2 text-3xl sm:text-4xl">Fotos pendentes</h1>
+      <p class="mt-1 max-w-[70ch] text-marinho-500">Produtos visíveis na loja que ainda estão sem foto. Clique em "Buscar no Google", escolha a foto da embalagem, clique com o botão direito nela e use "Copiar endereço da imagem". Cole aqui e salve: a foto é baixada, recortada e fica com o fundo transparente.</p>
+    </header>
+
+    @if(!itens.length)
+      <div class="card grid place-items-center gap-3 p-10 text-center">
+        <span class="grid h-16 w-16 place-items-center rounded-full bg-azul-100 text-azul">{{{ icone('i-check', 'h-8 w-8') }}}</span>
+        <p class="text-lg font-semibold">Todos os produtos têm foto.</p>
+      </div>
+    @else
+      <p class="text-sm font-semibold text-marinho">{{ itens.length }} {{ itens.length === 1 ? 'produto' : 'produtos' }} sem foto</p>
+      <ul class="space-y-3">
+        @each(item in itens)
+          <li class="card flex flex-col gap-4 p-4 lg:flex-row lg:items-center">
+            <div class="min-w-0 lg:w-72">
+              <a href="{{ urlFor('admin.produtos.edit', { id: item.produto.id }) }}" class="font-semibold text-marinho hover:underline">{{ item.produto.nome }}</a>
+              <p class="text-xs text-marinho-500">{{ Object.values(item.produto.detalhes || {}).join(' · ') || (item.produto.variacoes.length + ' variação(ões)') }}</p>
+            </div>
+            <a href="{{ item.buscaGoogle }}" target="_blank" rel="noopener noreferrer" class="btn btn-ghost btn-sm shrink-0">{{{ icone('i-search', 'h-4 w-4') }}} Buscar no Google</a>
+            <form action="{{ urlFor('admin.produtos.foto', { id: item.produto.id }) }}" method="POST" enctype="multipart/form-data" class="flex flex-1 flex-col gap-2 sm:flex-row sm:items-center">
+              {{ csrfField() }}
+              <label for="link-{{ item.produto.id }}" class="sr-only">Link da imagem de {{ item.produto.nome }}</label>
+              <input id="link-{{ item.produto.id }}" name="link" type="url" placeholder="Cole o link da imagem" class="input min-w-0 flex-1">
+              <label class="btn btn-ghost btn-sm shrink-0 cursor-pointer">
+                {{{ icone('i-plus', 'h-4 w-4') }}} Arquivo
+                <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp" class="sr-only">
+              </label>
+              <button type="submit" class="btn btn-primary btn-sm shrink-0">Salvar foto</button>
+            </form>
+          </li>
+        @end
+      </ul>
+    @end
+  </div>
+@end

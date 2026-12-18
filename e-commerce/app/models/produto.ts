@@ -32,8 +32,9 @@ export default class Produto extends BaseModel {
   @column()
   declare categoriaId: number | null
 
-  @column()
-  declare pet: Pet | null
+  /** Pets atendidos: [] quando não é de um pet específico; ["caes","gatos"] aparece nos dois */
+  @column({ prepare: (v: Pet[]) => JSON.stringify(v ?? []) })
+  declare pets: Pet[]
 
   @column()
   declare descricao: string | null
@@ -65,8 +66,11 @@ export default class Produto extends BaseModel {
   @column.dateTime({ autoCreate: true, autoUpdate: true })
   declare updatedAt: DateTime
 
-  get petNome() {
-    return this.pet ? PETS[this.pet]?.nome : null
+  /** "Cães e Gatos" (null se não for de um pet específico) */
+  get petsNome() {
+    const nomes = (this.pets ?? []).map((pet) => PETS[pet]?.nome).filter(Boolean)
+    if (!nomes.length) return null
+    return nomes.length === 1 ? nomes[0] : `${nomes.slice(0, -1).join(', ')} e ${nomes.at(-1)}`
   }
 
   /** Variações visíveis na loja (requer `variacoes` carregado) */

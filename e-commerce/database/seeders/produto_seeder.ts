@@ -190,7 +190,7 @@ export default class extends BaseSeeder {
             slug,
             marca: exemplo.marca ?? null,
             categoriaId: categorias.get(exemplo.categoria) ?? null,
-            pet: exemplo.pet ?? null,
+            pets: exemplo.pet ? [exemplo.pet] : [],
             descricao: exemplo.descricao ?? null,
             imagem: exemplo.imagem ?? null,
             opcoes: exemplo.opcoes ?? [],

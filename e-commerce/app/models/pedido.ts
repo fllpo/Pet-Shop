@@ -3,6 +3,7 @@ import { BaseModel, belongsTo, column, hasMany } from '@adonisjs/lucid/orm'
 import type { BelongsTo, HasMany } from '@adonisjs/lucid/types/relations'
 import PedidoItem from '#models/pedido_item'
 import Usuario from '#models/usuario'
+import { entregaNoDiaSeguinte } from '#utils/horario_entrega'
 import {
   FORMAS_PAGAMENTO,
   STATUS_PEDIDO,
@@ -75,6 +76,10 @@ export default class Pedido extends BaseModel {
   @column()
   declare observacaoInterna: string | null
 
+  /** Quando o lembrete de recompra deste pedido foi tratado (enviado ou dispensado) */
+  @column.dateTime()
+  declare lembreteRecompraEm: DateTime | null
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 
@@ -111,6 +116,13 @@ export default class Pedido extends BaseModel {
 
   get totalItens() {
     return (this.itens ?? []).reduce((total, item) => total + item.quantidade, 0)
+  }
+
+  /** Entrega pedida depois do limite do dia: sai no dia seguinte */
+  get entregaNoDiaSeguinte() {
+    return (
+      this.tipoEntrega === 'domicilio' && !!this.createdAt && entregaNoDiaSeguinte(this.createdAt)
+    )
   }
 
   get podeSerCancelado() {

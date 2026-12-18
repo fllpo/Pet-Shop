@@ -1,0 +1,7 @@
+@email.layout({ titulo: 'Chegou!', preheader: item.nome + ' voltou ao estoque.', appUrl: appUrl, loja: loja, logo: imagemEmail(embedImage, appUrl, 'logo-horizontal-reverso.png'), rodapeNota: rodapeNota })
+@let(F = "'Poppins','Segoe UI',Helvetica,Arial,sans-serif")
+<h1 class="h1" style="margin:0 0 12px;font-family:{{ F }};font-size:28px;line-height:34px;font-weight:700;color:#12296B;">Chegou o que você esperava</h1>
+<p style="margin:0 0 20px;font-family:{{ F }};font-size:16px;line-height:26px;color:#12296B;">O produto que você pediu para acompanhar voltou ao estoque. Corra, que pode acabar de novo:</p>
+@!email.listaProdutos({ itens: [item] })
+@!email.botao({ href: item.url, rotulo: 'Ver o produto' })
+@end

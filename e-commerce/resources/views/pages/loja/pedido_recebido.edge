@@ -1,4 +1,4 @@
-@layout.loja({ titulo: `Pedido #${pedido.numero} recebido` })
+@layout.loja({ titulo: `Pedido #${pedido.numero} recebido`, eventoAnalytics: { tipo: 'purchase', id: pedido.numero, valor: pedido.total, frete: pedido.frete, itens: pedido.itens.map((i) => ({ id: i.variacaoId, nome: i.produtoNome, preco: i.precoUnitario, quantidade: i.quantidade })) } })
   <div class="container-loja py-10 sm:py-14">
     <div class="mx-auto max-w-3xl">
       <div class="flex flex-col items-center text-center">
@@ -10,15 +10,14 @@
         <p class="mt-5 inline-flex items-center gap-2 rounded-full border-2 border-marinho bg-white px-4 py-1.5 font-semibold">Pedido <span class="text-azul">#{{ pedido.numero }}</span></p>
       </div>
 
-      @if(pedido.formaPagamento === 'pix')
-        <section class="card card-selo mt-10 flex gap-4 p-6 sm:p-8" aria-labelledby="pix-titulo">
-          <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-azul-100 text-azul">{{{ icone('i-pix', 'h-7 w-7') }}}</span>
-          <div class="min-w-0">
-            <h2 id="pix-titulo" class="text-2xl">Pagamento por Pix</h2>
-            <p class="mt-2 text-marinho-500">Enviamos a chave Pix pelo WhatsApp {{ auth.user.telefone }} em instantes. Assim que o pagamento cair, confirmamos o pedido e começamos a separar.</p>
-            <a class="btn btn-accent mt-4" href="{{ linkWhatsapp(loja.whatsapp, `Olá! Acabei de fazer o pedido #${pedido.numero} e quero pagar com Pix.`) }}">{{{ icone('i-chat') }}} Pedir a chave agora</a>
-          </div>
-        </section>
+      @if(pedido.entregaNoDiaSeguinte)
+        <p class="mt-8 flex items-start gap-3 rounded-[18px] border-2 border-marinho bg-laranja-100 p-4 font-semibold">{{{ icone('i-truck', 'mt-0.5 h-5 w-5 shrink-0 text-laranja-600') }}} Seu pedido foi feito depois das {{ loja.entregaLimiteHoje.replace(':', 'h') }}, por isso será entregue no dia seguinte.</p>
+      @end
+
+      @if(pedido.formaPagamento === 'pix' && !pedido.pago)
+        <div class="mt-10">
+          @!pedido.pagamentoPix({ pedido, cliente: auth.user })
+        </div>
       @end
 
       <div class="mt-8 grid gap-6 md:grid-cols-2">
@@ -27,7 +26,7 @@
           <ol class="mt-4 space-y-4">
             <li class="flex gap-3">
               <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-marinho bg-laranja font-bold">1</span>
-              <p><span class="font-semibold">Confirmamos o pedido.</span> {{ pedido.formaPagamento === 'pix' ? 'Assim que o Pix for compensado.' : 'A loja confere o estoque e confirma.' }}</p>
+              <p><span class="font-semibold">Confirmamos o pedido.</span> {{ pedido.formaPagamento === 'pix' ? 'Assim que o Pix for compensado.' : (pedido.formaPagamento === 'entrega' ? 'Você paga em dinheiro ou cartão quando o pedido chegar.' : 'A loja confere o estoque e confirma.') }}</p>
             </li>
             <li class="flex gap-3">
               <span class="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-marinho bg-white font-bold">2</span>

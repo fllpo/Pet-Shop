@@ -37,7 +37,7 @@ type DadosVariacao = Partial<
 
 /** Produto com as variações informadas (padrão: uma variação simples) */
 export async function criarProduto(
-  dados: Partial<Pick<Produto, 'nome' | 'opcoes' | 'ativo' | 'pet' | 'categoriaId'>> = {},
+  dados: Partial<Pick<Produto, 'nome' | 'opcoes' | 'ativo' | 'pets' | 'categoriaId'>> = {},
   variacoes: DadosVariacao[] = [{}]
 ) {
   const produto = await Produto.create({
@@ -46,7 +46,7 @@ export async function criarProduto(
     opcoes: dados.opcoes ?? [],
     detalhes: {},
     ativo: dados.ativo ?? true,
-    pet: dados.pet ?? null,
+    pets: dados.pets ?? [],
     categoriaId: dados.categoriaId ?? null,
     destaque: false,
   })
@@ -134,4 +134,25 @@ export function assertErroNoCampo(resposta: ApiResponse, campo: string) {
     campos.some((nome) => nome === campo || nome.startsWith(`${campo}.`)),
     `esperava erro em "${campo}", veio: ${campos.join(', ') || 'nenhum'}`
   )
+}
+
+/** Monta o formulário do painel no formato que o navegador envia */
+export function formularioProduto(
+  dados: { nome: string; categoriaId?: number; opcoes?: string[] },
+  variacoes: { valores?: string[]; preco: string; estoque: number; id?: string }[]
+) {
+  const campos: Record<string, string | number> = {
+    nome: dados.nome,
+    ativo: 1,
+  }
+  if (dados.categoriaId) campos.categoriaId = dados.categoriaId
+  ;(dados.opcoes ?? []).forEach((o, i) => (campos[`opcoes[${i}]`] = o))
+  variacoes.forEach((v, i) => {
+    if (v.id) campos[`variacoes[${i}][id]`] = v.id
+    campos[`variacoes[${i}][preco]`] = v.preco
+    campos[`variacoes[${i}][estoque]`] = v.estoque
+    campos[`variacoes[${i}][ativo]`] = 1
+    ;(v.valores ?? []).forEach((valor, k) => (campos[`variacoes[${i}][valores][${k}]`] = valor))
+  })
+  return campos
 }

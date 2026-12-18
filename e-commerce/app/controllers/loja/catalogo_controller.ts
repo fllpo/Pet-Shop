@@ -6,10 +6,12 @@ import { filtrosCatalogoValidator } from '#validators/catalogo'
 import loja from '#config/loja'
 import { PETS } from '#constants/catalogo'
 import type Produto from '#models/produto'
+import { VitrineService } from '#services/vitrine_service'
 
 export default class CatalogoController {
   private produtos = new ProdutoService()
   private secoes = new SecoesService()
+  private vitrine = new VitrineService()
 
   /** Lê os filtros da URL; se algo vier inválido, mostra o catálogo sem filtros */
   private async filtros(qs: Record<string, unknown>): Promise<FiltrosCatalogo> {
@@ -97,10 +99,49 @@ export default class CatalogoController {
 
     const relacionados = await this.produtos.relacionados(produto)
 
+    // Galeria: com duas ou mais fotos de variação, a foto principal sai (costuma
+    // ser a mesma imagem de uma delas). Ela continua valendo para variação sem foto.
+    const fotosVariacoes = [
+      ...new Set(variacoes.map((v) => v.imagemUrl).filter((url): url is string => !!url)),
+    ]
+    const fotos =
+      fotosVariacoes.length > 1
+        ? fotosVariacoes
+        : [...new Set([produto.imagemUrl, ...fotosVariacoes])]
+    const fotoPrincipal = selecionada?.imagemUrl ?? produto.imagemUrl
+
+    const descricao = produto.descricao
+      ? produto.descricao.slice(0, 155)
+      : [produto.marca, produto.categoria?.nome, produto.petsNome].filter(Boolean).join(' · ')
+
     return view.render('pages/loja/produto', {
       produto,
       selecionada,
       relacionados,
+      fotos,
+      fotoPrincipal,
+      // Prévia do link no WhatsApp/Instagram e evento das estatísticas
+      og: {
+        tipo: 'product',
+        titulo: produto.nome,
+        descricao: descricao || loja.descricao,
+        imagem: this.vitrine.urlFotoCompartilhar(selecionada?.imagem ?? produto.imagem),
+        preco: selecionada?.preco ?? null,
+        disponivel: (selecionada?.estoque ?? 0) > 0,
+      },
+      eventoAnalytics: selecionada
+        ? {
+            tipo: 'view_item',
+            valor: selecionada.preco,
+            itens: [
+              {
+                id: selecionada.sku || selecionada.id,
+                nome: produto.nome,
+                preco: selecionada.preco,
+              },
+            ],
+          }
+        : null,
       valoresPorOpcao: this.valoresPorOpcao(produto),
       dadosVariacoes: {
         opcoes: produto.opcoes,
@@ -113,7 +154,7 @@ export default class CatalogoController {
           precoCartao: v.precoNoCartao,
           precoAntigo: v.descontoPercentual ? v.precoAntigo : null,
           estoque: v.estoque,
-          imagem: v.imagemUrl,
+          imagem: v.imagemUrl ?? produto.imagemUrl,
           sku: v.sku,
         })),
       },

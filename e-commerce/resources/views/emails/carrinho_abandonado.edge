@@ -1,0 +1,8 @@
+@email.layout({ titulo: 'Seu carrinho está esperando', preheader: 'Os itens que você escolheu ainda estão guardados.', appUrl: appUrl, loja: loja, logo: imagemEmail(embedImage, appUrl, 'logo-horizontal-reverso.png'), descadastro: descadastro })
+@let(F = "'Poppins','Segoe UI',Helvetica,Arial,sans-serif")
+<h1 class="h1" style="margin:0 0 12px;font-family:{{ F }};font-size:28px;line-height:34px;font-weight:700;color:#12296B;">Oi, {{ ((cliente.nome || '').trim().split(' ')[0]) || 'tudo bem' }}! Esqueceu alguma coisa?</h1>
+<p style="margin:0 0 20px;font-family:{{ F }};font-size:16px;line-height:26px;color:#12296B;">Guardamos o seu carrinho. É só voltar e finalizar quando quiser:</p>
+@!email.listaProdutos({ itens: itens })
+@!email.botao({ href: url, rotulo: 'Voltar ao carrinho' })
+<p style="margin:24px 0 0;font-family:{{ F }};font-size:14px;line-height:22px;color:#5A6B9A;">Preços e estoque podem mudar até a finalização. Dúvidas? Fale com a gente pelo WhatsApp {{ loja.whatsappFormatado }}.</p>
+@end

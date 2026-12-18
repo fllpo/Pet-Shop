@@ -18,6 +18,8 @@
         <li><strong>Entrar com Google</strong> (se você escolher): nome, e-mail e o identificador da sua conta Google. Não recebemos a sua senha do Google.</li>
         <li><strong>Pedidos:</strong> produtos, valores, forma de pagamento escolhida, tipo de entrega, endereço de entrega e observações que você escrever.</li>
         <li><strong>Dados técnicos:</strong> endereço IP, navegador, data e hora dos acessos, usados em registros de acesso e para bloquear tentativas repetidas de login.</li>
+        <li><strong>Carrinho e favoritos</strong> (com a conta aberta): os produtos que você pôs no carrinho ou marcou como favoritos.</li>
+        <li><strong>"Avise-me quando chegar":</strong> o e-mail que você informar e o produto esperado. Apagamos esse pedido assim que o aviso é enviado.</li>
       </ul>
       <p>O site não coleta dados de cartão nem dados sensíveis (como saúde, religião ou biometria).</p>
 
@@ -32,9 +34,14 @@
           <tr><td>Guardar registros de vendas e de acesso exigidos por lei</td><td>Cumprimento de obrigação legal (art. 7º, II)</td></tr>
           <tr><td>Segurança do site, prevenção de fraudes e limite de tentativas de login</td><td>Legítimo interesse (art. 7º, IX)</td></tr>
           <tr><td>Responder dúvidas, trocas e pedidos de atendimento</td><td>Execução de contrato (art. 7º, V)</td></tr>
+          <tr><td>Avisar por e-mail quando um produto esperado chega ("Avise-me")</td><td>Consentimento (art. 7º, I), dado ao pedir o aviso</td></tr>
+          <tr><td>Lembretes por e-mail para clientes: carrinho esquecido e "a ração deve estar acabando", calculado pelo peso da última compra</td><td>Legítimo interesse (art. 7º, IX). Todo lembrete tem um link para parar, e a opção também fica em Minha conta</td></tr>
+          @if(analytics.ativo)
+            <tr><td>Estatísticas de visita e anúncios (Google Analytics e Pixel da Meta)</td><td>Consentimento (art. 7º, I), dado no aviso de cookies e revogável a qualquer momento</td></tr>
+          @end
         </tbody>
       </table>
-      <p>Não vendemos os seus dados e não os usamos para publicidade.</p>
+      <p>Não vendemos os seus dados.{{ analytics.ativo ? ' Ferramentas de estatística e anúncios só são carregadas se você aceitar no aviso de cookies.' : ' Não usamos os seus dados para publicidade.' }}</p>
 
       <h2 id="compartilhamento">4. Com quem compartilhamos</h2>
       <p>Só com quem precisa deles para o site funcionar:</p>
@@ -44,12 +51,22 @@
         <li><strong>Google:</strong> apenas se você escolher entrar com Google.</li>
         <li><strong>ViaCEP:</strong> quando você digita o CEP, ele é consultado para preencher o endereço. Só o CEP é enviado.</li>
         <li><strong>WhatsApp (Meta):</strong> quando você fala com a loja por lá.</li>
+        @if(analytics.googleId)
+          <li><strong>Google Analytics:</strong> estatísticas de visita, só se você aceitar os cookies.</li>
+        @end
+        @if(analytics.metaPixelId)
+          <li><strong>Meta (Pixel do Facebook/Instagram):</strong> medição de anúncios, só se você aceitar os cookies.</li>
+        @end
         <li><strong>Autoridades públicas:</strong> quando houver obrigação legal ou ordem judicial.</li>
       </ul>
       <p>Alguns desses serviços podem guardar dados fora do Brasil. Nesses casos, a transferência segue o art. 33 da LGPD, com fornecedores que adotam garantias de proteção de dados.</p>
 
       <h2 id="cookies">5. Cookies</h2>
-      <p>Cookies são pequenos arquivos que o site grava no seu navegador. Usamos <strong>apenas cookies essenciais</strong>, sem os quais o login e o carrinho não funcionam. Não usamos cookies de publicidade, de redes sociais nem de estatísticas de visita.</p>
+      @if(analytics.ativo)
+        <p>Cookies são pequenos arquivos que o site grava no seu navegador. Os <strong>essenciais</strong> fazem o login e o carrinho funcionarem. Os de <strong>estatísticas e anúncios</strong> só são gravados se você clicar em "Aceitar todos" no aviso de cookies; para mudar de ideia, use "Preferências de cookies" no rodapé.</p>
+      @else
+        <p>Cookies são pequenos arquivos que o site grava no seu navegador. Usamos <strong>apenas cookies essenciais</strong>, sem os quais o login e o carrinho não funcionam. Não usamos cookies de publicidade, de redes sociais nem de estatísticas de visita.</p>
+      @end
       <table>
         <thead>
           <tr><th scope="col">Cookie</th><th scope="col">Para que serve</th><th scope="col">Duração</th></tr>
@@ -58,18 +75,39 @@
           <tr><td>adonis-session e o cookie de dados da sessão</td><td>Mantém você conectado, guarda o carrinho e protege os formulários contra envios forjados (CSRF)</td><td>2 horas sem uso</td></tr>
           <tr><td>google_oauth_state</td><td>Protege o login com Google; só existe durante esse login</td><td>Minutos (apagado ao voltar do Google)</td></tr>
           <tr><td>aviso_cookies</td><td>Lembra que você já viu o aviso de cookies</td><td>1 ano</td></tr>
+          @if(analytics.ativo)
+            <tr><td>consentimento_cookies</td><td>Guarda a sua escolha no aviso de cookies</td><td>1 ano</td></tr>
+          @end
         </tbody>
       </table>
-      <p>Por serem essenciais, esses cookies não dependem de consentimento (art. 7º, V e IX da LGPD). Você pode apagá-los ou bloqueá-los nas configurações do navegador, mas aí não será possível entrar na conta nem usar o carrinho. As fontes e os scripts do site são servidos pelo próprio site, sem rastreadores de terceiros.</p>
+      <p>Por serem essenciais, esses cookies não dependem de consentimento (art. 7º, V e IX da LGPD). Você pode apagá-los ou bloqueá-los nas configurações do navegador, mas aí não será possível entrar na conta nem usar o carrinho.{{ analytics.ativo ? '' : ' As fontes e os scripts do site são servidos pelo próprio site, sem rastreadores de terceiros.' }}</p>
+      @if(analytics.ativo)
+        <p>Cookies de estatísticas e anúncios, <strong>só com o seu consentimento</strong>:</p>
+        <table>
+          <thead>
+            <tr><th scope="col">Cookie</th><th scope="col">De quem e para que serve</th><th scope="col">Duração</th></tr>
+          </thead>
+          <tbody>
+            @if(analytics.googleId)
+              <tr><td>_ga, _ga_*</td><td>Google Analytics: conta visitas e páginas vistas, sem identificar você pelo nome</td><td>Até 2 anos</td></tr>
+            @end
+            @if(analytics.metaPixelId)
+              <tr><td>_fbp</td><td>Meta: mede o resultado de anúncios no Facebook e no Instagram</td><td>3 meses</td></tr>
+            @end
+          </tbody>
+        </table>
+      @end
 
       <h2 id="retencao">6. Por quanto tempo guardamos</h2>
       <ul>
-        <li><strong>Conta:</strong> enquanto ela estiver ativa. Você pode pedir a exclusão a qualquer momento.</li>
+        <li><strong>Conta:</strong> enquanto ela estiver ativa. Você pode excluí-la quando quiser, em <a href="{{ urlFor('conta.perfil') }}">Minha conta</a>.</li>
         <li><strong>Pedidos:</strong> 5 anos após a compra, pelo prazo das leis fiscais e do Código de Defesa do Consumidor. Depois disso, são apagados ou anonimizados.</li>
         <li><strong>Registros de acesso:</strong> 6 meses, como exige o Marco Civil da Internet (art. 15 da Lei nº 12.965/2014).</li>
         <li><strong>Links de redefinição de senha:</strong> valem por 60 minutos e só podem ser usados uma vez.</li>
+        <li><strong>Pedidos de "Avise-me":</strong> até o aviso ser enviado.</li>
+        <li><strong>Cópia do carrinho:</strong> até você finalizar a compra ou esvaziar o carrinho.</li>
       </ul>
-      <p>Se você pedir a exclusão da conta, apagamos os dados de cadastro e guardamos apenas o que a lei obriga, pelo prazo que ela determina.</p>
+      <p>Ao excluir a conta, apagamos os dados de cadastro (nome, e-mail, WhatsApp, endereço e senha). Pedidos já feitos continuam guardados sem esses dados de contato, apenas pelo prazo que a lei obriga.</p>
 
       <h2 id="seguranca">7. Como protegemos os dados</h2>
       <p>Senhas cifradas, links de redefinição de uso único, limite de tentativas de login, acesso ao painel restrito à equipe da loja e cópias de segurança do banco de dados. Nenhum sistema é totalmente imune a falhas; se ocorrer um incidente que possa trazer risco a você, avisaremos você e a Autoridade Nacional de Proteção de Dados (ANPD), como manda o art. 48 da LGPD.</p>
@@ -85,7 +123,7 @@
         <li>informação sobre com quem compartilhamos os seus dados;</li>
         <li>revisão de decisões tomadas só por meio automatizado.</li>
       </ul>
-      <p>Nome e WhatsApp você mesmo corrige em <a href="{{ urlFor('conta.perfil') }}">Minha conta</a>. Para os demais pedidos, fale com a gente pelo e-mail ou WhatsApp da seção 1. Respondemos em até 15 dias. Você também pode reclamar à ANPD em <a href="https://www.gov.br/anpd">gov.br/anpd</a>.</p>
+      <p>Nome e WhatsApp você mesmo corrige, e a conta você mesmo exclui, em <a href="{{ urlFor('conta.perfil') }}">Minha conta</a>. Para os demais pedidos, fale com a gente pelo e-mail ou WhatsApp da seção 1. Respondemos em até 15 dias. Você também pode reclamar à ANPD em <a href="https://www.gov.br/anpd">gov.br/anpd</a>.</p>
 
       <h2 id="menores">9. Menores de idade</h2>
       <p>As compras no site devem ser feitas por maiores de 18 anos. Não coletamos de propósito dados de crianças e adolescentes.</p>

@@ -45,6 +45,14 @@ export default class Usuario extends compose(BaseModel, AuthFinder) {
   @column()
   declare fotoPerfil: string | null
 
+  /** Preenchido quando o cliente exclui a conta e ela é anonimizada (conta_service) */
+  @column.dateTime()
+  declare excluidoEm: DateTime | null
+
+  /** Carrinho abandonado e lembrete de recompra (desligável pelo cliente) */
+  @column()
+  declare receberLembretes: boolean
+
   @column.dateTime({ autoCreate: true })
   declare createdAt: DateTime
 

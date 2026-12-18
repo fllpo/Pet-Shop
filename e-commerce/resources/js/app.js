@@ -9,7 +9,13 @@ import './toast.js'
 import './variacoes.js'
 import './editor_variacoes.js'
 import './cep.js'
-import './aviso_cookies.js'
+import './checkout.js'
+// Nome neutro de propósito: bloqueadores de "aviso de cookies" barram arquivos com
+// "cookies" no nome, e um import barrado derruba todo o JS da página
+import './lgpd.js'
+import './analytics.js'
+import './favoritos.js'
+import './busca.js'
 
 // Seletor de quantidade: botões [data-step] dentro de [data-stepper]
 document.addEventListener('click', (evento) => {

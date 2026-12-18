@@ -1,6 +1,6 @@
 @layout.loja({ titulo: 'Finalizar pedido' })
   @let(tipoEntrega = old('tipoEntrega') || (endereco ? 'domicilio' : 'retirada'))
-  @let(formaPagamento = formasPagamento.includes(old('formaPagamento')) ? old('formaPagamento') : formasPagamento[0])
+  @let(formaPagamento = formasPagamento.includes(old('formaPagamento')) ? old('formaPagamento') : (formasPagamento.find((f) => FORMAS_PAGAMENTO[f].entregas.includes(tipoEntrega)) || formasPagamento[0]))
   @let(subtotalCartao = carrinho.itens.reduce((t, i) => t + i.variacao.precoNoCartao * i.quantidade, 0))
   <div class="container-loja py-8" data-checkout>
     <h1 class="text-3xl sm:text-4xl">Finalizar pedido</h1>
@@ -27,6 +27,9 @@
             @!opcaoRadio({ nome: 'tipoEntrega', valor: 'domicilio', marcado: tipoEntrega === 'domicilio', iconeId: 'i-truck', titulo: 'Receber em casa', texto: `Grátis acima de ${brl(freteGratisAPartirDe)}.`, extra: freteDomicilio === 0 ? 'Grátis' : brl(freteDomicilio) })
           </div>
           <div class="space-y-4" data-so-domicilio>
+            @if(avisoEntrega)
+              <p class="flex items-start gap-2 rounded-[14px] border-2 border-laranja bg-laranja-100 p-3 text-sm font-semibold">{{{ icone('i-clock', 'mt-0.5 h-4 w-4 shrink-0 text-laranja-600') }}} {{ avisoEntrega }}</p>
+            @end
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-[160px_1fr]">
               @!campo({ nome: 'endereco.cep', rotulo: 'CEP', valor: endereco?.cep, inputmode: 'numeric', autocomplete: 'postal-code', placeholder: '00000-000', maxlength: 9 })
               @!campo({ nome: 'endereco.logradouro', rotulo: 'Rua', valor: endereco?.logradouro, autocomplete: 'address-line1' })
@@ -45,9 +48,13 @@
 
         <section class="card space-y-4 p-5 sm:p-6">
           <h2 class="text-xl">Pagamento</h2>
-          <div class="grid gap-3">
+          {{-- Cada forma aparece só com o tipo de entrega em que vale (CSS em app.css; o JS troca a marcada) --}}
+          <div class="grid gap-3" data-pagamentos>
             @each(chave in formasPagamento)
-              @!opcaoRadio({ nome: 'formaPagamento', valor: chave, marcado: formaPagamento === chave, iconeId: FORMAS_PAGAMENTO[chave].icone, titulo: FORMAS_PAGAMENTO[chave].nome, texto: FORMAS_PAGAMENTO[chave].descricao, obrigatorio: true })
+              @let(entregas = FORMAS_PAGAMENTO[chave].entregas)
+              <div {{{ entregas.length === 1 ? (entregas[0] === 'domicilio' ? 'data-so-domicilio' : 'data-so-retirada') : '' }}}>
+                @!opcaoRadio({ nome: 'formaPagamento', valor: chave, marcado: formaPagamento === chave, iconeId: FORMAS_PAGAMENTO[chave].icone, titulo: FORMAS_PAGAMENTO[chave].nome, texto: FORMAS_PAGAMENTO[chave].descricao, obrigatorio: true })
+              </div>
             @end
           </div>
           @if(cartaoAtivo && subtotalCartao > carrinho.subtotal)

@@ -1,0 +1,59 @@
+@layout.admin({ titulo: 'Importar planilha' })
+  <div class="max-w-3xl space-y-6">
+    <header>
+      <a href="{{ urlFor('admin.produtos.index') }}" class="link-sutil text-sm">Voltar aos produtos</a>
+      <h1 class="mt-2 text-3xl sm:text-4xl">Importar planilha</h1>
+      <p class="mt-1 text-marinho-500">Cadastre vários produtos de uma vez a partir do Google Sheets ou de uma planilha do Excel salva como CSV. Antes de gravar, você vê uma prévia de tudo.</p>
+      <a href="{{ urlFor('admin.produtos.importar.modelo') }}" class="btn btn-ghost mt-3">Baixar planilha modelo</a>
+    </header>
+
+    <form action="{{ urlFor('admin.produtos.importar.previa') }}" method="POST" enctype="multipart/form-data" class="card space-y-5 p-5 sm:p-6">
+      {{ csrfField() }}
+      @!campo({ nome: 'link', rotulo: 'Link da planilha do Google', tipo: 'url', placeholder: 'https://docs.google.com/spreadsheets/d/...', dica: 'No Google Sheets: Compartilhar > "Qualquer pessoa com o link" pode ver. A aba usada é a que estiver aberta no link.' })
+      <div class="field">
+        <label for="arquivo" class="label">Ou um arquivo CSV</label>
+        <input id="arquivo" name="arquivo" type="file" accept=".csv,text/csv" class="input">
+        <p class="hint">No Excel: Arquivo > Salvar como > "CSV UTF-8" (o CSV comum também funciona). No Google Sheets: Arquivo > Fazer download > CSV.</p>
+      </div>
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="field">
+          <label for="categoriaId" class="label">Categoria dos produtos</label>
+          <select id="categoriaId" name="categoriaId" class="input">
+            <option value="">Sem categoria</option>
+            @each(cat in categorias)
+              <option value="{{ cat.id }}" {{ String(old('categoriaId') ?? (cat.slug === 'racao' ? cat.id : '')) === String(cat.id) ? 'selected' : '' }}>{{ cat.nome }}</option>
+            @end
+          </select>
+          <p class="hint">Na categoria Ração, o nome vira "Ração Marca Tipo".</p>
+        </div>
+        <label class="flex items-start gap-3 self-center text-sm">
+          <input type="checkbox" name="atualizarEstoque" value="1" class="mt-1 h-5 w-5 accent-azul" {{ old('atualizarEstoque') ? 'checked' : '' }}>
+          <span><strong class="text-marinho">Atualizar o estoque</strong> dos produtos que já existem com a coluna Estoque da planilha. Desmarcado, só preços são atualizados.</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-accent btn-lg">Ver prévia</button>
+    </form>
+
+    <section class="card space-y-3 p-5 text-sm text-marinho-500 sm:p-6">
+      <h2 class="text-xl text-marinho">Como montar a planilha</h2>
+      <p>Uma linha por item vendável, com cabeçalho. A ordem das colunas não importa, e pode haver um título acima do cabeçalho.</p>
+      <div class="overflow-x-auto">
+        <table class="tabela min-w-[40rem]">
+          <thead><tr><th>Marca</th><th>Tipo</th><th>Pix</th><th>Cartão</th><th>Sabor</th><th>Fase</th><th>Animal</th><th>Peso</th><th>Estoque</th><th>Foto</th></tr></thead>
+          <tbody>
+            <tr><td>Golden</td><td>Mini Bits</td><td>R$ 170,00</td><td>R$ 172,00</td><td>Frango e arroz</td><td>Adulto</td><td>Cachorro</td><td>15 kg</td><td>10</td><td>link (opcional)</td></tr>
+            <tr><td>Golden</td><td>Mini Bits</td><td>R$ 140,00</td><td>R$ 142,00</td><td>Frango e arroz</td><td>Filhote</td><td>Cachorro</td><td>15 kg</td><td>5</td><td></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <ul class="list-disc space-y-1 pl-5">
+        <li>Obrigatórias: <strong class="text-marinho">Marca</strong> (ou Nome) e <strong class="text-marinho">Pix</strong>. As outras são opcionais.</li>
+        <li>Linhas com a mesma marca e tipo viram <strong class="text-marinho">um produto</strong>; o que muda entre elas (Fase, Sabor, Peso) vira opção para o cliente escolher.</li>
+        <li>Tipo "Comum" ou vazio não entra no nome. Animal aceita Cachorro, Gato, Galinha/Ave, Coelho, Peixe, e mais de um ao mesmo tempo ("Cães e gatos"): o produto aparece nos dois.</li>
+        <li>Uma coluna <strong class="text-marinho">Categoria</strong> (Ração, Petiscos, Acessórios...) vale mais que a categoria escolhida acima, linha a linha.</li>
+        <li>Na coluna <strong class="text-marinho">Foto</strong>, cole o link de uma imagem (botão direito na foto > "Copiar endereço da imagem"): ela é baixada sozinha.</li>
+        <li>Pode importar a mesma planilha de novo sempre que mudar preços: o que já existe é atualizado, nada é duplicado.</li>
+      </ul>
+    </section>
+  </div>
+@end

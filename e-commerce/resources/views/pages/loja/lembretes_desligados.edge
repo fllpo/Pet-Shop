@@ -1,0 +1,10 @@
+@layout.loja({ titulo: 'Lembretes desligados' })
+  <div class="container-loja py-14">
+    <div class="card mx-auto grid max-w-xl place-items-center gap-4 p-10 text-center">
+      <span class="grid h-24 w-24 place-items-center rounded-blob bg-azul-100">{{{ icone('i-check', 'h-10 w-10 text-azul') }}}</span>
+      <h1 class="text-2xl sm:text-3xl">Pronto, lembretes desligados</h1>
+      <p class="max-w-[42ch] text-marinho-500">Você não vai mais receber e-mails de carrinho esquecido nem de recompra. Os e-mails dos seus pedidos continuam chegando normalmente. Para ligar de novo, use Minha conta.</p>
+      <a href="{{ urlFor('home') }}" class="btn btn-accent">Voltar para a loja</a>
+    </div>
+  </div>
+@end

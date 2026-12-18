@@ -1,11 +1,27 @@
 {{--
   Cartão de produto. Produto com uma única variação vai direto para o
   carrinho; com várias, o botão leva à página para escolher.
+  `previa: true` (formulário do painel): mesmo visual, sem nenhum <form>.
+  Um form dentro do formulário do produto fecharia o formulário antes do
+  botão "Salvar produto", e salvar deixaria de funcionar.
 --}}
 @let(v = produto.variacaoPrincipal)
 @let(url = urlFor('catalogo.show', { slug: produto.slug }))
 @let(unica = produto.variacoesAtivas.length === 1)
+@let(favorito = (favoritosIds || []).includes(produto.id))
 <article class="produto-card">
+  @if(previa)
+    <span class="favorito produto-card__favorito" aria-hidden="true">{{{ icone('i-heart', 'h-5 w-5') }}}</span>
+  @else
+    <form action="{{ urlFor('conta.favoritos.alternar', { id: produto.id }) }}" method="POST" data-favorito class="produto-card__favorito">
+      {{ csrfField() }}
+      <button type="submit" class="favorito" aria-pressed="{{ favorito ? 'true' : 'false' }}" aria-label="{{ favorito ? 'Remover ' + produto.nome + ' dos favoritos' : 'Salvar ' + produto.nome + ' nos favoritos' }}">{{{ icone('i-heart', 'h-5 w-5') }}}</button>
+    </form>
+  @end
+  {{-- Atalho só para a equipe: abre o produto no painel --}}
+  @if(auth?.user?.isAdmin && !previa)
+    <a href="{{ urlFor('admin.produtos.edit', { id: produto.id }) }}" class="favorito produto-card__editar" aria-label="Editar {{ produto.nome }} no painel" title="Editar no painel">{{{ icone('i-edit', 'h-5 w-5') }}}</a>
+  @end
   <a href="{{ url }}" class="produto-card__img" tabindex="-1" aria-hidden="true">
     @if(v && v.descontoPercentual)
       <span class="badge badge-laranja absolute left-3 top-3 z-10">-{{ v.descontoPercentual }}%</span>
@@ -13,7 +29,8 @@
       <span class="badge badge-azul absolute left-3 top-3 z-10">Destaque</span>
     @end
     <span class="produto-card__blob {{ (indice ?? 0) % 2 ? 'bg-laranja-100 rounded-blob2' : 'bg-azul-100' }}"></span>
-    <img src="{{ (v && v.imagemUrl) || produto.imagemUrl }}" alt="" width="400" height="400" loading="lazy" class="relative h-full w-full object-contain">
+    {{-- A foto principal é a do catálogo; sem ela, vale a da variação --}}
+    <img src="{{ produto.imagem ? produto.imagemUrl : ((v && v.imagemUrl) || produto.imagemUrl) }}" alt="" width="400" height="400" loading="lazy" class="relative h-full w-full object-contain">
   </a>
   <div class="produto-card__corpo">
     {{-- A marca só aparece quando ainda não está no nome ("Ração Foster" já diz Foster) --}}
@@ -40,6 +57,8 @@
         </div>
         @if(v.estoque <= 0)
           <span class="badge badge-erro shrink-0">Esgotado</span>
+        @elseif(previa)
+          <span class="produto-card__acao btn btn-accent btn-icon shrink-0" aria-hidden="true">{{{ icone(unica ? 'i-plus' : 'i-chevron-right') }}}</span>
         @elseif(unica)
           <form action="{{ urlFor('carrinho.store') }}" method="POST" class="produto-card__acao shrink-0">
             {{ csrfField() }}

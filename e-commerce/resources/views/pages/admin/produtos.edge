@@ -5,7 +5,11 @@
         <h1 class="text-3xl sm:text-4xl">Produtos</h1>
         <p class="mt-1 text-marinho-500">Cadastre qualquer tipo de produto, com variações de tamanho, cor, peso...</p>
       </div>
-      <a href="{{ urlFor('admin.produtos.create') }}" class="btn btn-accent">{{{ icone('i-plus') }}} Novo produto</a>
+      <div class="flex flex-wrap gap-2">
+        <a href="{{ urlFor('admin.produtos.fotos') }}" class="btn btn-ghost">Fotos pendentes</a>
+        <a href="{{ urlFor('admin.produtos.importar') }}" class="btn btn-ghost">Importar planilha</a>
+        <a href="{{ urlFor('admin.produtos.create') }}" class="btn btn-accent">{{{ icone('i-plus') }}} Novo produto</a>
+      </div>
     </header>
 
     <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -69,7 +73,7 @@
                       <span class="min-w-0"><span class="block font-semibold">{{ produto.nome }}</span><span class="text-sm text-marinho-500">{{ produto.marca || '' }}</span></span>
                     </a>
                   </td>
-                  <td class="text-sm">{{ produto.categoria?.nome || '—' }}<br><span class="text-marinho-500">{{ produto.petNome || '' }}</span></td>
+                  <td class="text-sm">{{ produto.categoria?.nome || '—' }}<br><span class="text-marinho-500">{{ produto.petsNome || '' }}</span></td>
                   <td class="text-sm">{{ produto.variacoes.length }}{{ produto.opcoes.length ? ' · ' + produto.opcoes.join(', ') : '' }}</td>
                   <td class="whitespace-nowrap text-right font-semibold">
                     @if(precos.length)

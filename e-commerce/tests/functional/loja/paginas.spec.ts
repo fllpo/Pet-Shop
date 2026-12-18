@@ -1,7 +1,7 @@
 import { test } from '@japa/runner'
 import Categoria from '#models/categoria'
 import { SecoesService } from '#services/secoes_service'
-import { criarProduto, usarBancoDeTeste } from '#tests/helpers'
+import { criarProduto, definirPagamentos, usarBancoDeTeste } from '#tests/helpers'
 
 test.group('Loja - páginas públicas', (group) => {
   usarBancoDeTeste(group)
@@ -13,9 +13,22 @@ test.group('Loja - páginas públicas', (group) => {
     resposta.assertTextIncludes('href="/carrinho"')
   })
 
+  test('home já mostra os produtos, sem precisar pesquisar', async ({ client, assert }) => {
+    const produto = await criarProduto({ nome: 'Ração Logo na Home' })
+    // Destaques vêm primeiro na lista da home
+    produto.destaque = true
+    await produto.save()
+    const resposta = await client.get('/')
+    resposta.assertTextIncludes('Ração Logo na Home')
+    resposta.assertTextIncludes(`/produtos/${produto.slug}`)
+    // A lista vem antes dos atalhos por pet
+    const html = resposta.text()
+    assert.isBelow(html.indexOf('Ração Logo na Home'), html.indexOf('Compre por tipo de pet'))
+  })
+
   test('catálogo lista, busca e filtra por pet', async ({ client, assert }) => {
-    await criarProduto({ nome: 'Arranhador Teste Xyz', pet: 'gatos' })
-    await criarProduto({ nome: 'Osso Teste Xyz', pet: 'caes' })
+    await criarProduto({ nome: 'Arranhador Teste Xyz', pets: ['gatos'] })
+    await criarProduto({ nome: 'Osso Teste Xyz', pets: ['caes'] })
 
     const busca = await client.get('/produtos').qs({ q: 'teste xyz' })
     busca.assertStatus(200)
@@ -25,6 +38,16 @@ test.group('Loja - páginas públicas', (group) => {
     const gatos = await client.get('/produtos').qs({ q: 'teste xyz', pet: 'gatos' })
     gatos.assertTextIncludes('Arranhador Teste Xyz')
     assert.notInclude(gatos.text(), 'Osso Teste Xyz')
+  })
+
+  test('produto de cães e gatos aparece nos dois filtros', async ({ client, assert }) => {
+    await criarProduto({ nome: 'Comedouro Duplo Xyz', pets: ['caes', 'gatos'] })
+    for (const pet of ['caes', 'gatos']) {
+      const resposta = await client.get('/produtos').qs({ q: 'duplo xyz', pet })
+      resposta.assertTextIncludes('Comedouro Duplo Xyz')
+    }
+    const aves = await client.get('/produtos').qs({ q: 'duplo xyz', pet: 'aves' })
+    assert.notInclude(aves.text(), 'Comedouro Duplo Xyz')
   })
 
   test('filtro inválido mostra o catálogo sem filtros', async ({ client }) => {
@@ -84,11 +107,12 @@ test.group('Loja - páginas públicas', (group) => {
   })
 
   test('cartão desligado: produto não mostra preço no cartão', async ({ client, assert }) => {
+    await definirPagamentos(['pix', 'entrega', 'retirada'])
     const produto = await criarProduto({ nome: 'Produto Sem Cartão' }, [
       { preco: 50, precoCartao: 55 },
     ])
     const resposta = await client.get(`/produtos/${produto.slug}`)
     assert.notInclude(resposta.text(), 'no cartão')
-    resposta.assertTextIncludes('Pagamento por Pix ou na retirada')
+    resposta.assertTextIncludes('Pagamento por Pix, na entrega ou na loja')
   })
 })

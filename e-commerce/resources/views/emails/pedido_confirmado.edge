@@ -24,11 +24,13 @@
     <td bgcolor="#F4F8FF"
       style="background:#F4F8FF;border:2px solid #12296B;border-radius:14px;padding:18px;font-family:{{ F }};color:#12296B;">
       <div style="font-size:17px;line-height:24px;font-weight:700;">Pague com Pix</div>
-      <div style="margin:4px 0 12px;font-size:14px;line-height:21px;color:#3B4F86;">Copie o código abaixo e cole no app
-        do seu banco, em Pix, opção “Copia e cola”.</div>
+      <div style="margin:4px 0 12px;font-size:14px;line-height:21px;color:#3B4F86;">Copie a chave abaixo, pague
+        R$ {{ pedido.total.toFixed(2).replace('.', ',') }} no app do seu banco e mande o comprovante pelo WhatsApp.</div>
       <div
         style="word-break:break-all;font-family:Consolas,Menlo,'Courier New',monospace;font-size:13px;line-height:19px;background:#FFFFFF;border:2px dashed #5A6B9A;border-radius:12px;padding:12px;">
-        {{ pedido.pix.codigo }}</div>
+        {{ pedido.pix.chave }}</div>
+      <div style="margin:14px 0 0;font-size:15px;line-height:22px;"><a href="{{ pedido.pix.whatsapp }}" target="_blank"
+          style="color:#1F5FD6;font-weight:700;">Enviar comprovante no WhatsApp</a></div>
     </td>
   </tr>
 </table>
@@ -45,6 +47,9 @@ pedido.total })
       <span style="font-size:14px;color:#3B4F86;">
         {{ pedido.entrega.tipo === 'retirada' ? 'Seg a sáb, 09h às 19h. Dom, 09h às 13h.' : (pedido.entrega.endereco ||
         '') }}</span>
+      @if(pedido.entrega.diaSeguinte)
+      <br><strong style="font-size:14px;color:#C2540A;">Entrega no dia seguinte (pedido feito depois do horário de entregas de hoje).</strong>
+      @end
       @end
     </td>
     <td class="stack gap" width="50%" valign="top" style="padding-left:8px;">

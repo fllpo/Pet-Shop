@@ -1,0 +1,135 @@
+@layout.admin({ titulo: 'Relatórios' })
+  @let(r = relatorio)
+  @let(textoVariacao = (v) => v === null ? 'sem base para comparar' : `${v > 0 ? '▲' : (v < 0 ? '▼' : '=')} ${Math.abs(v).toLocaleString('pt-BR')}% vs. ${r.dias} dias anteriores`)
+  <div class="space-y-6">
+    <header class="flex flex-wrap items-end justify-between gap-4">
+      <div>
+        <h1 class="text-3xl sm:text-4xl">Relatórios</h1>
+        <p class="mt-1 text-marinho-500">De {{ r.inicio }} a {{ r.fim }}. Pedidos cancelados não entram nas vendas.</p>
+      </div>
+      <nav class="flex flex-wrap gap-2" aria-label="Período">
+        @each(p in periodos)
+          <a class="chip" aria-pressed="{{ r.dias === p ? 'true' : 'false' }}" href="{{ urlFor('admin.relatorios.index', [], { qs: { dias: p } }) }}">{{ p === 365 ? '12 meses' : `${p} dias` }}</a>
+        @end
+      </nav>
+    </header>
+
+    {{-- Números principais, comparados com o período anterior do mesmo tamanho --}}
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      @each(kpi in [
+        { rotulo: 'Faturamento', valor: brl(r.atual.faturamento), variacao: r.variacoes.faturamento },
+        { rotulo: 'Pedidos', valor: r.atual.pedidos, variacao: r.variacoes.pedidos },
+        { rotulo: 'Ticket médio', valor: brl(r.atual.ticketMedio), variacao: r.variacoes.ticketMedio },
+        { rotulo: 'Clientes que compraram', valor: r.atual.clientes, variacao: r.variacoes.clientes },
+      ])
+        <div class="card p-4">
+          <p class="text-sm text-marinho-500">{{ kpi.rotulo }}</p>
+          <p class="mt-1 text-2xl font-bold leading-tight sm:text-3xl">{{ kpi.valor }}</p>
+          <p class="mt-1 text-xs text-marinho-500">{{ textoVariacao(kpi.variacao) }}</p>
+        </div>
+      @end
+    </div>
+
+    {{-- Faturamento por dia (ou mês): barras em SVG, dica ao passar o mouse e tabela com os mesmos números --}}
+    @let(maximo = Math.max(...r.serie.map((s) => s.faturamento), 0))
+    @let(passo = maximo > 0 ? Math.pow(10, Math.floor(Math.log10(maximo))) : 1)
+    @let(topo = maximo > 0 ? Math.ceil(maximo / passo) * passo : 100)
+    @let(L = 64)
+    @let(A = 200)
+    @let(W = 800)
+    @let(largura = (W - L) / r.serie.length)
+    @let(cadaRotulo = Math.max(1, Math.ceil(r.serie.length / 10)))
+    <section class="card p-5 sm:p-6" aria-labelledby="titulo-grafico">
+      <h2 id="titulo-grafico" class="text-xl">Faturamento por {{ r.porMes ? 'mês' : 'dia' }}</h2>
+      @if(!r.atual.pedidos)
+        <p class="mt-4 text-marinho-500">Nenhuma venda neste período.</p>
+      @else
+        <svg viewBox="0 0 {{ W }} {{ A + 28 }}" class="mt-4 h-auto w-full" role="group" aria-label="Faturamento por {{ r.porMes ? 'mês' : 'dia' }}">
+          @each(fracao in [0, 0.5, 1])
+            <line x1="{{ L }}" x2="{{ W }}" y1="{{ A - fracao * A + 4 }}" y2="{{ A - fracao * A + 4 }}" class="grafico-grade"/>
+            <text x="{{ L - 8 }}" y="{{ A - fracao * A + 8 }}" text-anchor="end" class="grafico-eixo">{{ brl(topo * fracao).replace(',00', '') }}</text>
+          @end
+          @each((ponto, i) in r.serie)
+            @let(altura = topo ? (ponto.faturamento / topo) * A : 0)
+            <g class="grafico-barra-alvo" tabindex="0" aria-label="{{ ponto.rotulo }}: {{ brl(ponto.faturamento) }}, {{ ponto.pedidos }} pedido(s)">
+              <title>{{ ponto.rotulo }}: {{ brl(ponto.faturamento) }} · {{ ponto.pedidos }} pedido(s)</title>
+              <rect x="{{ L + i * largura }}" y="4" width="{{ largura }}" height="{{ A }}"/>
+              @if(altura > 0)
+                <rect class="grafico-barra" x="{{ L + i * largura + 1 }}" y="{{ A - Math.max(altura, 2) + 4 }}" width="{{ Math.max(largura - 2, 1) }}" height="{{ Math.max(altura, 2) }}" rx="{{ Math.min(4, (largura - 2) / 2) }}"/>
+              @end
+            </g>
+            @if(i % cadaRotulo === 0)
+              <text x="{{ L + i * largura + largura / 2 }}" y="{{ A + 24 }}" text-anchor="middle" class="grafico-eixo">{{ ponto.rotulo }}</text>
+            @end
+          @end
+        </svg>
+        <details class="mt-3 text-sm">
+          <summary class="cursor-pointer font-semibold text-azul">Ver em tabela</summary>
+          <div class="mt-3 max-h-80 overflow-auto">
+            <table class="tabela">
+              <thead><tr><th scope="col">{{ r.porMes ? 'Mês' : 'Dia' }}</th><th scope="col" class="text-right">Pedidos</th><th scope="col" class="text-right">Faturamento</th></tr></thead>
+              <tbody>
+                @each(ponto in r.serie)
+                  <tr><td>{{ ponto.rotulo }}</td><td class="text-right">{{ ponto.pedidos }}</td><td class="text-right">{{ brl(ponto.faturamento) }}</td></tr>
+                @end
+              </tbody>
+            </table>
+          </div>
+        </details>
+      @end
+    </section>
+
+    <div class="grid grid-cols-1 gap-6 xl:grid-cols-[1.4fr_1fr]">
+      <section class="card p-5 sm:p-6" aria-labelledby="titulo-mais-vendidos">
+        <h2 id="titulo-mais-vendidos" class="text-xl">Mais vendidos</h2>
+        @if(!r.maisVendidos.length)
+          <p class="mt-3 text-marinho-500">Sem vendas no período.</p>
+        @else
+          <div class="mt-3 overflow-x-auto">
+            <table class="tabela">
+              <thead><tr><th scope="col">Produto</th><th scope="col" class="text-right">Unidades</th><th scope="col" class="text-right">Receita</th></tr></thead>
+              <tbody>
+                @each(item in r.maisVendidos)
+                  <tr><td>{{ item.nome }}</td><td class="text-right">{{ item.quantidade }}</td><td class="text-right font-semibold">{{ brl(item.receita) }}</td></tr>
+                @end
+              </tbody>
+            </table>
+          </div>
+        @end
+      </section>
+
+      <div class="space-y-6">
+        @each(grupo in [{ titulo: 'Por categoria', linhas: r.porCategoria }, { titulo: 'Por forma de pagamento', linhas: r.porPagamento }, { titulo: 'Retirada ou entrega', linhas: r.porEntrega }])
+          @let(total = grupo.linhas.reduce((soma, l) => soma + l.receita, 0))
+          <section class="card p-5" aria-label="{{ grupo.titulo }}">
+            <h2 class="text-lg">{{ grupo.titulo }}</h2>
+            @if(!grupo.linhas.length)
+              <p class="mt-2 text-sm text-marinho-500">Sem vendas no período.</p>
+            @else
+              <ul class="mt-3 space-y-3 text-sm">
+                @each(linha in grupo.linhas)
+                  @let(parte = total ? (linha.receita / total) * 100 : 0)
+                  <li>
+                    <div class="flex justify-between gap-3"><span>{{ linha.nome }}</span><span class="font-semibold">{{ brl(linha.receita) }} · {{ Math.round(parte) }}%</span></div>
+                    <svg viewBox="0 0 100 6" preserveAspectRatio="none" class="mt-1 h-1.5 w-full" aria-hidden="true">
+                      <rect width="100" height="6" rx="3" class="grafico-grade" fill="none"/>
+                      <rect width="{{ Math.max(parte, 1) }}" height="6" rx="3" class="grafico-barra"/>
+                    </svg>
+                  </li>
+                @end
+              </ul>
+            @end
+          </section>
+        @end
+
+        <section class="card p-5">
+          <h2 class="text-lg">Clientes e cancelamentos</h2>
+          <dl class="mt-3 space-y-2 text-sm">
+            <div class="flex justify-between gap-3"><dt class="text-marinho-500">Clientes novos (primeira compra)</dt><dd class="font-semibold">{{ r.clientesNovos }}</dd></div>
+            <div class="flex justify-between gap-3"><dt class="text-marinho-500">Pedidos cancelados</dt><dd class="font-semibold">{{ r.cancelados.pedidos }} · {{ brl(r.cancelados.valor) }}</dd></div>
+          </dl>
+        </section>
+      </div>
+    </div>
+  </div>
+@end

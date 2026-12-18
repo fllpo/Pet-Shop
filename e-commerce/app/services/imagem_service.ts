@@ -5,6 +5,7 @@ import fs from 'node:fs/promises'
 import path from 'node:path'
 import sharp from 'sharp'
 import { removerFundoBranco } from '#utils/fundo_transparente'
+import { baixarDaWeb, ErroDownload, type Dependencias } from '#utils/baixar_da_web'
 
 export type PastaImagem = 'produtos' | 'usuarios'
 
@@ -29,12 +30,32 @@ export class ImagemService {
     if (!arquivo.isValid || !arquivo.tmpPath) {
       throw new Error('Arquivo de imagem inválido')
     }
+    return this.processar(arquivo.tmpPath, pasta)
+  }
 
+  /**
+   * Baixa a foto de um link (ex.: site do fabricante) e salva como as enviadas.
+   * Lança ErroDownload com uma mensagem para mostrar no painel.
+   */
+  async salvarDeLink(link: string, pasta: PastaImagem, dependencias?: Dependencias) {
+    const { conteudo } = await baixarDaWeb(
+      link,
+      { limiteBytes: 8 * 1024 * 1024, tipos: ['image/'] },
+      dependencias
+    )
+    try {
+      return await this.processar(conteudo, pasta)
+    } catch {
+      throw new ErroDownload('O link não tem uma imagem válida.')
+    }
+  }
+
+  private async processar(entrada: string | Buffer, pasta: PastaImagem): Promise<string> {
     const nome = `${randomUUID()}.webp`
     await fs.mkdir(this.diretorio(pasta), { recursive: true })
 
     const produto = pasta === 'produtos'
-    let imagem = sharp(arquivo.tmpPath)
+    let imagem = sharp(entrada)
       .rotate()
       .resize(800, 800, {
         fit: 'contain',

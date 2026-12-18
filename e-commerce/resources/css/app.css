@@ -680,6 +680,95 @@
     }
   }
 
+  /* Coração de favorito: no canto da foto do cartão e na página do produto */
+  .favorito {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 2px solid var(--color-marinho-200);
+    border-radius: 9999px;
+    background: #fff;
+    color: var(--color-marinho);
+    transition: border-color 0.15s;
+  }
+  .favorito:hover {
+    border-color: var(--color-marinho);
+  }
+  .favorito[aria-pressed='true'] {
+    border-color: var(--color-laranja-600);
+    color: var(--color-laranja-600);
+  }
+  .favorito[aria-pressed='true'] .icon {
+    fill: currentColor;
+  }
+  .produto-card__favorito {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    z-index: 10;
+  }
+  /* Lápis de "Editar no painel" (só para administradores), logo abaixo do coração */
+  .produto-card__editar {
+    position: absolute;
+    top: 3.5rem;
+    right: 0.5rem;
+    z-index: 10;
+  }
+
+  /* Sugestões da busca (resources/js/busca.js) */
+  .busca-sugestoes {
+    position: absolute;
+    top: calc(100% + 0.5rem);
+    left: 0;
+    right: 0;
+    z-index: 40;
+    overflow: hidden;
+    border: 2px solid var(--color-marinho);
+    border-radius: 1rem;
+    background: #fff;
+    box-shadow: var(--shadow-selo);
+  }
+  .busca-sugestoes a {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+    color: var(--color-marinho);
+  }
+  .busca-sugestoes a:hover,
+  .busca-sugestoes a[aria-selected='true'] {
+    background: var(--color-azul-50);
+  }
+  .busca-sugestoes img {
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    object-fit: contain;
+  }
+
+  /* Gráfico de barras dos relatórios (SVG, cores por classe: o CSP barra style="") */
+  .grafico-barra {
+    fill: var(--color-azul);
+  }
+  .grafico-barra-alvo:hover .grafico-barra,
+  .grafico-barra-alvo:focus .grafico-barra {
+    fill: var(--color-azul-700);
+  }
+  .grafico-barra-alvo {
+    fill: transparent;
+    outline: none;
+  }
+  .grafico-grade {
+    stroke: var(--color-marinho-100);
+    stroke-width: 1;
+  }
+  .grafico-eixo {
+    fill: var(--color-marinho-400);
+    font-size: 11px;
+  }
+
   /* Navegação por categorias */
   /* No celular o menu rola para o lado: o fim esmaecido mostra que tem mais */
   @media (width < 40rem) {

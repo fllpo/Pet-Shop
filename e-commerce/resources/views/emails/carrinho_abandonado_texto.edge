@@ -1,0 +1,15 @@
+Oi, {{{ ((cliente.nome || '').trim().split(' ')[0]) || 'tudo bem' }}}! Esqueceu alguma coisa?
+
+Guardamos o seu carrinho. É só voltar e finalizar quando quiser:
+@each(i in itens)
+- {{{ i.nome }}}{{{ i.variacao ? ' (' + i.variacao + ')' : '' }}}: R$ {{{ i.preco.toFixed(2).replace('.', ',') }}}
+@end
+
+Voltar ao carrinho: {{{ url }}}
+
+Preços e estoque podem mudar até a finalização.
+
+Não quero mais receber lembretes: {{{ descadastro }}}
+
+Lipe Show
+{{{ loja.endereco }}}

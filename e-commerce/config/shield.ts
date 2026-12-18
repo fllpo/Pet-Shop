@@ -1,5 +1,9 @@
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/shield'
+import { dominiosAnalytics } from '#config/analytics'
+
+// Google Analytics e Pixel da Meta, só quando configurados (config/analytics.ts)
+const externos = dominiosAnalytics()
 
 const shieldConfig = defineConfig({
   /**
@@ -15,12 +19,12 @@ const shieldConfig = defineConfig({
     enabled: true,
     directives: {
       defaultSrc: [`'self'`],
-      scriptSrc: [`'self'`, '@viteUrl'],
+      scriptSrc: [`'self'`, '@viteUrl', ...externos.scripts],
       styleSrc: [`'self'`, '@viteUrl', ...(app.inProduction ? [] : [`'unsafe-inline'`])],
       // Fontes servidas pelo próprio site (@fontsource), sem Google Fonts
       fontSrc: [`'self'`, '@viteUrl'],
       // blob: é a prévia da foto escolhida no painel, antes do upload
-      imgSrc: [`'self'`, 'data:', 'blob:'],
+      imgSrc: [`'self'`, 'data:', 'blob:', ...externos.imagens],
       // O cliente do Vite (só em desenvolvimento) usa um worker blob: para o HMR
       workerSrc: app.inProduction ? [`'self'`] : [`'self'`, 'blob:'],
       // ViaCEP preenche o endereço a partir do CEP
@@ -28,6 +32,7 @@ const shieldConfig = defineConfig({
         `'self'`,
         'https://viacep.com.br',
         '@viteUrl',
+        ...externos.conexoes,
         ...(app.inProduction ? [] : ['ws:', 'wss:']),
       ],
       objectSrc: [`'none'`],

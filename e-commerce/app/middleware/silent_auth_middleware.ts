@@ -10,6 +10,8 @@ import type { NextFn } from '@adonisjs/core/types/http'
 export default class SilentAuthMiddleware {
   async handle(ctx: HttpContext, next: NextFn) {
     await ctx.auth.check()
+    // Conta excluída: derruba a sessão que tenha ficado aberta em outro aparelho
+    if (ctx.auth.user?.excluidoEm) await ctx.auth.use('web').logout()
 
     return next()
   }

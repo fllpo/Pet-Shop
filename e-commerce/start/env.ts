@@ -59,6 +59,33 @@ export default await Env.create(new URL('../', import.meta.url), {
   LOJA_EMAIL: Env.schema.string.optional(),
   LOJA_RAZAO_SOCIAL: Env.schema.string.optional(),
   LOJA_CNPJ: Env.schema.string.optional(),
+  /** Chave Pix mostrada ao cliente no fim da compra */
+  LOJA_CHAVE_PIX: Env.schema.string.optional(),
+  /** Para onde vai o aviso de pedido novo (padrão: LOJA_EMAIL) */
+  LOJA_EMAIL_PEDIDOS: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
+  | Aviso de pedido novo no celular pelo Telegram (opcional)
+  |----------------------------------------------------------
+  */
+  TELEGRAM_BOT_TOKEN: Env.schema.string.optional(),
+  TELEGRAM_CHAT_ID: Env.schema.string.optional(),
+
+  /*
+  |----------------------------------------------------------
+  | Estatísticas e anúncios (opcionais; só carregam com o
+  | consentimento do visitante no aviso de cookies)
+  |----------------------------------------------------------
+  */
+  GOOGLE_ANALYTICS_ID: Env.schema.string.optional(),
+  META_PIXEL_ID: Env.schema.string.optional(),
+
+  /**
+   * Lembretes automáticos (carrinho abandonado, recompra de ração, avise-me).
+   * Ligados em produção; em desenvolvimento só com LEMBRETES_AUTOMATICOS=true.
+   */
+  LEMBRETES_AUTOMATICOS: Env.schema.boolean.optional(),
 
   /*
   |----------------------------------------------------------

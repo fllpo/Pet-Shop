@@ -1,0 +1,15 @@
+{{-- Lista de produtos dos e-mails de lembrete: nome, opção e preço atual, cada um com link --}}
+@let(F = "'Poppins','Segoe UI',Helvetica,Arial,sans-serif")
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 24px;">
+  @each(i in $props.itens)
+  <tr>
+    <td style="padding:12px 0;border-bottom:1px solid #E3E9F6;font-family:{{ F }};font-size:15px;line-height:22px;color:#12296B;">
+      <a href="{{ i.url }}" target="_blank" style="color:#12296B;font-weight:700;text-decoration:none;">{{ i.nome }}</a>
+      @if(i.variacao)
+      <br><span style="font-size:14px;color:#5A6B9A;">{{ i.variacao }}</span>
+      @end
+    </td>
+    <td align="right" valign="top" style="padding:12px 0 12px 12px;border-bottom:1px solid #E3E9F6;font-family:{{ F }};font-size:15px;line-height:22px;font-weight:700;color:#12296B;white-space:nowrap;">R$ {{ i.preco.toFixed(2).replace('.', ',') }}</td>
+  </tr>
+  @end
+</table>

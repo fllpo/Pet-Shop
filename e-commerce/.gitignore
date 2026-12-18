@@ -50,3 +50,4 @@ claude.md
 database/schema.ts
 
 .gitignore
+public/images/uploads/og

@@ -1,0 +1,15 @@
+Oi, {{{ ((cliente.nome || '').trim().split(' ')[0]) || 'tudo bem' }}}! A ração deve estar acabando.
+
+Pelas nossas contas, o que você levou no pedido #{{{ numero }}} está perto do fim:
+@each(i in itens)
+- {{{ i.nome }}}{{{ i.variacao ? ' (' + i.variacao + ')' : '' }}}: R$ {{{ i.preco.toFixed(2).replace('.', ',') }}}
+@end
+
+Comprar de novo: {{{ url }}}
+
+Ainda tem bastante? Pode ignorar este e-mail.
+
+Não quero mais receber lembretes: {{{ descadastro }}}
+
+Lipe Show
+{{{ loja.endereco }}}

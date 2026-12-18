@@ -104,15 +104,17 @@ test.group('Produtos com variações', (group) => {
 
   test('pets escondidos no painel somem do catálogo', async ({ assert }) => {
     const servico = new ProdutoService()
-    await criarProduto({ nome: 'Aquário Teste Zebra', pet: 'peixes' })
-    await criarProduto({ nome: 'Coleira Teste Zebra', pet: 'caes' })
+    await criarProduto({ nome: 'Aquário Teste Zebra', pets: ['peixes'] })
+    await criarProduto({ nome: 'Coleira Teste Zebra', pets: ['caes'] })
+    await criarProduto({ nome: 'Peixe e Cão Teste Zebra', pets: ['peixes', 'caes'] })
 
     await new SecoesService().salvar([], ['caes'])
 
+    // Some só o que é apenas de pets escondidos
     const pagina = await servico.catalogo({ q: 'teste zebra' })
-    assert.deepEqual(
+    assert.sameMembers(
       pagina.all().map((p) => p.nome),
-      ['Coleira Teste Zebra']
+      ['Coleira Teste Zebra', 'Peixe e Cão Teste Zebra']
     )
   })
 })

@@ -32,6 +32,10 @@ export const limites = {
   /** Pedidos de link de senha por IP (o SenhaService ainda limita por conta) */
   esqueciSenha: (ip: string) =>
     limiter.use({ requests: 5, duration: '15 mins' }).consume(`esqueci:${ip}`),
+
+  /** "Avise-me quando chegar" por IP (evita encher a caixa de alguém de pedidos) */
+  aviseMe: (ip: string) =>
+    limiter.use({ requests: 10, duration: '1 hour' }).consume(`aviseme:${ip}`),
 }
 
 /** Mensagem com o tempo de espera, para o flash */

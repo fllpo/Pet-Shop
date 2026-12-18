@@ -121,6 +121,14 @@ endereco: 'Avenida Vereador Antonio Cunha, 1077, Cacuia. Nova Iguaçu, RJ.' }))
               $props.rodapeNota || 'Você recebeu este e-mail porque tem uma conta ou fez um pedido no Lipe Show.' }}
             </td>
           </tr>
+          @if($props.descadastro)
+          <tr>
+            <td align="center"
+              style="padding:8px 24px 0;font-family:{{ F }};font-size:12px;line-height:18px;color:#5A6B9A;">
+              <a href="{{ $props.descadastro }}" target="_blank" style="color:#5A6B9A;text-decoration:underline;">Não quero mais receber lembretes</a>
+            </td>
+          </tr>
+          @end
         </table>
       </td>
     </tr>

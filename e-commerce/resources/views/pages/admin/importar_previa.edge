@@ -1,0 +1,103 @@
+@layout.admin({ titulo: 'Prévia da importação' })
+  <div class="space-y-6">
+    <header>
+      <a href="{{ urlFor('admin.produtos.importar') }}" class="link-sutil text-sm">Escolher outra planilha</a>
+      <h1 class="mt-2 text-3xl sm:text-4xl">Prévia da importação</h1>
+      <p class="mt-1 text-marinho-500">Nada foi gravado ainda. Confira e clique em Importar.</p>
+    </header>
+
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      @!stat({ iconeId: 'i-plus', valor: contagem.novos, rotulo: 'Produtos novos' })
+      @!stat({ iconeId: 'i-tag', valor: contagem.criar, rotulo: 'Variações a criar' })
+      @!stat({ iconeId: 'i-check', valor: contagem.atualizar, rotulo: 'Variações a atualizar' })
+      @!stat({ iconeId: 'i-alert', cor: 'bg-laranja-100', valor: contagem.ignorar + avisos.length, rotulo: 'Avisos' })
+    </div>
+
+    @if(avisos.length || contagem.ignorar)
+      <section class="card border-laranja p-5" aria-label="Avisos">
+        <h2 class="text-lg">Avisos</h2>
+        <ul class="mt-2 list-disc space-y-1 pl-5 text-sm text-marinho-500">
+          @each(aviso in avisos)
+            <li>{{ aviso }}</li>
+          @end
+          @each(plano in planos)
+            @each(acao in plano.acoes)
+              @if(acao.tipo === 'ignorar')
+                <li>Linha {{ acao.linha.numero }}: {{ acao.motivo }}</li>
+              @end
+            @end
+          @end
+        </ul>
+      </section>
+    @end
+
+    <div class="card overflow-hidden">
+      <div class="overflow-x-auto">
+        <table class="tabela min-w-[56rem]">
+          <caption class="sr-only">Produtos da planilha</caption>
+          <thead>
+            <tr>
+              <th scope="col">Produto</th>
+              <th scope="col">Opção</th>
+              <th scope="col">Pix</th>
+              <th scope="col">Cartão</th>
+              <th scope="col">Estoque</th>
+              <th scope="col">O que acontece</th>
+            </tr>
+          </thead>
+          <tbody>
+            @each(plano in planos)
+              @each((acao, i) in plano.acoes)
+                <tr>
+                  <td>
+                    @if(i === 0)
+                      <span class="block font-semibold text-marinho">{{ plano.produto.nome }}</span>
+                      <span class="block text-xs text-marinho-500">{{ plano.produto.pets.length ? plano.produto.pets.map((p) => PETS[p].nome).join(' e ') : 'Sem pet' }}{{ Object.keys(plano.produto.detalhes).length ? ' · ' + Object.values(plano.produto.detalhes).join(' · ') : '' }}{{ plano.produto.foto ? ' · com foto' : '' }}</span>
+                    @end
+                  </td>
+                  <td>{{ Object.values(acao.linha.atributos).join(' · ') || '—' }}</td>
+                  <td class="whitespace-nowrap">
+                    @if(acao.tipo === 'atualizar' && acao.antes.preco !== acao.linha.preco)
+                      <span class="text-marinho-400 line-through">{{ brl(acao.antes.preco) }}</span>
+                    @end
+                    {{ brl(acao.linha.preco) }}
+                  </td>
+                  <td class="whitespace-nowrap">{{ acao.linha.precoCartao === null ? '—' : brl(acao.linha.precoCartao) }}</td>
+                  <td>
+                    @if(acao.tipo === 'atualizar' && !atualizarEstoque)
+                      {{ acao.antes.estoque }} <span class="text-xs text-marinho-400">(mantido)</span>
+                    @else
+                      {{ acao.linha.estoque ?? 0 }}
+                    @end
+                  </td>
+                  <td>
+                    @if(acao.tipo === 'criar')
+                      <span class="badge badge-sucesso">{{ plano.existente ? 'Nova variação' : 'Novo' }}</span>
+                    @elseif(acao.tipo === 'atualizar')
+                      <span class="badge badge-azul">Atualiza</span>
+                    @else
+                      <span class="badge badge-aviso">Ignorada</span>
+                    @end
+                  </td>
+                </tr>
+              @end
+            @end
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <form action="{{ urlFor('admin.produtos.importar.salvar') }}" method="POST" class="flex flex-wrap items-center gap-3">
+      {{ csrfField() }}
+      <textarea name="csv" hidden>{{ csv }}</textarea>
+      @if(categoria)
+        <input type="hidden" name="categoriaId" value="{{ categoria.id }}">
+      @end
+      @if(atualizarEstoque)
+        <input type="hidden" name="atualizarEstoque" value="1">
+      @end
+      <button type="submit" class="btn btn-accent btn-lg">Importar</button>
+      <a href="{{ urlFor('admin.produtos.importar') }}" class="btn btn-ghost btn-lg">Cancelar</a>
+    </form>
+  </div>
+@end

@@ -8,6 +8,8 @@ import edge from 'edge.js'
 import app from '@adonisjs/core/services/app'
 import loja from '#config/loja'
 import { googleConfigurado } from '#config/ally'
+import analytics from '#config/analytics'
+import env from '#start/env'
 import { brl, dataCurta, linkWhatsapp } from '#utils/formatacao'
 import {
   ETAPAS_PEDIDO,
@@ -22,6 +24,9 @@ edge.global('dataCurta', dataCurta)
 edge.global('linkWhatsapp', linkWhatsapp)
 edge.global('loja', loja)
 edge.global('googleConfigurado', googleConfigurado)
+edge.global('analytics', analytics)
+/** Endereço público do site, para links absolutos (prévia de compartilhamento) */
+edge.global('appUrl', env.get('APP_URL').replace(/\/$/, ''))
 edge.global('PETS', PETS)
 edge.global('STATUS_PEDIDO', STATUS_PEDIDO)
 edge.global('ETAPAS_PEDIDO', ETAPAS_PEDIDO)

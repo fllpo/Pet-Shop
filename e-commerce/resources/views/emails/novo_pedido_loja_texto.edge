@@ -1,0 +1,18 @@
+Pedido novo #{{{ pedido.numero }}}
+
+Cliente: {{{ pedido.cliente.nome }}}{{{ telefone ? ' · ' + telefone : '' }}}
+Pagamento: {{{ pedido.pagamento.forma }}}
+{{{ pedido.entrega.tipo === 'domicilio' ? 'Entrega: ' + pedido.entrega.endereco : 'Retirada na loja' }}}{{{ pedido.entrega.diaSeguinte ? ' (ENTREGAR NO DIA SEGUINTE)' : '' }}}
+@if(pedido.observacoes)
+Observação: {{{ pedido.observacoes }}}
+@end
+
+@each(i in pedido.itens)
+- {{{ i.quantidade }}}x {{{ i.nome }}} ({{{ i.variacao }}}): R$ {{{ i.subtotal.toFixed(2).replace('.', ',') }}}
+@end
+Total: R$ {{{ pedido.total.toFixed(2).replace('.', ',') }}}
+
+Abrir no painel: {{{ pedido.url }}}
+@if(whatsappCliente)
+WhatsApp do cliente: {{{ whatsappCliente }}}
+@end

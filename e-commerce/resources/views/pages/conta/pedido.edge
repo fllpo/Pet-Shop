@@ -13,6 +13,12 @@
       @!pedido.etapas({ pedido })
     </div>
 
+    @if(pedido.formaPagamento === 'pix' && !pedido.pago && pedido.status !== 'cancelado')
+      <div class="mt-6">
+        @!pedido.pagamentoPix({ pedido, cliente: auth.user })
+      </div>
+    @end
+
     <div class="mt-6 grid grid-cols-1 items-start gap-6 lg:grid-cols-[1fr_340px]">
       <section class="card p-5 sm:p-6">
         <h2 class="text-xl">Itens</h2>
@@ -33,6 +39,10 @@
             <p class="mt-2 whitespace-pre-line text-sm text-marinho-500">{{ pedido.observacoes }}</p>
           </section>
         @end
+        <form action="{{ urlFor('conta.pedidos.repetir', { id: pedido.id }) }}" method="POST">
+          {{ csrfField() }}
+          <button type="submit" class="btn btn-accent btn-block">{{{ icone('i-cart') }}} Comprar de novo</button>
+        </form>
         <a class="btn btn-ghost btn-block" href="{{ linkWhatsapp(loja.whatsapp, `Olá! Tenho uma dúvida sobre o pedido #${pedido.numero}.`) }}">{{{ icone('i-chat') }}} Falar com a loja</a>
         @if(pedido.podeSerCancelado)
           <button type="button" class="btn btn-perigo btn-block" data-abrir="dialogo-cancelar">Cancelar pedido</button>

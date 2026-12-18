@@ -1,4 +1,5 @@
 import type { Session } from '@adonisjs/session'
+import db from '@adonisjs/lucid/services/db'
 import ProdutoVariacao from '#models/produto_variacao'
 import { QUANTIDADE_MAXIMA_ITEM } from '#constants/catalogo'
 
@@ -141,5 +142,75 @@ export class CarrinhoService {
 
   limpar(session: Session) {
     session.forget(CHAVE)
+  }
+
+  // ------------------------------------------- cópia no banco (logado)
+
+  /**
+   * Guarda uma cópia do carrinho de quem está logado. Serve para o lembrete de
+   * carrinho abandonado e para o link "Voltar ao carrinho" do e-mail. Cada
+   * mudança zera o lembrete, que só sai de novo depois de outro abandono.
+   */
+  async salvarCopia(session: Session, usuarioId: string) {
+    const itens = this.ler(session)
+    if (!itens.length) return this.apagarCopia(usuarioId)
+    await db
+      .table('carrinhos')
+      .insert({
+        usuario_id: usuarioId,
+        itens: JSON.stringify(itens),
+        atualizado_em: new Date(),
+        lembrete_enviado_em: null,
+      })
+      .onConflict('usuario_id')
+      .merge()
+  }
+
+  async apagarCopia(usuarioId: string) {
+    await db.from('carrinhos').where('usuario_id', usuarioId).delete()
+  }
+
+  /** Junta a cópia salva ao carrinho atual (sem somar o que já está nele) */
+  async recuperarCopia(session: Session, usuarioId: string) {
+    const linha = await db.from('carrinhos').where('usuario_id', usuarioId).first()
+    const salvos: ItemSessao[] = Array.isArray(linha?.itens) ? linha.itens : []
+    const itens = this.ler(session)
+    for (const salvo of salvos) {
+      if (typeof salvo?.variacaoId !== 'string' || !Number.isInteger(salvo.quantidade)) continue
+      if (!itens.some((i) => i.variacaoId === salvo.variacaoId)) {
+        itens.push({
+          variacaoId: salvo.variacaoId,
+          quantidade: Math.min(Math.max(1, salvo.quantidade), QUANTIDADE_MAXIMA_ITEM),
+        })
+      }
+    }
+    this.gravar(session, itens)
+    return salvos.length
+  }
+
+  /**
+   * "Comprar de novo": tenta pôr cada item no carrinho. O que esgotou ou saiu
+   * de linha volta em `falhas`, com o motivo.
+   */
+  async adicionarVarios(
+    session: Session,
+    itens: Array<{ variacaoId: string; quantidade: number }>
+  ) {
+    let adicionados = 0
+    const falhas: string[] = []
+    for (const item of itens) {
+      try {
+        const variacao = await this.variacaoDisponivel(item.variacaoId)
+        const noCarrinho = this.ler(session).find((i) => i.variacaoId === item.variacaoId)
+        const cabe = Math.min(item.quantidade, variacao.estoque - (noCarrinho?.quantidade ?? 0))
+        if (cabe <= 0) throw new ErroCarrinho(`${variacao.produto.nome} está esgotado.`)
+        await this.adicionar(session, item.variacaoId, cabe)
+        adicionados++
+      } catch (error) {
+        if (!(error instanceof ErroCarrinho)) throw error
+        falhas.push(error.message)
+      }
+    }
+    return { adicionados, falhas }
   }
 }

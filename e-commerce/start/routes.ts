@@ -23,6 +23,13 @@ const SenhaController = () => import('#controllers/auth/senha_controller')
 const AdminSecoesController = () => import('#controllers/admin/secoes_controller')
 const GoogleController = () => import('#controllers/auth/google_controller')
 const CookiesController = () => import('#controllers/loja/cookies_controller')
+const AdminImportacaoController = () => import('#controllers/admin/importacao_controller')
+const AdminRelatoriosController = () => import('#controllers/admin/relatorios_controller')
+const BuscaController = () => import('#controllers/loja/busca_controller')
+const AvisosController = () => import('#controllers/loja/avisos_controller')
+const VitrineController = () => import('#controllers/loja/vitrine_controller')
+const LembretesController = () => import('#controllers/loja/lembretes_controller')
+const FavoritosController = () => import('#controllers/conta/favoritos_controller')
 
 const uuid = router.matchers.uuid()
 
@@ -32,16 +39,34 @@ router.get('/', [HomeController, 'index']).as('home')
 router.get('/produtos', [CatalogoController, 'index']).as('catalogo.index')
 router.get('/produtos/:slug', [CatalogoController, 'show']).as('catalogo.show')
 router.get('/categorias/:slug', [CatalogoController, 'categoria']).as('catalogo.categoria')
+router.get('/busca/sugestoes', [BuscaController, 'sugestoes']).as('busca.sugestoes')
+router.post('/avise-me', [AvisosController, 'store']).as('avisos.store')
+
+// Para fora do site: feed do Google Shopping/catálogo da Meta e foto da prévia de links
+router.get('/feeds/produtos.xml', [VitrineController, 'feed']).as('feeds.produtos')
+router.get('/og/:arquivo', [VitrineController, 'foto']).as('og.foto')
+
+// Link "não quero mais receber lembretes" dos e-mails (assinado, sem login)
+router
+  .get('/lembretes/sair/:id', [LembretesController, 'sair'])
+  .as('lembretes.sair')
+  .where('id', uuid)
 
 // Documentos da LGPD e o aviso de cookies
 router.on('/termos-de-uso').render('pages/loja/termos').as('termos')
 router.on('/privacidade').render('pages/loja/privacidade').as('privacidade')
 router.post('/aviso-de-cookies', [CookiesController, 'dispensar']).as('cookies.dispensar')
+router.post('/aviso-de-cookies/redefinir', [CookiesController, 'redefinir']).as('cookies.redefinir')
 
 router
   .group(() => {
     router.get('/', [CarrinhoController, 'index']).as('index')
     router.post('/', [CarrinhoController, 'store']).as('store')
+    // "Voltar ao carrinho" do e-mail de carrinho abandonado
+    router
+      .get('/recuperar', [CarrinhoController, 'recuperar'])
+      .as('recuperar')
+      .use(middleware.auth())
     router.put('/:id', [CarrinhoController, 'update']).as('update').where('id', uuid)
     router.delete('/:id', [CarrinhoController, 'destroy']).as('destroy').where('id', uuid)
   })
@@ -85,6 +110,7 @@ router
     router.get('/', [PerfilController, 'show']).as('perfil')
     router.put('/', [PerfilController, 'update']).as('perfil.update')
     router.put('/endereco', [PerfilController, 'endereco']).as('endereco.update')
+    router.delete('/', [PerfilController, 'excluir']).as('excluir')
 
     router.get('/pedidos', [PedidosController, 'index']).as('pedidos.index')
     router.get('/pedidos/:id', [PedidosController, 'show']).as('pedidos.show').where('id', uuid)
@@ -96,6 +122,17 @@ router
       .post('/pedidos/:id/cancelar', [PedidosController, 'cancelar'])
       .as('pedidos.cancelar')
       .where('id', uuid)
+    router
+      .post('/pedidos/:id/repetir', [PedidosController, 'repetir'])
+      .as('pedidos.repetir')
+      .where('id', uuid)
+
+    router.get('/favoritos', [FavoritosController, 'index']).as('favoritos.index')
+    router
+      .post('/favoritos/:id', [FavoritosController, 'alternar'])
+      .as('favoritos.alternar')
+      .where('id', uuid)
+    router.put('/lembretes', [LembretesController, 'atualizar']).as('lembretes')
   })
   .prefix('/conta')
   .as('conta')
@@ -122,6 +159,22 @@ router
     router.get('/produtos', [AdminProdutosController, 'index']).as('produtos.index')
     router.get('/produtos/novo', [AdminProdutosController, 'create']).as('produtos.create')
     router.post('/produtos', [AdminProdutosController, 'store']).as('produtos.store')
+    // Importar planilha (com prévia) e completar fotos
+    router.get('/produtos/importar', [AdminImportacaoController, 'create']).as('produtos.importar')
+    router
+      .get('/produtos/importar/modelo', [AdminImportacaoController, 'modelo'])
+      .as('produtos.importar.modelo')
+    router
+      .post('/produtos/importar/previa', [AdminImportacaoController, 'previa'])
+      .as('produtos.importar.previa')
+    router
+      .post('/produtos/importar', [AdminImportacaoController, 'store'])
+      .as('produtos.importar.salvar')
+    router.get('/produtos/fotos', [AdminImportacaoController, 'fotos']).as('produtos.fotos')
+    router
+      .post('/produtos/:id/foto', [AdminImportacaoController, 'salvarFoto'])
+      .as('produtos.foto')
+      .where('id', uuid)
     router
       .get('/produtos/:id', [AdminProdutosController, 'edit'])
       .as('produtos.edit')
@@ -134,6 +187,8 @@ router
       .delete('/produtos/:id', [AdminProdutosController, 'destroy'])
       .as('produtos.destroy')
       .where('id', uuid)
+
+    router.get('/relatorios', [AdminRelatoriosController, 'index']).as('relatorios.index')
 
     router.get('/secoes', [AdminSecoesController, 'index']).as('secoes.index')
     router.put('/secoes', [AdminSecoesController, 'update']).as('secoes.update')

@@ -1,10 +1,36 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import { semPagina, semVazios } from '#utils/formatacao'
 import type { Infer } from '@vinejs/vine/types'
+import { errors as errosVine } from '@vinejs/vine'
 import { ProdutoService, type DadosProduto } from '#services/produto_service'
 import { OPCOES_UPLOAD_IMAGEM } from '#services/imagem_service'
 import { produtoValidator, filtrosAdminProdutosValidator } from '#validators/produto'
+import { AvisoEstoqueService } from '#services/aviso_estoque_service'
 import type Produto from '#models/produto'
+
+/** Nome amigável de cada campo da tabela de variações */
+const CAMPOS_VARIACAO: Record<string, string> = {
+  preco: 'o preço Pix está num formato inválido (use 189,90)',
+  preco_cartao: 'o preço no cartão está num formato inválido (use 189,90)',
+  preco_antigo: 'o preço "De" está num formato inválido (use 189,90)',
+  estoque: 'o estoque precisa ser um número inteiro (ex.: 10)',
+  sku: 'o código pode ter até 60 caracteres',
+  valores: 'o valor da opção pode ter até 60 caracteres',
+}
+
+/** "variacoes.1.preco" -> "Variação 2: o preço Pix está num formato inválido (use 189,90)." */
+export function mensagemDeErro(campo: string) {
+  const variacao = campo.match(/^variacoes\.(\d+)\.(\w+)/)
+  if (variacao) {
+    const texto = CAMPOS_VARIACAO[variacao[2]] ?? 'confira os campos'
+    return `Variação ${Number(variacao[1]) + 1}: ${texto}.`
+  }
+  if (campo === 'variacoes') return 'Cadastre pelo menos uma variação com preço.'
+  if (campo.startsWith('opcoes')) return 'O nome de cada opção pode ter até 30 caracteres.'
+  if (campo.startsWith('detalhes'))
+    return 'Informações fixas: nome até 40 e valor até 120 caracteres.'
+  return 'Confira os campos destacados.'
+}
 
 type Formulario = Infer<typeof produtoValidator>
 
@@ -65,6 +91,7 @@ export default class AdminProdutosController {
           id: v.id,
           sku: v.sku ?? '',
           atributos: v.atributos,
+          valores: opcoes.map((o) => v.atributos[o] ?? ''),
           preco: v.preco,
           precoCartao: v.precoCartao ?? '',
           precoAntigo: v.precoAntigo ?? '',
@@ -78,12 +105,18 @@ export default class AdminProdutosController {
       valor,
     }))
 
+    // Erros de validação das variações, para o editor destacar os campos
+    const bag = (session.flashMessages.get('inputErrorsBag') ?? {}) as Record<string, string[]>
+    const erros = Object.fromEntries(
+      Object.entries(bag).filter(([campo]) => campo.startsWith('variacoes.'))
+    )
+
     return view.render('pages/admin/produto_form', {
       produto,
       categorias,
       opcoes,
       detalhes,
-      editor: { opcoes, variacoes },
+      editor: { opcoes, variacoes, erros },
     })
   }
 
@@ -106,6 +139,8 @@ export default class AdminProdutosController {
 
     if (!(await this.salvar(ctx, produto, dados))) return ctx.response.redirect().back()
     ctx.session.flash('sucesso', 'Alterações salvas.')
+    // Estoque reposto: quem pediu "Avise-me" recebe o e-mail agora
+    await new AvisoEstoqueService().enviarDisponiveis()
     return ctx.response.redirect().toRoute('admin.produtos.edit', { id: produto.id })
   }
 
@@ -144,14 +179,25 @@ export default class AdminProdutosController {
    * Retorna null (com mensagem na sessão) se algo estiver inconsistente.
    */
   private async lerFormulario({ request, session }: HttpContext): Promise<DadosProduto | null> {
-    const form: Formulario = await request.validateUsing(produtoValidator)
-    const opcoes = (form.opcoes ?? []).filter((o): o is string => !!o)
-
     const falhar = (mensagem: string) => {
       session.flashAll()
       session.flash('erro', mensagem)
       return null
     }
+
+    let form: Formulario
+    try {
+      form = await request.validateUsing(produtoValidator)
+    } catch (erro) {
+      if (!(erro instanceof errosVine.E_VALIDATION_ERROR)) throw erro
+      // Mensagem que diz qual variação e qual campo, e os campos marcados na tabela
+      const mensagens = erro.messages as Array<{ field: string; message: string }>
+      const bag: Record<string, string[]> = {}
+      for (const m of mensagens) (bag[m.field] ??= []).push(m.message)
+      session.flash('inputErrorsBag', bag)
+      return falhar(mensagemDeErro(mensagens[0]?.field ?? ''))
+    }
+    const opcoes = (form.opcoes ?? []).filter((o): o is string => !!o)
 
     if (new Set(opcoes.map((o) => o.toLowerCase())).size !== opcoes.length) {
       return falhar('Os nomes das opções não podem se repetir.')
@@ -193,6 +239,7 @@ export default class AdminProdutosController {
         estoque: v.estoque,
         ativo: v.ativo ?? false,
         imagem: foto,
+        removerImagem: v.remover_imagem ?? false,
       })
     }
 
@@ -209,7 +256,7 @@ export default class AdminProdutosController {
       nome: form.nome,
       marca: form.marca ?? null,
       categoriaId: form.categoriaId ?? null,
-      pet: form.pet ?? null,
+      pets: [...new Set(form.pets ?? [])],
       descricao: form.descricao ?? null,
       opcoes,
       detalhes,

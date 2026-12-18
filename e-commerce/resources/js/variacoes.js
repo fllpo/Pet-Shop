@@ -21,7 +21,9 @@ function iniciar(raiz) {
   const escolha = { ...atual.atributos }
 
   const chips = [...raiz.querySelectorAll('[data-opcao]')]
-  const campoId = raiz.querySelector('[data-variacao-id]')
+  // O form do carrinho e o do "Avise-me" levam o id da variação escolhida
+  const camposId = [...raiz.querySelectorAll('[data-variacao-id]')]
+  const aviseMe = raiz.querySelector('[data-avise-me]')
   const elPreco = raiz.querySelector('[data-preco]')
   const elAntigo = raiz.querySelector('[data-preco-antigo]')
   const elParcelas = raiz.querySelector('[data-parcelas]')
@@ -48,7 +50,7 @@ function iniciar(raiz) {
       chip.classList.toggle('opacity-50', !existeCom(opcao, valor))
     })
 
-    if (campoId) campoId.value = atual.id
+    camposId.forEach((campo) => (campo.value = atual.id))
     if (elPreco) elPreco.textContent = brl.format(atual.preco)
     if (elAntigo) {
       elAntigo.hidden = !atual.precoAntigo
@@ -66,6 +68,7 @@ function iniciar(raiz) {
     if (campoQtd) campoQtd.max = String(Math.max(1, Math.min(99, atual.estoque)))
 
     const temEstoque = atual.estoque > 0
+    if (aviseMe) aviseMe.hidden = temEstoque
     if (elEstoque) {
       elEstoque.className = `badge ${temEstoque ? (atual.estoque <= 5 ? 'badge-aviso' : 'badge-sucesso') : 'badge-erro'}`
       elEstoque.lastChild.textContent = temEstoque
@@ -78,7 +81,13 @@ function iniciar(raiz) {
       botao.disabled = !temEstoque
       botao.querySelector('[data-rotulo]')?.replaceChildren(temEstoque ? 'Adicionar ao carrinho' : 'Esgotado')
     }
-    if (imagem && atual.imagem) imagem.src = atual.imagem
+    if (imagem && atual.imagem) {
+      imagem.src = atual.imagem
+      // Marca a miniatura da foto mostrada
+      document
+        .querySelectorAll('[data-foto]')
+        .forEach((b) => b.setAttribute('aria-current', String(b.dataset.foto === atual.imagem)))
+    }
   }
 
   raiz.addEventListener('click', (evento) => {

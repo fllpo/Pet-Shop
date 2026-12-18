@@ -1,6 +1,7 @@
 import type { HttpContext } from '@adonisjs/core/http'
 import type { NextFn } from '@adonisjs/core/types/http'
 import { SecoesService } from '#services/secoes_service'
+import { avisoEntrega, situacaoEntrega } from '#utils/horario_entrega'
 
 /**
  * Compartilha com as views as seções visíveis da loja (menu de categorias e
@@ -17,6 +18,8 @@ export default class SecoesMiddleware {
       formasPagamento: secoes.formasPagamento,
       cartaoAtivo: secoes.formasPagamento.includes('cartao'),
       textoPagamento: secoes.textoPagamento,
+      // Prazo das entregas de hoje (aviso a partir das 15h)
+      avisoEntrega: avisoEntrega(situacaoEntrega()),
     })
     return next()
   }

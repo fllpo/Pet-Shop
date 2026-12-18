@@ -5,7 +5,10 @@ import PedidoItem from '#models/pedido_item'
 import ProdutoVariacao from '#models/produto_variacao'
 import loja from '#config/loja'
 import {
+  FORMAS_PAGAMENTO,
   STATUS_PEDIDO_SLUGS,
+  TIPOS_ENTREGA,
+  pagamentoAceitaEntrega,
   type FormaPagamento,
   type StatusPedido,
   type TipoEntrega,
@@ -50,6 +53,11 @@ export class PedidoService {
     const { formasPagamento } = await this.secoes.obter()
     if (!formasPagamento.includes(dados.formaPagamento)) {
       throw new ErroPedido('Esta forma de pagamento não está disponível no momento.')
+    }
+    if (!pagamentoAceitaEntrega(dados.formaPagamento, dados.tipoEntrega)) {
+      throw new ErroPedido(
+        `"${FORMAS_PAGAMENTO[dados.formaPagamento].nome}" não vale para "${TIPOS_ENTREGA[dados.tipoEntrega].nome}". Escolha outra forma de pagamento.`
+      )
     }
     if (dados.tipoEntrega === 'domicilio' && !dados.endereco) {
       throw new ErroPedido('Informe o endereço de entrega.')

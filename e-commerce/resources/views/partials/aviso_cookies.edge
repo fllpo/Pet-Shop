@@ -1,13 +1,27 @@
-{{-- Aviso de cookies (LGPD). O site só usa cookies essenciais, por isso é um aviso
-     com "Entendi", sem opções de aceitar/recusar. Some depois do clique (cookie aviso_cookies). --}}
-@if(!request?.plainCookie('aviso_cookies'))
+{{-- Aviso de cookies (LGPD).
+     Só com cookies essenciais: aviso com "Entendi" (cookie aviso_cookies).
+     Com Google Analytics ou Pixel da Meta ligados (config/analytics.ts): o visitante
+     aceita ou recusa (cookie consentimento_cookies), e nada carrega antes disso. --}}
+@let(pedirConsentimento = analytics.ativo && !request?.plainCookie('consentimento_cookies'))
+@if(!request?.plainCookie('aviso_cookies') || pedirConsentimento)
   <section data-aviso-cookies class="fixed inset-x-3 bottom-3 z-50 rounded-2xl border-2 border-marinho bg-white p-4 shadow-selo sm:inset-x-auto sm:left-4 sm:bottom-4 sm:max-w-md" aria-label="Aviso de cookies">
-    <p class="text-sm text-marinho-500">
-      Usamos apenas <strong class="text-marinho">cookies essenciais</strong>, para manter você conectado e guardar o seu carrinho. Nada de publicidade ou rastreamento. Saiba mais na <a href="{{ urlFor('privacidade') }}#cookies" class="link-sutil">Política de Privacidade</a>.
-    </p>
-    <form method="POST" action="{{ urlFor('cookies.dispensar') }}" class="mt-3 flex justify-end">
-      {{ csrfField() }}
-      <button type="submit" class="btn btn-accent">Entendi</button>
-    </form>
+    @if(analytics.ativo)
+      <p class="text-sm text-marinho-500">
+        Usamos <strong class="text-marinho">cookies essenciais</strong> para manter você conectado e guardar o seu carrinho. Com a sua permissão, também usamos cookies de <strong class="text-marinho">estatísticas e anúncios</strong> (Google e Meta) para entender as visitas e mostrar ofertas. Saiba mais na <a href="{{ urlFor('privacidade') }}#cookies" class="link-sutil">Política de Privacidade</a>.
+      </p>
+      <form method="POST" action="{{ urlFor('cookies.dispensar') }}" class="mt-3 flex flex-wrap justify-end gap-2">
+        {{ csrfField() }}
+        <button type="submit" name="escolha" value="recusado" class="btn btn-ghost">Só os essenciais</button>
+        <button type="submit" name="escolha" value="aceito" class="btn btn-accent">Aceitar todos</button>
+      </form>
+    @else
+      <p class="text-sm text-marinho-500">
+        Usamos apenas <strong class="text-marinho">cookies essenciais</strong>, para manter você conectado e guardar o seu carrinho. Nada de publicidade ou rastreamento. Saiba mais na <a href="{{ urlFor('privacidade') }}#cookies" class="link-sutil">Política de Privacidade</a>.
+      </p>
+      <form method="POST" action="{{ urlFor('cookies.dispensar') }}" class="mt-3 flex justify-end">
+        {{ csrfField() }}
+        <button type="submit" class="btn btn-accent">Entendi</button>
+      </form>
+    @end
   </section>
 @end

@@ -5,8 +5,10 @@ do pedido #${pedido.numero} e já vamos separar os seus produtos.` : `O pedido #
 o pagamento para confirmarmos.` }}}
 @if(pedido.pagamento.situacao !== 'pago' && pedido.pix)
 
-PIX COPIA E COLA:
-{{{ pedido.pix.codigo }}}
+PAGUE COM PIX
+Chave: {{{ pedido.pix.chave }}}
+Valor: R$ {{{ pedido.total.toFixed(2).replace('.', ',') }}}
+Envie o comprovante no WhatsApp: {{{ pedido.pix.whatsapp }}}
 @end
 
 RESUMO DO PEDIDO #{{{ pedido.numero }}}
@@ -22,7 +24,7 @@ Cupom: - {{{ brl(pedido.desconto) }}}
 @end
 Total: {{{ brl(pedido.total) }}}
 
-Entrega: {{{ pedido.entrega.tipo === 'retirada' ? 'Retirar na loja (seg a sáb, 09h às 19h. Dom, 09h às 13h)' : ('Receber em casa. ' + (pedido.entrega.endereco || '')) }}}
+Entrega: {{{ pedido.entrega.tipo === 'retirada' ? 'Retirar na loja (seg a sáb, 09h às 19h. Dom, 09h às 13h)' : ('Receber em casa. ' + (pedido.entrega.endereco || '')) }}}{{{ pedido.entrega.diaSeguinte ? ' Entrega no dia seguinte (pedido feito depois do horário de entregas de hoje).' : '' }}}
 Pagamento: {{{ pedido.pagamento.forma }}} ({{{ pedido.pagamento.situacao === 'pago' ? 'pago' : 'aguardando pagamento'
 }}})
 

@@ -74,6 +74,9 @@
       </section>
       <section class="card space-y-2 p-5">
         <h2 class="text-lg">{{ pedido.entregaNome }}</h2>
+        @if(pedido.entregaNoDiaSeguinte)
+          <p class="mt-1"><span class="badge badge-aviso">Entregar no dia seguinte</span></p>
+        @end
         <p class="text-sm text-marinho-500">{{ pedido.enderecoCompleto || 'O cliente vai retirar na loja.' }}</p>
       </section>
       <section class="card space-y-2 p-5">

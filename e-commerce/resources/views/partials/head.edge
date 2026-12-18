@@ -6,4 +6,26 @@
 <meta name="theme-color" content="#12296B">
 <link rel="icon" type="image/svg+xml" href="/images/favicon.svg">
 <link rel="apple-touch-icon" href="/images/favicon.png">
+{{-- Prévia ao compartilhar o link (WhatsApp, Facebook, Instagram): Open Graph --}}
+<meta property="og:site_name" content="{{ loja.nome }}">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:type" content="{{ og?.tipo || 'website' }}">
+<meta property="og:title" content="{{ og?.titulo || titulo || `${loja.nome} · Pet shop` }}">
+<meta property="og:description" content="{{ og?.descricao || descricao || loja.descricao }}">
+<meta property="og:image" content="{{ og?.imagem || `${appUrl}/og/padrao.jpg` }}">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+@if(request)
+  <meta property="og:url" content="{{ appUrl + request.url() }}">
+@end
+@if(og?.preco)
+  <meta property="product:price:amount" content="{{ og.preco.toFixed(2) }}">
+  <meta property="product:price:currency" content="BRL">
+  <meta property="product:availability" content="{{ og.disponivel ? 'in stock' : 'out of stock' }}">
+@end
+<meta name="twitter:card" content="summary_large_image">
+{{-- Estatísticas e anúncios: só carregam com o consentimento (resources/js/analytics.js) --}}
+@if(analytics.ativo && !(rotaAtual || '').startsWith('admin'))
+  <script type="application/json" id="config-analytics">{{{ json({ googleId: analytics.googleId, metaPixelId: analytics.metaPixelId, consentido: request?.plainCookie('consentimento_cookies') === 'aceito', evento: eventoAnalytics || null }) }}}</script>
+@end
 @vite(['resources/css/app.css', 'resources/js/app.js'])

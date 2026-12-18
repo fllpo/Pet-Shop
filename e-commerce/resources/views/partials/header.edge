@@ -5,12 +5,18 @@
     <p class="hidden sm:block">Peça também pelo WhatsApp: <a href="{{ loja.whatsappLink }}" class="font-semibold underline underline-offset-4">{{ loja.whatsappFormatado }}</a></p>
   </div>
 </div>
+{{-- Prazo das entregas de hoje: aparece a partir das 15h (app/utils/horario_entrega.ts) --}}
+@if(avisoEntrega)
+  <div class="border-b-2 border-marinho bg-laranja-100 text-sm text-marinho" role="status" data-aviso-entrega>
+    <p class="container-loja flex items-center gap-2 py-2 font-semibold">{{{ icone('i-truck', 'h-4 w-4 shrink-0 text-laranja-600') }}} {{ avisoEntrega }}</p>
+  </div>
+@end
 <header class="sticky top-0 z-30 border-b-2 border-marinho bg-white">
   <div class="container-loja flex items-center gap-3 py-3 sm:gap-6">
     <a href="{{ urlFor('home') }}" class="shrink-0" aria-label="{{ loja.nome }}, página inicial">
       <img src="/images/logo.svg" alt="{{ loja.nome }}" width="180" height="46" class="h-9 w-auto sm:h-11">
     </a>
-    <form action="{{ urlFor('catalogo.index') }}" method="GET" role="search" class="hidden min-w-0 flex-1 items-center gap-2 rounded-full border-2 border-marinho bg-white py-1 pl-4 pr-1 md:flex">
+    <form action="{{ urlFor('catalogo.index') }}" method="GET" role="search" data-busca class="hidden min-w-0 flex-1 items-center gap-2 rounded-full border-2 border-marinho bg-white py-1 pl-4 pr-1 md:flex">
       {{{ icone('i-search', 'text-marinho-400') }}}
       <label for="busca-topo" class="sr-only">Buscar produtos</label>
       <input id="busca-topo" name="q" type="search" value="{{ request?.input('q', '') ?? '' }}" placeholder="Busque ração, coleira, areia..." class="min-w-0 flex-1 border-0 bg-transparent py-1.5 text-sm focus:outline-none" autocomplete="off">
@@ -20,6 +26,13 @@
       @if(auth?.user?.isAdmin)
         <a href="{{ urlFor('admin.pedidos.index') }}" class="btn btn-ghost btn-sm hidden border-transparent shadow-none sm:inline-flex">Painel</a>
       @end
+      <a href="{{ urlFor('conta.favoritos.index') }}" class="btn btn-ghost relative border-transparent shadow-none !px-3" aria-label="Favoritos{{ (favoritosIds || []).length ? `, ${favoritosIds.length}` : '' }}" {{ rotaAtual === 'conta.favoritos.index' ? 'aria-current=page' : '' }}>
+        {{{ icone('i-heart', 'h-6 w-6') }}}
+        <span class="hidden text-sm lg:inline">Favoritos</span>
+        @if((favoritosIds || []).length)
+          <span class="absolute -right-0.5 -top-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-laranja px-1 text-[0.7rem] font-bold text-marinho lg:static lg:h-6 lg:min-w-6 lg:text-xs" aria-hidden="true">{{ favoritosIds.length }}</span>
+        @end
+      </a>
       @if(auth?.user)
         <a href="{{ urlFor('conta.perfil') }}" class="btn btn-ghost border-transparent shadow-none !px-3" aria-label="Minha conta">
           {{{ icone('i-user', 'h-6 w-6') }}}

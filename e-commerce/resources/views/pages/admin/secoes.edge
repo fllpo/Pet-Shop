@@ -37,9 +37,9 @@
 
     <section class="card p-5 sm:p-6" aria-labelledby="titulo-pagamentos">
       <h2 id="titulo-pagamentos" class="text-xl">Formas de pagamento</h2>
-      <p class="mt-1 text-sm text-marinho-500">O que o cliente pode escolher no checkout. Com o cartão desligado, o preço no cartão também some das páginas de produto.</p>
+      <p class="mt-1 text-sm text-marinho-500">O que o cliente pode escolher no checkout. Receber em casa: Pix ou pagar na entrega. Retirar na loja: Pix ou pagar na loja. Com o cartão desligado, o preço no cartão também some das páginas de produto.</p>
       <input type="hidden" name="comPagamentos" value="1">
-      <div class="mt-5 grid gap-x-8 divide-y-2 divide-marinho-100 md:grid-cols-3 md:divide-y-0">
+      <div class="mt-5 grid gap-x-8 divide-y-2 divide-marinho-100 md:grid-cols-2 md:divide-y-0">
         @each((forma, chave) in FORMAS_PAGAMENTO)
           <div class="py-3">
             @!switch({ nome: 'pagamentos[]', valor: chave, rotulo: forma.nome, texto: forma.descricao, marcado: secoes.formasPagamento.includes(chave) })

@@ -47,6 +47,8 @@ function iniciar(raiz) {
   const cabecalho = raiz.querySelector('[data-cabecalho]')
   const corpo = raiz.querySelector('[data-linhas]')
   const botaoAdicionar = raiz.querySelector('[data-adicionar-variacao]')
+  // Erros de validação vindos do servidor: { 'variacoes.1.preco': ['...'] }
+  const erros = dados.erros ?? {}
 
   // Estado em memória: lido dos campos antes de cada redesenho
   let linhas = dados.variacoes.length
@@ -75,15 +77,25 @@ function iniciar(raiz) {
   }
 
   function campoTexto(nome, valor, rotulo, extra = {}) {
-    return criar('input', {
+    // variacoes[1][preco] -> variacoes.1.preco; variacoes[1][valores][0] -> variacoes.1.valores.0
+    const chave = nome.replace(/\[(\w+)\]/g, '.$1')
+    const erro = erros[chave]?.[0]
+    const input = criar('input', {
       class: 'input !py-2 !px-3 text-sm',
       name: nome,
       value: valor ?? '',
       'aria-label': rotulo,
       ...extra,
     })
+    if (erro) {
+      input.classList.add('input-erro')
+      input.setAttribute('aria-invalid', 'true')
+      input.title = erro
+    }
+    return input
   }
 
+  let desenhos = 0
   function desenhar() {
     const opcoes = opcoesAtuais()
 
@@ -104,6 +116,8 @@ function iniciar(raiz) {
     corpo.replaceChildren(
       ...linhas.map((linha, i) => {
         const p = `variacoes[${i}]`
+        // Depois de adicionar ou remover linhas, os erros antigos não valem mais
+        if (i === 0 && desenhos > 0) for (const chave of Object.keys(erros)) delete erros[chave]
         const nome = linha.valores.filter(Boolean).join(' / ') || `variação ${i + 1}`
 
         const valores = opcoes.map((opcao, k) => {
@@ -134,7 +148,8 @@ function iniciar(raiz) {
             'grid h-10 w-10 cursor-pointer place-items-center overflow-hidden rounded-[12px] border-2 border-dashed border-marinho-400 hover:border-marinho',
           title: 'Foto desta variação (opcional)',
         })
-        if (linha.imagemUrl) {
+        const temFoto = linha.imagemUrl && !linha.removerImagem
+        if (temFoto) {
           foto.append(criar('img', { src: linha.imagemUrl, alt: '', class: 'h-full w-full object-contain' }))
         } else {
           foto.append(icone('i-plus'))
@@ -187,7 +202,24 @@ function iniciar(raiz) {
               class: 'input !py-2 !px-3 text-sm w-28',
             }),
           ]),
-          criar('td', {}, [foto]),
+          criar('td', {}, [
+            criar('div', { class: 'flex items-center gap-1' }, [
+              foto,
+              // × tira a foto própria: a variação passa a usar a foto principal
+              linha.imagemUrl
+                ? criar('button', {
+                    'type': 'button',
+                    'class': 'text-xs font-semibold text-marinho-500 underline hover:text-erro',
+                    'data-tirar-foto': i,
+                    'aria-label': linha.removerImagem ? `Manter a foto da ${nome}` : `Tirar a foto da ${nome}`,
+                    'text': linha.removerImagem ? 'desfazer' : '×',
+                  })
+                : '',
+              linha.removerImagem
+                ? criar('input', { type: 'hidden', name: `${p}[remover_imagem]`, value: '1' })
+                : '',
+            ]),
+          ]),
           criar('td', { class: 'text-center' }, [
             criar('input', {
               type: 'checkbox',
@@ -203,6 +235,7 @@ function iniciar(raiz) {
         ])
       })
     )
+    desenhos++
   }
 
   // Arquivos escolhidos se perdem ao redesenhar; avisamos para escolher por último
@@ -241,6 +274,17 @@ function iniciar(raiz) {
     })
     desenhar()
     corpo.querySelector('tr:last-child input:not([type=hidden])')?.focus()
+  })
+
+  corpo.addEventListener('click', (evento) => {
+    const tirar = evento.target.closest('[data-tirar-foto]')
+    if (tirar) {
+      lerCampos()
+      const linha = linhas[Number(tirar.dataset.tirarFoto)]
+      linha.removerImagem = !linha.removerImagem
+      desenhar()
+      return
+    }
   })
 
   corpo.addEventListener('click', (evento) => {

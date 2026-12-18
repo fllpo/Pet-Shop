@@ -36,13 +36,15 @@ export type DadosVariacao = {
   estoque: number
   ativo: boolean
   imagem?: MultipartFile | null
+  /** Tira a foto própria: a variação passa a usar a foto principal */
+  removerImagem?: boolean
 }
 
 export type DadosProduto = {
   nome: string
   marca?: string | null
   categoriaId?: number | null
-  pet?: Pet | null
+  pets?: Pet[]
   descricao?: string | null
   opcoes: string[]
   detalhes: Record<string, string>
@@ -56,6 +58,32 @@ type QueryProduto = ModelQueryBuilderContract<typeof Produto>
 
 /** SQL do menor preço entre as variações ativas (para ordenar e filtrar) */
 const PRECO_MINIMO = `(SELECT MIN(v.preco) FROM produto_variacoes v WHERE v.produto_id = produtos.id AND v.ativo = true)`
+
+/**
+ * Busca: cada palavra precisa aparecer no nome, marca, categoria ou nas opções
+ * (Fase, Peso...), sem diferenciar acentos. Se não bater, um nome parecido
+ * também serve (pg_trgm), para aceitar erros de digitação ("racão goldem").
+ */
+const TEXTO_BUSCA = `unaccent(lower(concat_ws(' ', produtos.nome, produtos.marca,
+  (SELECT c.nome FROM categorias c WHERE c.id = produtos.categoria_id),
+  (SELECT string_agg(x.valor, ' ') FROM produto_variacoes v, jsonb_each_text(v.atributos) AS x(chave, valor)
+    WHERE v.produto_id = produtos.id AND v.ativo = true))))`
+const NOME_BUSCA = `unaccent(lower(concat_ws(' ', produtos.nome, produtos.marca)))`
+const SIMILARIDADE_MINIMA = 0.45
+
+/** "Ração Golden 15kg" -> ["racao", "golden", "15", "kg"] */
+export function termosDaBusca(texto: string) {
+  return texto
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/(\d)([a-z])/g, '$1 $2')
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 2 || /^\d$/.test(t))
+    .slice(0, 6)
+}
+
+export type Sugestao = { nome: string; url: string; imagem: string; preco: number | null }
 
 export class ProdutoService {
   private imagens = new ImagemService()
@@ -90,7 +118,12 @@ export class ProdutoService {
       )
     }
     if (petsOcultos.length) {
-      base.where((q) => q.whereNull('produtos.pet').orWhereNotIn('produtos.pet', petsOcultos))
+      // Some só quando todos os pets do produto estão escondidos
+      base.where((q) =>
+        q
+          .whereRaw('jsonb_array_length(produtos.pets) = 0')
+          .orWhereRaw('NOT (produtos.pets <@ ?::jsonb)', [JSON.stringify(petsOcultos)])
+      )
     }
     // Embrulhado num objeto: um query builder "aguardado" seria executado
     return { query: base }
@@ -100,15 +133,12 @@ export class ProdutoService {
   async catalogo(filtros: FiltrosCatalogo) {
     const { query } = await this.listagemLoja(Produto.query().select('produtos.*'))
 
-    if (filtros.q) {
-      const termo = `%${filtros.q.trim()}%`
-      query.where((q) => q.whereILike('produtos.nome', termo).orWhereILike('produtos.marca', termo))
-    }
+    const busca = filtros.q ? this.aplicarBusca(query, filtros.q) : null
     if (filtros.categoria) {
       query.whereHas('categoria', (c) => c.where('slug', filtros.categoria!))
     }
     if (filtros.pet) {
-      query.where('produtos.pet', filtros.pet)
+      query.whereRaw('produtos.pets @> ?::jsonb', [JSON.stringify([filtros.pet])])
     }
     if (filtros.ofertas) {
       query.whereHas('variacoes', (v) =>
@@ -127,10 +157,114 @@ export class ProdutoService {
         query.orderBy('produtos.created_at', 'desc')
         break
       default:
+        if (busca) busca.ordenar()
         query.orderBy('produtos.destaque', 'desc').orderBy('produtos.nome', 'asc')
     }
 
     return query.paginate(filtros.pagina ?? 1, PRODUTOS_POR_PAGINA)
+  }
+
+  /**
+   * Filtra pela busca. Devolve `ordenar`, que põe primeiro o que tem todas as
+   * palavras e depois o nome mais parecido. Busca sem palavras úteis não acha nada.
+   */
+  private aplicarBusca(query: QueryProduto, texto: string) {
+    const termos = termosDaBusca(texto)
+    if (!termos.length) {
+      query.whereRaw('false')
+      return null
+    }
+    const todos = termos.map(() => `${TEXTO_BUSCA} LIKE ?`).join(' AND ')
+    // Os termos só têm letras e números: não há % ou _ para escapar
+    const valores = termos.map((t) => `%${t}%`)
+    const frase = termos.join(' ')
+    query.whereRaw(`((${todos}) OR word_similarity(?, ${NOME_BUSCA}) >= ${SIMILARIDADE_MINIMA})`, [
+      ...valores,
+      frase,
+    ])
+    return {
+      ordenar: () =>
+        query.orderByRaw(`(${todos}) DESC, word_similarity(?, ${NOME_BUSCA}) DESC`, [
+          ...valores,
+          frase,
+        ]),
+    }
+  }
+
+  /** Sugestões enquanto o cliente digita na busca (até 6) */
+  async sugestoes(texto: string, limite = 6): Promise<Sugestao[]> {
+    const { query } = await this.listagemLoja(Produto.query().select('produtos.*'))
+    const busca = this.aplicarBusca(query, texto)
+    if (!busca) return []
+    busca.ordenar()
+    const produtos = await query.orderBy('produtos.nome').limit(limite)
+    return produtos.map((p) => {
+      const v = p.variacaoPrincipal
+      return {
+        nome: p.nome,
+        url: `/produtos/${p.slug}`,
+        imagem: (v && v.imagemUrl) || p.imagemUrl,
+        preco: v ? v.preco : null,
+      }
+    })
+  }
+
+  /** Produtos visíveis na loja, na ordem dos ids (ex.: favoritos) */
+  async porIds(ids: string[]) {
+    if (!ids.length) return []
+    const { query } = await this.listagemLoja()
+    const produtos = await query.whereIn('produtos.id', ids)
+    return produtos.sort((a, b) => ids.indexOf(a.id) - ids.indexOf(b.id))
+  }
+
+  /**
+   * "Aproveite e leve também", no carrinho: primeiro o que outros clientes
+   * compraram junto com estes produtos; completa com itens de outras
+   * categorias para os mesmos pets (ex.: ração no carrinho -> petisco, areia).
+   * Só produtos com estoque.
+   */
+  async compreJunto(produtoIds: string[], limite = 4) {
+    if (!produtoIds.length) return []
+    const comEstoque = (p: Produto) => (p.variacaoPrincipal?.estoque ?? 0) > 0
+
+    const juntos = await db
+      .from('pedido_itens as a')
+      .join('pedido_itens as b', 'a.pedido_id', 'b.pedido_id')
+      .whereIn('a.produto_id', produtoIds)
+      .whereNotNull('b.produto_id')
+      .whereNotIn('b.produto_id', produtoIds)
+      .groupBy('b.produto_id')
+      .select('b.produto_id')
+      .count('* as vezes')
+      .orderBy('vezes', 'desc')
+      .limit(20)
+    const compradosJunto = await this.porIds(juntos.map((j) => j.produto_id))
+    const sugeridos = compradosJunto.filter(comEstoque)
+    if (sugeridos.length >= limite) return sugeridos.slice(0, limite)
+
+    const noCarrinho = await Produto.query().whereIn('id', produtoIds)
+    const pets = [...new Set(noCarrinho.flatMap((p) => p.pets))]
+    const categorias = [
+      ...new Set(noCarrinho.map((p) => p.categoriaId).filter((id): id is number => !!id)),
+    ]
+    const { query } = await this.listagemLoja()
+    query.whereNotIn('produtos.id', [...produtoIds, ...sugeridos.map((p) => p.id)])
+    if (pets.length) {
+      query.whereRaw(
+        'EXISTS (SELECT 1 FROM jsonb_array_elements_text(produtos.pets) p WHERE p = ANY(?))',
+        [pets]
+      )
+    }
+    if (categorias.length) {
+      query.where((q) =>
+        q.whereNull('produtos.categoria_id').orWhereNotIn('produtos.categoria_id', categorias)
+      )
+    }
+    const complemento = await query
+      .orderBy('produtos.destaque', 'desc')
+      .orderByRaw('random()')
+      .limit(limite * 3)
+    return [...sugeridos, ...complemento.filter(comEstoque)].slice(0, limite)
   }
 
   /** Produtos marcados como destaque (ou os mais recentes, se não houver) */
@@ -155,7 +289,12 @@ export class ProdutoService {
       .whereNot('produtos.id', produto.id)
       .where((q) => {
         if (produto.categoriaId) q.where('categoria_id', produto.categoriaId)
-        if (produto.pet) q.orWhere('pet', produto.pet)
+        if (produto.pets.length) {
+          q.orWhereRaw(
+            'EXISTS (SELECT 1 FROM jsonb_array_elements_text(produtos.pets) p WHERE p = ANY(?))',
+            [produto.pets]
+          )
+        }
       })
       .orderByRaw('random()')
       .limit(limite)
@@ -242,7 +381,7 @@ export class ProdutoService {
           nome: dados.nome,
           marca: dados.marca || null,
           categoriaId: dados.categoriaId ?? null,
-          pet: dados.pet ?? null,
+          pets: dados.pets ?? [],
           descricao: dados.descricao || null,
           opcoes: dados.opcoes,
           detalhes: dados.detalhes,
@@ -254,6 +393,8 @@ export class ProdutoService {
           produto.slug = await this.slugUnico(dados.nome, trx)
         }
 
+        // Foto principal antiga: variações que usavam o mesmo arquivo passam a seguir a nova
+        const principalAntiga = dados.imagem ? produto.imagem : null
         if (dados.imagem) {
           const nome = await this.imagens.salvar(dados.imagem, 'produtos')
           novasImagens.push(nome)
@@ -290,6 +431,12 @@ export class ProdutoService {
             novasImagens.push(nome)
             if (variacao.imagem) imagensParaRemover.push(variacao.imagem)
             variacao.imagem = nome
+          } else if (
+            variacao.imagem &&
+            (item.removerImagem || variacao.imagem === principalAntiga)
+          ) {
+            imagensParaRemover.push(variacao.imagem)
+            variacao.imagem = null
           }
 
           await variacao.save()
@@ -306,7 +453,7 @@ export class ProdutoService {
         return produto
       })
 
-      await Promise.all(imagensParaRemover.map((img) => this.imagens.remover(img, 'produtos')))
+      await this.removerFotosSemUso(imagensParaRemover)
       return salvo
     } catch (error) {
       // Se algo falhou, apaga as imagens que chegaram a ser gravadas
@@ -330,8 +477,28 @@ export class ProdutoService {
     await produto.load('variacoes')
     const imagens = [produto.imagem, ...produto.variacoes.map((v) => v.imagem)]
     await produto.delete()
-    await Promise.all(imagens.map((img) => this.imagens.remover(img, 'produtos')))
+    await this.removerFotosSemUso(imagens)
     return 'excluido'
+  }
+
+  /**
+   * Apaga do disco só as fotos que mais nada usa. Um mesmo arquivo pode ser a
+   * foto principal, a de uma variação e a de itens de pedidos antigos: apagar
+   * cedo deixaria foto quebrada na loja ou no histórico do cliente.
+   */
+  private async removerFotosSemUso(nomes: Array<string | null | undefined>) {
+    const candidatas = [...new Set(nomes.filter((n): n is string => !!n))]
+    if (!candidatas.length) return
+    const { rows } = await db.rawQuery(
+      `SELECT imagem AS nome FROM produtos WHERE imagem = ANY(?)
+       UNION SELECT imagem FROM produto_variacoes WHERE imagem = ANY(?)
+       UNION SELECT produto_imagem FROM pedido_itens WHERE produto_imagem = ANY(?)`,
+      [candidatas, candidatas, candidatas]
+    )
+    const emUso = new Set((rows as Array<{ nome: string }>).map((r) => r.nome))
+    await Promise.all(
+      candidatas.filter((n) => !emUso.has(n)).map((n) => this.imagens.remover(n, 'produtos'))
+    )
   }
 
   private async slugUnico(nome: string, trx: any) {

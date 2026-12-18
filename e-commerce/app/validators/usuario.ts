@@ -47,3 +47,10 @@ export const redefinirSenhaValidator = vine.compile(
       .confirmed({ confirmationField: 'senhaConfirmacao' }),
   })
 )
+
+/** Excluir conta: a pessoa digita EXCLUIR para confirmar (vale também para quem entra só pelo Google) */
+export const excluirContaValidator = vine.compile(
+  vine.object({
+    confirmacao: vine.string().trim().toUpperCase().in(['EXCLUIR']),
+  })
+)

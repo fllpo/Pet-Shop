@@ -1,0 +1,23 @@
+@layout.loja({ titulo: 'Favoritos' })
+  <div class="container-loja py-8">
+    <h1 class="text-3xl sm:text-4xl">Favoritos</h1>
+    <div class="mt-5">
+      @!contaMenu({ ativo: 'favoritos' })
+    </div>
+
+    @if(!produtos.length)
+      <div class="card mt-8 grid place-items-center gap-4 p-10 text-center">
+        <span class="grid h-24 w-24 place-items-center rounded-blob bg-laranja-100">{{{ icone('i-heart', 'h-10 w-10 text-laranja-600') }}}</span>
+        <h2 class="text-2xl">Nenhum favorito ainda</h2>
+        <p class="max-w-[40ch] text-marinho-500">Toque no coração de um produto para guardar aqui e achar rápido na próxima compra.</p>
+        <a href="{{ urlFor('catalogo.index') }}" class="btn btn-accent btn-lg">Ver produtos</a>
+      </div>
+    @else
+      <div class="mt-8 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+        @each((produto, indice) in produtos)
+          @!produto.card({ produto, indice })
+        @end
+      </div>
+    @end
+  </div>
+@end

@@ -33,6 +33,12 @@
       <nav aria-label="Documentos" class="flex gap-4">
         <a href="{{ urlFor('termos') }}" class="hover:text-white hover:underline">Termos de Uso</a>
         <a href="{{ urlFor('privacidade') }}" class="hover:text-white hover:underline">Privacidade e Cookies</a>
+        @if(analytics.ativo)
+          <form action="{{ urlFor('cookies.redefinir') }}" method="POST">
+            {{ csrfField() }}
+            <button type="submit" class="hover:text-white hover:underline">Preferências de cookies</button>
+          </form>
+        @end
       </nav>
     </div>
   </div>

@@ -1,6 +1,7 @@
 <nav class="flex flex-wrap gap-2" aria-label="Minha conta">
   <a href="{{ urlFor('conta.perfil') }}" class="chip" aria-pressed="{{ ativo === 'perfil' ? 'true' : 'false' }}">{{{ icone('i-user', 'h-4 w-4') }}} Meus dados</a>
   <a href="{{ urlFor('conta.pedidos.index') }}" class="chip" aria-pressed="{{ ativo === 'pedidos' ? 'true' : 'false' }}">{{{ icone('i-box', 'h-4 w-4') }}} Meus pedidos</a>
+  <a href="{{ urlFor('conta.favoritos.index') }}" class="chip" aria-pressed="{{ ativo === 'favoritos' ? 'true' : 'false' }}">{{{ icone('i-heart', 'h-4 w-4') }}} Favoritos</a>
   <form action="{{ urlFor('auth.sair') }}" method="POST" class="ml-auto">
     {{ csrfField() }}
     <button type="submit" class="chip">{{{ icone('i-logout', 'h-4 w-4') }}} Sair</button>

@@ -1,0 +1,34 @@
+{{--
+  Pagamento por Pix: o cliente copia a chave da loja, paga o total no app do
+  banco e manda o comprovante pelo WhatsApp (mensagem já escrita).
+    @!pedido.pagamentoPix({ pedido, cliente: auth.user })
+--}}
+@let(mensagem = `Olá! Meu nome é ${cliente.primeiroNome} e acabei de fazer uma compra no site (pedido #${pedido.numero}, total ${brl(pedido.total)}). Segue o comprovante do pagamento.`)
+<section class="card card-selo p-6 sm:p-8" aria-labelledby="pix-titulo">
+  <div class="flex items-start gap-4">
+    <span class="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-azul-100 text-azul">{{{ icone('i-pix', 'h-7 w-7') }}}</span>
+    <div class="min-w-0">
+      <h2 id="pix-titulo" class="text-2xl">Pague com Pix</h2>
+      <p class="mt-1 text-marinho-500">Copie a chave abaixo, pague <strong class="text-marinho">{{ brl(pedido.total) }}</strong> no app do seu banco e mande o comprovante pelo WhatsApp. Assim que conferirmos, o pedido é confirmado.</p>
+    </div>
+  </div>
+
+  <ol class="mt-6 space-y-5">
+    <li>
+      <p class="label">1. Copie a chave Pix</p>
+      <div class="flex flex-col gap-2 sm:flex-row">
+        <label for="chave-pix" class="sr-only">Chave Pix da loja</label>
+        <input id="chave-pix" type="text" readonly value="{{ loja.chavePix }}" class="input min-w-0 flex-1 font-mono text-sm">
+        <button type="button" class="btn btn-primary" data-copiar="#chave-pix">Copiar chave</button>
+      </div>
+    </li>
+    <li>
+      <p class="label">2. Pague {{ brl(pedido.total) }} no app do banco</p>
+      <p class="text-sm text-marinho-500">Em Pix, escolha "Pagar com chave" e cole a chave copiada.</p>
+    </li>
+    <li>
+      <p class="label">3. Envie o comprovante</p>
+      <a class="btn btn-accent" href="{{ linkWhatsapp(loja.whatsapp, mensagem) }}" target="_blank" rel="noopener">{{{ icone('i-chat') }}} Enviar comprovante no WhatsApp</a>
+    </li>
+  </ol>
+</section>

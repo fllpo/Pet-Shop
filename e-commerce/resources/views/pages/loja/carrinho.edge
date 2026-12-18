@@ -64,6 +64,18 @@
           </div>
         </aside>
       </div>
+
+      @if(compreJunto.length)
+        <section class="mt-14" aria-labelledby="titulo-compre-junto">
+          <h2 id="titulo-compre-junto" class="text-2xl">Aproveite e leve também</h2>
+          <p class="mt-1 text-marinho-500">Quem compra estes itens costuma levar junto.</p>
+          <div class="mt-6 grid grid-cols-2 gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
+            @each((item, indice) in compreJunto)
+              @!produto.card({ produto: item, indice })
+            @end
+          </div>
+        </section>
+      @end
     @end
   </div>
 @end

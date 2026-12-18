@@ -1,28 +1,7 @@
 import { test } from '@japa/runner'
 import Produto from '#models/produto'
 import Categoria from '#models/categoria'
-import { criarProduto, criarUsuario, usarBancoDeTeste } from '#tests/helpers'
-
-/** Monta o formulário do painel no formato que o navegador envia */
-function formularioProduto(
-  dados: { nome: string; categoriaId?: number; opcoes?: string[] },
-  variacoes: { valores?: string[]; preco: string; estoque: number; id?: string }[]
-) {
-  const campos: Record<string, string | number> = {
-    nome: dados.nome,
-    ativo: 1,
-  }
-  if (dados.categoriaId) campos.categoriaId = dados.categoriaId
-  ;(dados.opcoes ?? []).forEach((o, i) => (campos[`opcoes[${i}]`] = o))
-  variacoes.forEach((v, i) => {
-    if (v.id) campos[`variacoes[${i}][id]`] = v.id
-    campos[`variacoes[${i}][preco]`] = v.preco
-    campos[`variacoes[${i}][estoque]`] = v.estoque
-    campos[`variacoes[${i}][ativo]`] = 1
-    ;(v.valores ?? []).forEach((valor, k) => (campos[`variacoes[${i}][valores][${k}]`] = valor))
-  })
-  return campos
-}
+import { criarProduto, criarUsuario, formularioProduto, usarBancoDeTeste } from '#tests/helpers'
 
 test.group('Painel - produtos', (group) => {
   usarBancoDeTeste(group)
@@ -31,7 +10,8 @@ test.group('Painel - produtos', (group) => {
     const admin = await criarUsuario({ isAdmin: true })
     await criarProduto({ nome: 'Produto Listado Painel' })
 
-    const lista = await client.get('/admin/produtos').loginAs(admin)
+    // Busca pelo nome: com muitos produtos no banco, ele pode não estar na 1ª página
+    const lista = await client.get('/admin/produtos').qs({ q: 'Listado Painel' }).loginAs(admin)
     lista.assertStatus(200)
     lista.assertTextIncludes('Produto Listado Painel')
     const pagina1 = await client.get('/admin/produtos/novo').loginAs(admin)

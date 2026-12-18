@@ -46,29 +46,59 @@ export const TIPOS_ENTREGA = {
 
 export type TipoEntrega = keyof typeof TIPOS_ENTREGA
 
+/**
+ * Formas de pagamento e com qual tipo de entrega cada uma vale:
+ *   Receber em casa:  Pix ou pagar na entrega (dinheiro ou cartão)
+ *   Retirar na loja:  Pix ou pagar na loja
+ * O cartão com preço de cartão (`cartao`) vale para os dois, mas vem desligado.
+ */
 export const FORMAS_PAGAMENTO = {
   pix: {
     nome: 'Pix',
     curto: 'Pix',
     icone: 'i-pix',
-    descricao: 'Enviamos a chave Pix pelo WhatsApp assim que confirmar.',
+    descricao: 'Ao finalizar, copie a chave Pix e mande o comprovante pelo WhatsApp.',
+    entregas: ['domicilio', 'retirada'],
+  },
+  entrega: {
+    nome: 'Pagar na entrega',
+    curto: 'na entrega',
+    icone: 'i-truck',
+    descricao: 'Dinheiro ou cartão quando o pedido chegar.',
+    entregas: ['domicilio'],
+  },
+  retirada: {
+    nome: 'Pagar na loja',
+    curto: 'na loja',
+    icone: 'i-store',
+    descricao: 'Dinheiro, débito ou crédito na retirada.',
+    entregas: ['retirada'],
   },
   cartao: {
     nome: 'Cartão de crédito',
     curto: 'cartão',
     icone: 'i-card',
     descricao: 'Na entrega ou na retirada, em até 3x sem juros.',
+    entregas: ['domicilio', 'retirada'],
   },
-  retirada: {
-    nome: 'Pagar na loja',
-    curto: 'na retirada',
-    icone: 'i-store',
-    descricao: 'Dinheiro, débito ou crédito na retirada.',
-  },
-} as const
+} as const satisfies Record<
+  string,
+  {
+    nome: string
+    curto: string
+    icone: string
+    descricao: string
+    entregas: readonly TipoEntrega[]
+  }
+>
 
 export type FormaPagamento = keyof typeof FORMAS_PAGAMENTO
 export const FORMAS_PAGAMENTO_SLUGS = Object.keys(FORMAS_PAGAMENTO) as FormaPagamento[]
+
+/** A forma de pagamento vale para este tipo de entrega? */
+export function pagamentoAceitaEntrega(forma: FormaPagamento, entrega: TipoEntrega) {
+  return (FORMAS_PAGAMENTO[forma].entregas as readonly TipoEntrega[]).includes(entrega)
+}
 
 /** Quantidade máxima de um mesmo item no carrinho */
 export const QUANTIDADE_MAXIMA_ITEM = 99
