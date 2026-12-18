@@ -120,6 +120,57 @@ test.group('Painel | editar produtos já cadastrados', (group) => {
     assert.include(html, '"erros":{"variacoes.1.preco"')
   })
 
+  test('variações iguais: diz quais são, marca as linhas e outra opção resolve', async ({
+    client,
+    assert,
+  }) => {
+    const admin = await criarUsuario({ isAdmin: true })
+    const produto = await criarProduto({ nome: 'Ração Comum Repetida', opcoes: ['Tipo'] }, [
+      { atributos: { Tipo: 'Comum' }, preco: 70 },
+    ])
+    const base = {
+      'nome': 'Ração Comum Repetida',
+      'ativo': '1',
+      'variacoes[0][id]': produto.variacoes[0].id,
+      'variacoes[0][preco]': '70,00',
+      'variacoes[0][estoque]': '1',
+      'variacoes[0][ativo]': '1',
+      'variacoes[0][valores][0]': 'Comum',
+      'variacoes[1][preco]': '92,00',
+      'variacoes[1][estoque]': '1',
+      'variacoes[1][ativo]': '1',
+      'variacoes[1][valores][0]': ' comum ',
+    }
+
+    const iguais = await salvar(client, admin, produto.id, { ...base, 'opcoes[0]': 'Tipo' })
+    assert.match(
+      String(iguais.flashMessage('erro')),
+      /^As variações 1 e 2 estão iguais \(Tipo: Comum\)/
+    )
+    assert.deepEqual(Object.keys(iguais.flashMessage('inputErrorsBag')).sort(), [
+      'variacoes.0.valores.0',
+      'variacoes.1.valores.0',
+    ])
+
+    // Com o peso como segunda opção, as duas viram variações diferentes
+    const comPeso = await salvar(client, admin, produto.id, {
+      ...base,
+      'opcoes[0]': 'Tipo',
+      'opcoes[1]': 'Peso',
+      'variacoes[0][valores][1]': '10 kg',
+      'variacoes[1][valores][1]': '15 kg',
+    })
+    comPeso.assertFlashMessage('sucesso')
+    await produto.load('variacoes')
+    assert.deepEqual(
+      produto.variacoes.map((v) => [v.atributos.Peso, v.preco]),
+      [
+        ['10 kg', 70],
+        ['15 kg', 92],
+      ]
+    )
+  })
+
   test('mensagens por campo', ({ assert }) => {
     assert.equal(
       mensagemDeErro('variacoes.0.estoque'),

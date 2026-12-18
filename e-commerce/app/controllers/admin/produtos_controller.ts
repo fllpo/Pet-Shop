@@ -2,10 +2,13 @@ import type { HttpContext } from '@adonisjs/core/http'
 import { semPagina, semVazios } from '#utils/formatacao'
 import type { Infer } from '@vinejs/vine/types'
 import { errors as errosVine } from '@vinejs/vine'
+import { normalizar } from '#services/importacao_service'
 import { ProdutoService, type DadosProduto } from '#services/produto_service'
 import { OPCOES_UPLOAD_IMAGEM } from '#services/imagem_service'
 import { produtoValidator, filtrosAdminProdutosValidator } from '#validators/produto'
 import { AvisoEstoqueService } from '#services/aviso_estoque_service'
+import { ExportacaoService } from '#services/exportacao_service'
+import { querRemoverFundo } from '#utils/opcao_fundo'
 import type Produto from '#models/produto'
 
 /** Nome amigável de cada campo da tabela de variações */
@@ -36,6 +39,22 @@ type Formulario = Infer<typeof produtoValidator>
 
 export default class AdminProdutosController {
   private produtos = new ProdutoService()
+
+  /** Planilha (CSV para o Excel) com os produtos dos filtros atuais da lista */
+  async exportar({ request, response }: HttpContext) {
+    const filtros = await filtrosAdminProdutosValidator
+      .validate(semVazios(request.qs()))
+      .catch(() => ({}) as Record<string, undefined>)
+    const produtos = await this.produtos.todosAdmin({
+      q: filtros.q ?? undefined,
+      categoria: filtros.categoria ?? undefined,
+      situacao: filtros.situacao ?? undefined,
+    })
+    const data = new Date().toISOString().slice(0, 10)
+    response.header('Content-Type', 'text/csv; charset=utf-8')
+    response.header('Content-Disposition', `attachment; filename="produtos-lipe-show-${data}.csv"`)
+    return new ExportacaoService().planilhaProdutos(produtos)
+  }
 
   async index({ request, view }: HttpContext) {
     const filtros = await filtrosAdminProdutosValidator
@@ -207,7 +226,8 @@ export default class AdminProdutosController {
     if (imagem && !imagem.isValid)
       return falhar('Foto do produto inválida (JPG, PNG ou WEBP até 4 MB).')
 
-    const combinacoes = new Set<string>()
+    // Combinação de valores (sem diferenciar maiúsculas e espaços) -> linha onde apareceu
+    const combinacoes = new Map<string, { linha: number; atributos: Record<string, string> }>()
     const variacoes: DadosProduto['variacoes'] = []
 
     for (const [i, v] of form.variacoes.entries()) {
@@ -218,11 +238,29 @@ export default class AdminProdutosController {
         atributos[opcao] = valor
       }
 
-      const chave = JSON.stringify(atributos).toLowerCase()
-      if (combinacoes.has(chave)) {
-        return falhar(`A variação ${i + 1} repete uma combinação que já existe.`)
+      const chave = JSON.stringify(
+        Object.fromEntries(Object.entries(atributos).map(([o, valor]) => [o, normalizar(valor)]))
+      )
+      const primeira = combinacoes.get(chave)
+      if (primeira) {
+        const repetida = primeira.linha
+        // Marca os valores das duas linhas iguais na tabela
+        const bag: Record<string, string[]> = {}
+        for (const linha of [repetida, i]) {
+          opcoes.forEach(
+            (_, k) => (bag[`variacoes.${linha}.valores.${k}`] = ['Igual a outra variação'])
+          )
+        }
+        session.flash('inputErrorsBag', bag)
+        const iguais = Object.entries(primeira.atributos)
+          .map(([o, valor]) => `${o}: ${valor}`)
+          .join(', ')
+        return falhar(
+          `As variações ${repetida + 1} e ${i + 1} estão iguais (${iguais || 'sem opção'}), e o cliente não teria como escolher entre elas. ` +
+            `Mude um dos valores ou acrescente uma opção que as diferencie, como Peso ou Sabor. Se forem produtos diferentes, cadastre cada um separado.`
+        )
       }
-      combinacoes.add(chave)
+      combinacoes.set(chave, { linha: i, atributos })
 
       if (v.preco <= 0) return falhar(`O preço da variação ${i + 1} precisa ser maior que zero.`)
 
@@ -263,6 +301,7 @@ export default class AdminProdutosController {
       ativo: form.ativo ?? false,
       destaque: form.destaque ?? false,
       imagem,
+      removerFundo: querRemoverFundo((campo) => request.input(campo)),
       variacoes,
     }
   }

@@ -96,6 +96,9 @@
       @if(atualizarEstoque)
         <input type="hidden" name="atualizarEstoque" value="1">
       @end
+      <div class="basis-full">
+        @!opcaoFundo({ texto: 'Para as fotos baixadas pelos links da coluna Foto.' })
+      </div>
       <button type="submit" class="btn btn-accent btn-lg">Importar</button>
       <a href="{{ urlFor('admin.produtos.importar') }}" class="btn btn-ghost btn-lg">Cancelar</a>
     </form>

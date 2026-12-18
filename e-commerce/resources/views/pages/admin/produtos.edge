@@ -8,6 +8,8 @@
       <div class="flex flex-wrap gap-2">
         <a href="{{ urlFor('admin.produtos.fotos') }}" class="btn btn-ghost">Fotos pendentes</a>
         <a href="{{ urlFor('admin.produtos.importar') }}" class="btn btn-ghost">Importar planilha</a>
+        {{-- Leva os filtros da lista: exporta só o que está filtrado --}}
+        <a href="{{ urlFor('admin.produtos.exportar', [], { qs: { q: filtros.q || undefined, categoria: filtros.categoria || undefined, situacao: filtros.situacao || undefined } }) }}" class="btn btn-ghost">Exportar planilha</a>
         <a href="{{ urlFor('admin.produtos.create') }}" class="btn btn-accent">{{{ icone('i-plus') }}} Novo produto</a>
       </div>
     </header>

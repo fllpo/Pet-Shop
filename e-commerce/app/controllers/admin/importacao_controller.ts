@@ -11,6 +11,7 @@ import {
 } from '#services/importacao_service'
 import { ErroDownload } from '#utils/baixar_da_web'
 import { decodificarTexto } from '#utils/csv'
+import { querRemoverFundo } from '#utils/opcao_fundo'
 import { AvisoEstoqueService } from '#services/aviso_estoque_service'
 import {
   confirmarImportacaoValidator,
@@ -100,11 +101,14 @@ export default class AdminImportacaoController {
     }
 
     // Fotos com link na planilha: baixadas uma a uma; uma falha não desfaz a importação
+    const removerFundo = querRemoverFundo((campo) => request.input(campo))
     let fotosBaixadas = 0
     for (const { produtoId, url } of resultado.fotosParaBaixar) {
       try {
         const produto = await Produto.findOrFail(produtoId)
-        produto.imagem = await this.imagens.salvarDeLink(url, 'produtos')
+        produto.imagem = await this.imagens.salvarDeLink(url, 'produtos', undefined, {
+          removerFundo,
+        })
         await produto.save()
         fotosBaixadas++
       } catch (erro) {
@@ -150,9 +154,11 @@ export default class AdminImportacaoController {
     const dados = await request.validateUsing(fotoProdutoValidator)
 
     try {
+      const opcoes = { removerFundo: querRemoverFundo((campo) => request.input(campo)) }
       let nome: string
-      if (dados.imagem) nome = await this.imagens.salvar(dados.imagem, 'produtos')
-      else if (dados.link) nome = await this.imagens.salvarDeLink(dados.link, 'produtos')
+      if (dados.imagem) nome = await this.imagens.salvar(dados.imagem, 'produtos', opcoes)
+      else if (dados.link)
+        nome = await this.imagens.salvarDeLink(dados.link, 'produtos', undefined, opcoes)
       else throw new ErroDownload('Cole o link da imagem ou escolha um arquivo.')
 
       const anterior = produto.imagem

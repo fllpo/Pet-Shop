@@ -51,6 +51,8 @@ export type DadosProduto = {
   ativo: boolean
   destaque: boolean
   imagem?: MultipartFile | null
+  /** Tirar o fundo branco das fotos enviadas agora (padrão: sim) */
+  removerFundo?: boolean
   variacoes: DadosVariacao[]
 }
 
@@ -303,6 +305,16 @@ export class ProdutoService {
   // --------------------------------------------------------------- painel
 
   async listarAdmin(filtros: FiltrosAdmin) {
+    return this.consultaAdmin(filtros).paginate(filtros.pagina ?? 1, 20)
+  }
+
+  /** Todos os produtos dos filtros do painel, sem paginar (exportar planilha) */
+  async todosAdmin(filtros: FiltrosAdmin) {
+    return this.consultaAdmin(filtros)
+  }
+
+  /** Busca, categoria e situação da lista do painel */
+  private consultaAdmin(filtros: FiltrosAdmin) {
     const query = Produto.query().preload('variacoes').preload('categoria').orderBy('nome')
 
     if (filtros.q) {
@@ -334,7 +346,7 @@ export class ProdutoService {
         break
     }
 
-    return query.paginate(filtros.pagina ?? 1, 20)
+    return query
   }
 
   async estatisticasAdmin() {
@@ -396,7 +408,9 @@ export class ProdutoService {
         // Foto principal antiga: variações que usavam o mesmo arquivo passam a seguir a nova
         const principalAntiga = dados.imagem ? produto.imagem : null
         if (dados.imagem) {
-          const nome = await this.imagens.salvar(dados.imagem, 'produtos')
+          const nome = await this.imagens.salvar(dados.imagem, 'produtos', {
+            removerFundo: dados.removerFundo,
+          })
           novasImagens.push(nome)
           if (produto.imagem) imagensParaRemover.push(produto.imagem)
           produto.imagem = nome
@@ -427,7 +441,9 @@ export class ProdutoService {
           })
 
           if (item.imagem) {
-            const nome = await this.imagens.salvar(item.imagem, 'produtos')
+            const nome = await this.imagens.salvar(item.imagem, 'produtos', {
+              removerFundo: dados.removerFundo,
+            })
             novasImagens.push(nome)
             if (variacao.imagem) imagensParaRemover.push(variacao.imagem)
             variacao.imagem = nome

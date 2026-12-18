@@ -1,0 +1,15 @@
+{{--
+  Caixa "Remover fundo branco" para os formulários de foto de produto.
+    @!opcaoFundo({ marcado: true, texto: 'Vale para as fotos enviadas agora.' })
+  Lida no servidor por app/utils/opcao_fundo.ts.
+--}}
+<input type="hidden" name="opcaoFundo" value="1">
+<label class="flex items-start gap-2 text-sm">
+  <input type="checkbox" name="removerFundo" value="1" class="check mt-0.5" {{ marcado === false ? '' : 'checked' }}>
+  <span>
+    <span class="font-semibold text-marinho">Remover fundo branco</span>
+    @if(texto)
+      <span class="block text-marinho-500">{{ texto }}</span>
+    @end
+  </span>
+</label>

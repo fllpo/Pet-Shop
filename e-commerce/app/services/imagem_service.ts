@@ -9,6 +9,9 @@ import { baixarDaWeb, ErroDownload, type Dependencias } from '#utils/baixar_da_w
 
 export type PastaImagem = 'produtos' | 'usuarios'
 
+/** `removerFundo: false` guarda a foto de produto como veio (só redimensiona) */
+export type OpcoesImagem = { removerFundo?: boolean }
+
 /** Opções de validação usadas em todos os uploads de imagem */
 export const OPCOES_UPLOAD_IMAGEM = {
   size: '4mb',
@@ -19,38 +22,52 @@ export const OPCOES_UPLOAD_IMAGEM = {
  * Salva imagens enviadas em public/images/uploads/<pasta>.
  * Toda imagem é reprocessada com sharp (vira .webp quadrado de 800px), o que
  * também descarta arquivos que não são imagens de verdade. Fotos de produto
- * têm o fundo branco trocado por transparência.
+ * têm o fundo branco trocado por transparência, a menos que o painel peça
+ * para manter o fundo (opção "Remover fundo branco" desmarcada).
  */
 export class ImagemService {
   private diretorio(pasta: PastaImagem) {
     return app.makePath('public/images/uploads', pasta)
   }
 
-  async salvar(arquivo: MultipartFile, pasta: PastaImagem): Promise<string> {
+  async salvar(
+    arquivo: MultipartFile,
+    pasta: PastaImagem,
+    opcoes: OpcoesImagem = {}
+  ): Promise<string> {
     if (!arquivo.isValid || !arquivo.tmpPath) {
       throw new Error('Arquivo de imagem inválido')
     }
-    return this.processar(arquivo.tmpPath, pasta)
+    return this.processar(arquivo.tmpPath, pasta, opcoes)
   }
 
   /**
    * Baixa a foto de um link (ex.: site do fabricante) e salva como as enviadas.
    * Lança ErroDownload com uma mensagem para mostrar no painel.
    */
-  async salvarDeLink(link: string, pasta: PastaImagem, dependencias?: Dependencias) {
+  async salvarDeLink(
+    link: string,
+    pasta: PastaImagem,
+    dependencias?: Dependencias,
+    opcoes: OpcoesImagem = {}
+  ) {
     const { conteudo } = await baixarDaWeb(
       link,
       { limiteBytes: 8 * 1024 * 1024, tipos: ['image/'] },
       dependencias
     )
     try {
-      return await this.processar(conteudo, pasta)
+      return await this.processar(conteudo, pasta, opcoes)
     } catch {
       throw new ErroDownload('O link não tem uma imagem válida.')
     }
   }
 
-  private async processar(entrada: string | Buffer, pasta: PastaImagem): Promise<string> {
+  private async processar(
+    entrada: string | Buffer,
+    pasta: PastaImagem,
+    { removerFundo = true }: OpcoesImagem = {}
+  ): Promise<string> {
     const nome = `${randomUUID()}.webp`
     await fs.mkdir(this.diretorio(pasta), { recursive: true })
 
@@ -61,7 +78,7 @@ export class ImagemService {
         fit: 'contain',
         background: produto ? { r: 0, g: 0, b: 0, alpha: 0 } : { r: 255, g: 255, b: 255, alpha: 1 },
       })
-    if (produto) {
+    if (produto && removerFundo) {
       // Materializa o redimensionamento antes de mexer nos pixels
       imagem = await removerFundoBranco(sharp(await imagem.png().toBuffer()))
     }

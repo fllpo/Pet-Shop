@@ -38,6 +38,7 @@
                 <input type="file" name="imagem" accept="image/jpeg,image/png,image/webp" class="sr-only" data-previa="#previa-foto">
               </label>
               <p class="hint">JPG, PNG ou WEBP até 4 MB. Aparece no catálogo e nas variações sem foto própria. Cada variação pode ter a sua foto na tabela abaixo (o × tira a foto da variação).</p>
+              @!opcaoFundo({ marcado: old('opcaoFundo') ? !!old('removerFundo') : true, texto: 'Deixa o fundo transparente. Desmarque para manter a foto como ela é (vale para a principal e as das variações enviadas agora).' })
             </div>
           </div>
         </section>

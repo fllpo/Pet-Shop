@@ -159,6 +159,7 @@ router
     router.get('/produtos', [AdminProdutosController, 'index']).as('produtos.index')
     router.get('/produtos/novo', [AdminProdutosController, 'create']).as('produtos.create')
     router.post('/produtos', [AdminProdutosController, 'store']).as('produtos.store')
+    router.get('/produtos/exportar', [AdminProdutosController, 'exportar']).as('produtos.exportar')
     // Importar planilha (com prévia) e completar fotos
     router.get('/produtos/importar', [AdminImportacaoController, 'create']).as('produtos.importar')
     router
