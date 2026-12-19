@@ -55,3 +55,58 @@ test.group('Loja | galeria de fotos do produto', (group) => {
     ])
   })
 })
+
+test.group('Loja | fotos de variação escolhem a variação', (group) => {
+  usarBancoDeTeste(group)
+
+  async function aromatizador() {
+    const produto = await criarProduto(
+      { nome: 'Aromatizador Carrossel Zyx', opcoes: ['Tamanho', 'Aroma'] },
+      [
+        { atributos: { Tamanho: '120 ml', Aroma: 'Lavanda' } },
+        { atributos: { Tamanho: '120 ml', Aroma: 'Citronela' } },
+      ]
+    )
+    const [lavanda, citronela] = produto.variacoes
+    lavanda.imagem = 'lavanda-carrossel.webp'
+    citronela.imagem = 'citronela-carrossel.webp'
+    await lavanda.save()
+    await citronela.save()
+    return { produto, lavanda, citronela }
+  }
+
+  test('a galeria diz qual opção cada foto escolhe (só o que muda)', async ({ client, assert }) => {
+    const { produto } = await aromatizador()
+    const resposta = await client.get(`/produtos/${produto.slug}`)
+    const html = resposta.text()
+    assert.include(html, 'aria-label="Escolher Lavanda"')
+    assert.include(html, 'aria-label="Escolher Citronela"')
+    assert.notInclude(html, 'Escolher 120 ml')
+  })
+
+  test('o cartão do catálogo vira carrossel e cada foto abre a sua variação', async ({
+    client,
+    assert,
+  }) => {
+    const { produto, lavanda, citronela } = await aromatizador()
+    const resposta = await client.get('/produtos').qs({ q: 'Carrossel Zyx' })
+    const html = resposta.text()
+    assert.include(html, 'data-carrossel-lista')
+    assert.include(html, `/produtos/${produto.slug}?v=${lavanda.id}`)
+    assert.include(html, `/produtos/${produto.slug}?v=${citronela.id}`)
+    assert.equal([...html.matchAll(/data-carrossel-ponto/g)].length, 2)
+  })
+
+  test('com uma foto só, o cartão continua com a foto de sempre', async ({ client, assert }) => {
+    const produto = await criarProduto({ nome: 'Coleira Carrossel Wvu', opcoes: ['Cor'] }, [
+      { atributos: { Cor: 'Azul' } },
+      { atributos: { Cor: 'Rosa' } },
+    ])
+    produto.variacoes[1].imagem = 'rosa-carrossel.webp'
+    await produto.variacoes[1].save()
+    const resposta = await client.get('/produtos').qs({ q: 'Carrossel Wvu' })
+    const html = resposta.text()
+    assert.include(html, produto.nome)
+    assert.notInclude(html, 'data-carrossel-lista')
+  })
+})

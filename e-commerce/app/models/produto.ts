@@ -100,6 +100,38 @@ export default class Produto extends BaseModel {
     return urlImagemProduto(this.imagem)
   }
 
+  /**
+   * Uma entrada por foto diferente entre as variações visíveis, na ordem delas.
+   * `variacaoId` é a variação que a foto abre (a primeira com estoque) e
+   * `rotulo` são os valores, só das opções que mudam entre as variações, que
+   * todas as variações da foto têm em comum ("Lavanda", não "120 ml · Lavanda"),
+   * ou null se não houver.
+   */
+  get fotosDasVariacoes(): FotoDeVariacao[] {
+    const ativas = this.variacoesAtivas
+    const porFoto = new Map<string, ProdutoVariacao[]>()
+    for (const v of ativas) {
+      if (!v.imagemUrl) continue
+      porFoto.set(v.imagemUrl, [...(porFoto.get(v.imagemUrl) ?? []), v])
+    }
+    const queMudam = this.opcoes.filter((o) => new Set(ativas.map((v) => v.atributos[o])).size > 1)
+    return [...porFoto].map(([url, variacoes]) => ({
+      url,
+      variacaoId: (variacoes.find((v) => v.estoque > 0) ?? variacoes[0]).id,
+      rotulo:
+        queMudam
+          .map((opcao) => variacoes[0].atributos[opcao])
+          .filter((valor, i) => valor && variacoes.every((v) => v.atributos[queMudam[i]] === valor))
+          .join(' · ') || null,
+    }))
+  }
+
+  /** Carrossel do cartão: só com duas ou mais fotos de variação (senão, a foto de sempre) */
+  get fotosDoCartao(): FotoDeVariacao[] {
+    const fotos = this.fotosDasVariacoes
+    return fotos.length > 1 ? fotos : []
+  }
+
   /** Resumo das opções para o cartão: "2 fases, 3 pesos" ou o atributo único */
   get resumoOpcoes() {
     const ativas = this.variacoesAtivas
@@ -120,6 +152,8 @@ export default class Produto extends BaseModel {
       .join(' · ')
   }
 }
+
+export type FotoDeVariacao = { url: string; variacaoId: string | null; rotulo: string | null }
 
 export function urlImagemProduto(imagem: string | null | undefined) {
   if (!imagem) return '/images/mascote.svg'

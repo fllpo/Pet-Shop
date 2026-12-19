@@ -22,16 +22,38 @@
   @if(auth?.user?.isAdmin && !previa)
     <a href="{{ urlFor('admin.produtos.edit', { id: produto.id }) }}" class="favorito produto-card__editar" aria-label="Editar {{ produto.nome }} no painel" title="Editar no painel">{{{ icone('i-edit', 'h-5 w-5') }}}</a>
   @end
-  <a href="{{ url }}" class="produto-card__img" tabindex="-1" aria-hidden="true">
+  @let(fotos = produto.fotosDoCartao)
+  {{-- Com 2+ fotos de variação: carrossel (arrastar ou setas; resources/js/carrossel.js).
+       Cada foto abre o produto já na variação dela. --}}
+  <div class="produto-card__img" {{ fotos.length ? 'data-carrossel' : '' }}>
     @if(v && v.descontoPercentual)
       <span class="badge badge-laranja absolute left-3 top-3 z-10">-{{ v.descontoPercentual }}%</span>
     @elseif(produto.destaque)
       <span class="badge badge-azul absolute left-3 top-3 z-10">Destaque</span>
     @end
     <span class="produto-card__blob {{ (indice ?? 0) % 2 ? 'bg-laranja-100 rounded-blob2' : 'bg-azul-100' }}"></span>
-    {{-- A foto principal é a do catálogo; sem ela, vale a da variação --}}
-    <img src="{{ produto.imagem ? produto.imagemUrl : ((v && v.imagemUrl) || produto.imagemUrl) }}" alt="" width="400" height="400" loading="lazy" class="relative h-full w-full object-contain">
-  </a>
+    @if(fotos.length)
+      <div class="produto-card__fotos" data-carrossel-lista>
+        @each(foto in fotos)
+          <a href="{{ urlFor('catalogo.show', { slug: produto.slug }, { qs: { v: foto.variacaoId } }) }}" tabindex="-1" aria-hidden="true">
+            <img src="{{ foto.url }}" alt="" width="400" height="400" loading="lazy" class="h-full w-full object-contain">
+          </a>
+        @end
+      </div>
+      <button type="button" class="carrossel-seta left-1.5" data-carrossel-seta="-1" aria-label="Foto anterior de {{ produto.nome }}">{{{ icone('i-chevron-left', 'h-4 w-4') }}}</button>
+      <button type="button" class="carrossel-seta right-1.5" data-carrossel-seta="1" aria-label="Próxima foto de {{ produto.nome }}">{{{ icone('i-chevron-right', 'h-4 w-4') }}}</button>
+      <span class="carrossel-pontos" aria-hidden="true">
+        @each((foto, i) in fotos)
+          <span data-carrossel-ponto aria-current="{{ i === 0 ? 'true' : 'false' }}"></span>
+        @end
+      </span>
+    @else
+      <a href="{{ url }}" class="relative grid h-full w-full place-items-center" tabindex="-1" aria-hidden="true">
+        {{-- A foto principal é a do catálogo; sem ela, vale a da variação --}}
+        <img src="{{ produto.imagem ? produto.imagemUrl : ((v && v.imagemUrl) || produto.imagemUrl) }}" alt="" width="400" height="400" loading="lazy" class="h-full w-full object-contain">
+      </a>
+    @end
+  </div>
   <div class="produto-card__corpo">
     {{-- A marca só aparece quando ainda não está no nome ("Ração Foster" já diz Foster) --}}
     @if(produto.marca && !produto.nome.toLowerCase().includes(produto.marca.toLowerCase()))

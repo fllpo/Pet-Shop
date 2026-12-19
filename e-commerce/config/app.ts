@@ -1,5 +1,6 @@
 import app from '@adonisjs/core/services/app'
 import { defineConfig } from '@adonisjs/core/http'
+import env from '#start/env'
 
 /**
  * The configuration settings used by the HTTP server
@@ -34,7 +35,10 @@ export const http = defineConfig({
     path: '/',
     maxAge: '2h',
     httpOnly: true,
-    secure: app.inProduction,
+    // Só por HTTPS quando o site estiver em HTTPS (igual ao cookie de sessão em
+    // config/session.ts). Com http://IP o navegador recusa cookie "secure" e
+    // nada é gravado: o aviso de cookies voltava em toda página.
+    secure: app.inProduction && env.get('APP_URL').startsWith('https://'),
     sameSite: 'lax',
   },
 })

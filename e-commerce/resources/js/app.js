@@ -7,6 +7,7 @@
 */
 import './toast.js'
 import './variacoes.js'
+import './carrossel.js'
 import './editor_variacoes.js'
 import './sugestao_fotos.js'
 import './gerador_posts.js'

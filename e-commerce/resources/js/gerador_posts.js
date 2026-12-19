@@ -10,6 +10,8 @@
 | O desenho é feito num <canvas> 1080×1350 (feed) ou 1080×1920 (story) com a
 | fonte Poppins e o logo do próprio site, e baixado como PNG.
 */
+import { criarZip, salvarArquivo } from './zip.js'
+
 const NAVY = '#12296B'
 const BLUE = '#1F5FD6'
 const ORANGE = '#FF7A1A'
@@ -539,23 +541,18 @@ function iniciar(raiz) {
     redesenhar()
   }
 
-  async function baixar(item) {
+  async function gerarPng(item) {
     const p = post(item)
     const tela = document.createElement('canvas')
     await desenharPost(tela, p, formato, loja)
     const nome = [slug(p.nome) || 'produto', slug(resumo(p)), slug(p.medida), formato].filter(Boolean).join('-') + '.png'
-    await new Promise((resolver) =>
-      tela.toBlob((blob) => {
-        const link = document.createElement('a')
-        link.href = URL.createObjectURL(blob)
-        link.download = nome
-        document.body.append(link)
-        link.click()
-        link.remove()
-        setTimeout(() => URL.revokeObjectURL(link.href), 4000)
-        resolver()
-      }, 'image/png')
-    )
+    const blob = await new Promise((resolver) => tela.toBlob(resolver, 'image/png'))
+    return { nome, blob }
+  }
+
+  async function baixar(item) {
+    const { nome, blob } = await gerarPng(item)
+    salvarArquivo(blob, nome)
   }
 
   // --- eventos
@@ -653,14 +650,26 @@ function iniciar(raiz) {
     if (!lista.length) return
     const botao = evento.currentTarget
     botao.disabled = true
-    for (const [n, item] of lista.entries()) {
-      botao.textContent = `Baixando ${n + 1} de ${lista.length}...`
-      await baixar(item)
-      // Pausa entre downloads: alguns navegadores barram vários de uma vez
-      await new Promise((r) => setTimeout(r, 450))
+    try {
+      // Um só: baixa o PNG direto. Vários: tudo num .zip (um download só)
+      if (lista.length === 1) {
+        await baixar(lista[0])
+      } else {
+        const arquivos = []
+        for (const [n, item] of lista.entries()) {
+          botao.textContent = `Gerando ${n + 1} de ${lista.length}...`
+          arquivos.push(await gerarPng(item))
+        }
+        botao.textContent = 'Compactando...'
+        const data = new Date().toISOString().slice(0, 10)
+        salvarArquivo(await criarZip(arquivos), `posts-${formato}-${data}.zip`)
+      }
+      window.Toast?.sucesso(lista.length === 1 ? 'Post baixado.' : `${lista.length} posts baixados num arquivo .zip.`)
+    } catch {
+      window.Toast?.erro('Não deu para gerar os posts. Tente de novo.')
+    } finally {
+      atualizarBotaoMarcados()
     }
-    atualizarBotaoMarcados()
-    window.Toast?.sucesso('Pronto! Veja a pasta Downloads (se o navegador perguntar, permita vários downloads).')
   })
 
   raiz.querySelectorAll('[data-formato]').forEach((botao) =>

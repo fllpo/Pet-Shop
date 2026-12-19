@@ -34,7 +34,7 @@
         <a href="{{ urlFor('termos') }}" class="hover:text-white hover:underline">Termos de Uso</a>
         <a href="{{ urlFor('privacidade') }}" class="hover:text-white hover:underline">Privacidade e Cookies</a>
         @if(analytics.ativo)
-          <form action="{{ urlFor('cookies.redefinir') }}" method="POST">
+          <form action="{{ urlFor('cookies.redefinir') }}" method="POST" data-redefinir-cookies>
             {{ csrfField() }}
             <button type="submit" class="hover:text-white hover:underline">Preferências de cookies</button>
           </form>

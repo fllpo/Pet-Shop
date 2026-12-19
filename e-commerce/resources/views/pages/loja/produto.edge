@@ -19,9 +19,12 @@
           <ul class="mt-4 grid grid-cols-4 gap-3" aria-label="Outras fotos">
             @each((foto, i) in fotos)
               <li>
-                <button type="button" data-foto="{{ foto }}" class="grid aspect-square w-full place-items-center rounded-[16px] border-2 border-marinho-200 bg-white p-2 hover:border-marinho aria-[current=true]:border-marinho aria-[current=true]:shadow-selo-sm" aria-label="Ver foto {{ i + 1 }}" aria-current="{{ foto === fotoPrincipal ? 'true' : 'false' }}">
-                  <img src="{{ foto }}" alt="" class="h-full w-full object-contain">
+                <button type="button" data-foto="{{ foto.url }}" class="grid aspect-square w-full place-items-center rounded-[16px] border-2 border-marinho-200 bg-white p-2 hover:border-marinho aria-[current=true]:border-marinho aria-[current=true]:shadow-selo-sm" aria-label="{{ foto.rotulo ? `Escolher ${foto.rotulo}` : `Ver foto ${i + 1}` }}" title="{{ foto.rotulo || '' }}" aria-current="{{ foto.url === fotoPrincipal ? 'true' : 'false' }}">
+                  <img src="{{ foto.url }}" alt="" class="h-full w-full object-contain">
                 </button>
+                @if(foto.rotulo)
+                  <p class="mt-1 truncate text-center text-xs text-marinho-500" aria-hidden="true">{{ foto.rotulo }}</p>
+                @end
               </li>
             @end
           </ul>

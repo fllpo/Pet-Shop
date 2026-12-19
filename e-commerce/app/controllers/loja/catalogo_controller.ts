@@ -101,13 +101,15 @@ export default class CatalogoController {
 
     // Galeria: com duas ou mais fotos de variação, a foto principal sai (costuma
     // ser a mesma imagem de uma delas). Ela continua valendo para variação sem foto.
-    const fotosVariacoes = [
-      ...new Set(variacoes.map((v) => v.imagemUrl).filter((url): url is string => !!url)),
-    ]
+    // Clicar numa foto de variação seleciona a variação (resources/js/variacoes.js).
+    const fotosVariacoes = produto.fotosDasVariacoes
     const fotos =
       fotosVariacoes.length > 1
         ? fotosVariacoes
-        : [...new Set([produto.imagemUrl, ...fotosVariacoes])]
+        : [
+            { url: produto.imagemUrl, variacaoId: null, rotulo: null },
+            ...fotosVariacoes.filter((f) => f.url !== produto.imagemUrl),
+          ]
     const fotoPrincipal = selecionada?.imagemUrl ?? produto.imagemUrl
 
     const descricao = produto.descricao

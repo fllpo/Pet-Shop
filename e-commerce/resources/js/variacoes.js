@@ -7,6 +7,7 @@
 |   <input type="hidden" name="variacaoId" data-variacao-id>
 |   <span data-preco></span> <s data-preco-antigo></s> <p data-parcelas></p>
 |   <span data-estoque></span> <button data-adicionar>...</button>
+|   <button data-foto="/url.webp">   (galeria: clicar escolhe a variação da foto)
 | </div>
 */
 const brl = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' })
@@ -90,7 +91,21 @@ function iniciar(raiz) {
     }
   }
 
+  // Foto da galeria: escolhe a variação dessa foto, mantendo o máximo das
+  // outras escolhas (ex.: clicar no aroma Lavanda não troca o tamanho)
+  function escolherPelaFoto(url) {
+    const daFoto = variacoes.filter((v) => v.imagem === url)
+    if (!daFoto.length || daFoto.includes(atual)) return
+    const pontos = (v) =>
+      opcoes.filter((o) => v.atributos[o] === escolha[o]).length * 2 + (v.estoque > 0 ? 1 : 0)
+    atual = daFoto.reduce((melhor, v) => (pontos(v) > pontos(melhor) ? v : melhor))
+    Object.assign(escolha, atual.atributos)
+    render()
+  }
+
   raiz.addEventListener('click', (evento) => {
+    const foto = evento.target.closest('[data-foto]')
+    if (foto) return escolherPelaFoto(foto.dataset.foto)
     const chip = evento.target.closest('[data-opcao]')
     if (!chip) return
     const { opcao, valor } = chip.dataset

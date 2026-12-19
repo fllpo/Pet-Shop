@@ -661,6 +661,71 @@
     place-items: center;
     padding: 1.25rem;
   }
+  /* Carrossel de fotos de variação no cartão (resources/js/carrossel.js) */
+  .produto-card__fotos {
+    position: relative;
+    display: flex;
+    width: 100%;
+    height: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+  .produto-card__fotos::-webkit-scrollbar {
+    display: none;
+  }
+  .produto-card__fotos > a {
+    display: grid;
+    flex: 0 0 100%;
+    place-items: center;
+    scroll-snap-align: center;
+  }
+  /* As setas só aparecem com JS; sem ele, dá para arrastar */
+  .carrossel-seta {
+    position: absolute;
+    top: 50%;
+    z-index: 10;
+    display: none;
+    height: 1.75rem;
+    width: 1.75rem;
+    translate: 0 -50%;
+    place-items: center;
+    border-radius: 9999px;
+    border: 2px solid var(--color-marinho);
+    background-color: #fff;
+    color: var(--color-marinho);
+    opacity: 0.85;
+    cursor: pointer;
+  }
+  .carrossel-seta:hover,
+  .carrossel-seta:focus-visible {
+    opacity: 1;
+    background-color: var(--color-azul-50);
+  }
+  @media (scripting: enabled) {
+    .carrossel-seta {
+      display: grid;
+    }
+  }
+  .carrossel-pontos {
+    position: absolute;
+    bottom: 0.5rem;
+    left: 50%;
+    z-index: 10;
+    display: flex;
+    gap: 0.3rem;
+    translate: -50% 0;
+  }
+  .carrossel-pontos > span {
+    height: 0.4rem;
+    width: 0.4rem;
+    border-radius: 9999px;
+    background-color: var(--color-marinho-200);
+  }
+  .carrossel-pontos > span[aria-current='true'] {
+    background-color: var(--color-marinho);
+  }
   .produto-card__blob {
     position: absolute;
     inset: 1.5rem;
