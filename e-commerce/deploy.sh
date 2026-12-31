@@ -12,7 +12,7 @@
 # que já está no servidor continua valendo. A versão anterior fica em .env.anterior.
 set -euo pipefail
 
-SERVIDOR="${SERVIDOR:-ubuntu@18.231.248.90}"
+SERVIDOR="${SERVIDOR:-ubuntu@18.229.4.25}"
 CHAVE="${CHAVE:-$HOME/.ssh/LipeShow.pem}"
 OPCOES_SSH=(-i "$CHAVE" -o BatchMode=yes -o StrictHostKeyChecking=yes)
 SSH=(ssh "${OPCOES_SSH[@]}" "$SERVIDOR")
@@ -53,7 +53,9 @@ docker build -q -t e-commerce-server:latest . >/dev/null
 echo "2/6  Enviando para $SERVIDOR..."
 docker save e-commerce-server:latest | gzip -1 | "${SSH[@]}" 'gunzip | sudo docker load' >/dev/null
 scp -q "${OPCOES_SSH[@]}" compose.servidor.yaml "$SERVIDOR:lipeshow/compose.yaml"
-scp -q "${OPCOES_SSH[@]}" nginx.conf "$SERVIDOR:lipeshow/nginx.conf"
+# Produção usa o nginx com HTTPS; o nginx.conf do repositório é o do Docker local
+"${SSH[@]}" 'mkdir -p ~/lipeshow/certbot/www'
+scp -q "${OPCOES_SSH[@]}" nginx.servidor.conf "$SERVIDOR:lipeshow/nginx.conf"
 
 echo "3/6  Backup do banco (~/backups, últimos $BACKUPS_MANTIDOS)..."
 "${SSH[@]}" "mkdir -p ~/backups
@@ -78,12 +80,15 @@ fi
 
 echo "4/6  Reiniciando..."
 "${SSH[@]}" 'cd ~/lipeshow && sudo docker compose up -d --remove-orphans >/dev/null 2>&1 && sudo docker image prune -f >/dev/null'
+# O compose não recria o nginx quando só o nginx.conf muda: recarrega se a config for válida
+"${SSH[@]}" 'sudo docker exec nginx_proxy nginx -t >/dev/null 2>&1 && sudo docker exec nginx_proxy nginx -s reload >/dev/null' ||
+  echo "     AVISO: o nginx não aceitou a configuração nova (sudo docker exec nginx_proxy nginx -t)" >&2
 
 echo "5/6  Migrations..."
 "${SSH[@]}" 'sudo docker exec adonis_server node ace migration:run --force'
 
 echo "6/6  Conferindo o site..."
-URL="http://${SERVIDOR#*@}/"
+URL="https://${SERVIDOR#*@}/"
 if ! curl -fsS -o /dev/null --retry 10 --retry-delay 3 --retry-all-errors "$URL"; then
   echo "O site não respondeu em $URL. Últimos logs:" >&2
   "${SSH[@]}" 'sudo docker logs --tail 40 adonis_server' >&2 || true

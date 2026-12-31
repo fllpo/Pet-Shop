@@ -7,7 +7,7 @@
 #
 # Segredos necessários (Settings > Environments > production):
 #   SSH_PRIVATE_KEY  conteúdo do LipeShow.pem
-#   SSH_HOST         IP ou domínio do servidor (ex.: 18.231.248.90)
+#   SSH_HOST         IP ou domínio do servidor (ex.: 18.229.4.25)
 #   SSH_KNOWN_HOSTS  linha do servidor no known_hosts (ssh-keyscan -t ed25519 <ip>)
 # Opcional:
 #   ENV_PRODUCAO     conteúdo inteiro do .env de produção. Se existir, substitui
