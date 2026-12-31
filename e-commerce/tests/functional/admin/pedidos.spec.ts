@@ -68,3 +68,48 @@ test.group('Painel - pedidos', (group) => {
     messages.assertNoneSent()
   })
 })
+
+test.group('Painel - mensagens de WhatsApp do pedido', (group) => {
+  usarBancoDeTeste(group)
+
+  test('mostra a mensagem do status atual, com a chave Pix enquanto não pagou', async ({
+    client,
+    assert,
+  }) => {
+    const admin = await criarUsuario({ isAdmin: true })
+    const cliente = await criarUsuario({ nome: 'Joana Teste' })
+    const produto = await criarProduto({ nome: 'Ração Zap' })
+    const pedido = await pedidos.criar(
+      cliente.id,
+      [{ variacaoId: produto.variacoes[0].id, quantidade: 2 }],
+      { tipoEntrega: 'retirada', formaPagamento: 'pix' }
+    )
+
+    const pagina = await client.get(`/admin/pedidos/${pedido.id}`).loginAs(admin)
+    const html = pagina.text()
+    assert.include(html, 'data-mensagens-whatsapp')
+    assert.include(html, 'Enviar: Aguardando pagamento')
+    assert.include(html, 'https://wa.me/5521900000000?text=')
+    assert.include(html, 'Olá, Joana!')
+    assert.include(html, '2x Ração Zap')
+    // Retirada: tem "Pronto para retirada" e não tem "Saiu para entrega"
+    assert.include(html, 'link-sutil">Pronto para retirada<')
+    assert.notInclude(html, 'link-sutil">Saiu para entrega<')
+  })
+
+  test('cliente sem telefone: sem mensagens', async ({ client, assert }) => {
+    const admin = await criarUsuario({ isAdmin: true })
+    const cliente = await criarUsuario()
+    cliente.telefone = null
+    await cliente.save()
+    const produto = await criarProduto()
+    const pedido = await pedidos.criar(
+      cliente.id,
+      [{ variacaoId: produto.variacoes[0].id, quantidade: 1 }],
+      { tipoEntrega: 'retirada', formaPagamento: 'pix' }
+    )
+    const pagina = await client.get(`/admin/pedidos/${pedido.id}`).loginAs(admin)
+    assert.notInclude(pagina.text(), 'data-mensagens-whatsapp')
+    assert.include(pagina.text(), 'Sem telefone cadastrado')
+  })
+})

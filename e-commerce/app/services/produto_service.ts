@@ -215,6 +215,18 @@ export class ProdutoService {
     })
   }
 
+  /**
+   * Busca da loja em todos os produtos, visíveis ou não, com as variações
+   * (venda no balcão: o que está escondido no site também está na prateleira).
+   */
+  async buscarTodos(texto: string, limite = 15) {
+    const query = Produto.query().select('produtos.*').preload('variacoes')
+    const busca = this.aplicarBusca(query, texto)
+    if (!busca) return []
+    busca.ordenar()
+    return query.orderBy('produtos.ativo', 'desc').orderBy('produtos.nome').limit(limite)
+  }
+
   /** Produtos visíveis na loja, na ordem dos ids (ex.: favoritos) */
   async porIds(ids: string[]) {
     if (!ids.length) return []

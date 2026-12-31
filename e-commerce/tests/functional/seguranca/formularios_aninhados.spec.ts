@@ -51,6 +51,17 @@ test.group('HTML | nenhum formulário dentro de outro', (group) => {
       ['novo produto', () => client.get('/admin/produtos/novo').loginAs(admin)],
       ['lista do painel', () => client.get('/admin/produtos').loginAs(admin)],
       ['pedido no painel', () => client.get(`/admin/pedidos/${pedido.id}`).loginAs(admin)],
+      [
+        'venda no balcão',
+        () =>
+          client
+            .get('/admin/balcao')
+            .qs({ q: 'Produto Teste' })
+            .withSession({
+              balcao_v1: [{ variacaoId: simples.variacoes[0].id, quantidade: 1, preco: null }],
+            })
+            .loginAs(admin),
+      ],
       ['início', () => client.get('/').loginAs(cliente)],
       ['catálogo', () => client.get('/produtos').loginAs(cliente)],
       ['produto', () => client.get(`/produtos/${simples.slug}`).loginAs(cliente)],

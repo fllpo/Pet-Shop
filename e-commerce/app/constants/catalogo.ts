@@ -100,6 +100,17 @@ export function pagamentoAceitaEntrega(forma: FormaPagamento, entrega: TipoEntre
   return (FORMAS_PAGAMENTO[forma].entregas as readonly TipoEntrega[]).includes(entrega)
 }
 
+/** Formas de pagamento da venda no balcão (/admin/balcao) */
+export const FORMAS_BALCAO = {
+  dinheiro: { nome: 'Dinheiro' },
+  pix: { nome: 'Pix' },
+  debito: { nome: 'Débito' },
+  credito: { nome: 'Crédito' },
+} as const
+
+export type FormaBalcao = keyof typeof FORMAS_BALCAO
+export const FORMAS_BALCAO_SLUGS = Object.keys(FORMAS_BALCAO) as FormaBalcao[]
+
 /** Quantidade máxima de um mesmo item no carrinho */
 export const QUANTIDADE_MAXIMA_ITEM = 99
 

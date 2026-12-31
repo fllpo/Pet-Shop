@@ -13,6 +13,7 @@ import env from '#start/env'
 import { brl, dataCurta, linkWhatsapp } from '#utils/formatacao'
 import {
   ETAPAS_PEDIDO,
+  FORMAS_BALCAO,
   FORMAS_PAGAMENTO,
   PETS,
   STATUS_PEDIDO,
@@ -32,6 +33,7 @@ edge.global('STATUS_PEDIDO', STATUS_PEDIDO)
 edge.global('ETAPAS_PEDIDO', ETAPAS_PEDIDO)
 edge.global('TIPOS_ENTREGA', TIPOS_ENTREGA)
 edge.global('FORMAS_PAGAMENTO', FORMAS_PAGAMENTO)
+edge.global('FORMAS_BALCAO', FORMAS_BALCAO)
 edge.global('anoAtual', () => new Date().getFullYear())
 
 /** JSON seguro para <script type="application/json"> (evita fechar a tag) */

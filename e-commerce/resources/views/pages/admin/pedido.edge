@@ -69,9 +69,33 @@
         <p class="font-semibold">{{ pedido.usuario?.nome }}</p>
         <p class="text-sm text-marinho-500">{{ pedido.usuario?.email }}</p>
         @if(pedido.usuario?.telefone)
-          <a href="{{ linkWhatsapp(pedido.usuario.telefone, `Olá, ${pedido.usuario.primeiroNome}! Aqui é do ${loja.nome}, sobre o pedido #${pedido.numero}.`) }}" class="btn btn-ghost btn-sm mt-2">{{{ icone('i-chat', 'h-4 w-4') }}} {{ pedido.usuario.telefone }}</a>
+          <a href="{{ linkWhatsapp(pedido.usuario.telefone, `Olá, ${pedido.usuario.primeiroNome}! Aqui é do ${loja.nome}, sobre o pedido #${pedido.numero}.`) }}" target="_blank" rel="noopener" class="btn btn-ghost btn-sm mt-2">{{{ icone('i-chat', 'h-4 w-4') }}} {{ pedido.usuario.telefone }}</a>
+        @else
+          <p class="text-sm text-marinho-500">Sem telefone cadastrado: não dá para mandar mensagem pelo WhatsApp.</p>
         @end
       </section>
+      {{-- Mensagens prontas (app/utils/mensagens_whatsapp.ts): a do status atual primeiro --}}
+      @if(mensagens.length)
+        @let(principal = mensagens[0])
+        <section class="card space-y-3 p-5" data-mensagens-whatsapp>
+          <h2 class="text-lg">Mensagem no WhatsApp</h2>
+          <p class="text-sm text-marinho-500">Abre a conversa com o cliente com o texto pronto. É só conferir e enviar.</p>
+          @if(principal.atual)
+            <p class="whitespace-pre-line rounded-xl bg-azul-50 p-3 text-sm">{{ principal.texto }}</p>
+            <a href="{{ principal.link }}" target="_blank" rel="noopener" class="btn btn-accent w-full">{{{ icone('i-chat', 'h-4 w-4') }}} Enviar: {{ principal.titulo }}</a>
+          @end
+          <details class="text-sm" {{ principal.atual ? '' : 'open' }}>
+            <summary class="cursor-pointer font-semibold">{{ principal.atual ? 'Outras mensagens' : 'Mensagens' }}</summary>
+            <ul class="mt-2 space-y-1">
+              @each(mensagem in mensagens)
+                @if(!mensagem.atual)
+                  <li><a href="{{ mensagem.link }}" target="_blank" rel="noopener" class="link-sutil">{{ mensagem.titulo }}</a></li>
+                @end
+              @end
+            </ul>
+          </details>
+        </section>
+      @end
       <section class="card space-y-2 p-5">
         <h2 class="text-lg">{{ pedido.entregaNome }}</h2>
         @if(pedido.entregaNoDiaSeguinte)

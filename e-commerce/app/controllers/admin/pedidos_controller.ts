@@ -4,6 +4,7 @@ import { PedidoService, ErroPedido } from '#services/pedido_service'
 import { EmailService } from '#services/email_service'
 import { atualizarStatusValidator } from '#validators/pedido'
 import { filtrosPedidosAdminValidator } from '#validators/catalogo'
+import { mensagensWhatsapp } from '#utils/mensagens_whatsapp'
 
 export default class AdminPedidosController {
   private pedidos = new PedidoService()
@@ -34,7 +35,7 @@ export default class AdminPedidosController {
   async show({ params, view, response }: HttpContext) {
     const pedido = await this.pedidos.buscarParaAdmin(params.id)
     if (!pedido) return response.status(404).send(await view.render('pages/errors/not_found'))
-    return view.render('pages/admin/pedido', { pedido })
+    return view.render('pages/admin/pedido', { pedido, mensagens: mensagensWhatsapp(pedido) })
   }
 
   async update({ params, request, session, response, view }: HttpContext) {

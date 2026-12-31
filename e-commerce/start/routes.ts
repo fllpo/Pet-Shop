@@ -32,6 +32,7 @@ const LembretesController = () => import('#controllers/loja/lembretes_controller
 const FavoritosController = () => import('#controllers/conta/favoritos_controller')
 const AdminImagensController = () => import('#controllers/admin/imagens_controller')
 const AdminPostsController = () => import('#controllers/admin/posts_controller')
+const AdminBalcaoController = () => import('#controllers/admin/balcao_controller')
 
 const uuid = router.matchers.uuid()
 
@@ -189,6 +190,25 @@ router
     router
       .delete('/produtos/:id', [AdminProdutosController, 'destroy'])
       .as('produtos.destroy')
+      .where('id', uuid)
+
+    // Venda no balcão: dá baixa no estoque do site
+    router.get('/balcao', [AdminBalcaoController, 'index']).as('balcao.index')
+    router.post('/balcao/buscar', [AdminBalcaoController, 'buscar']).as('balcao.buscar')
+    router.post('/balcao/itens', [AdminBalcaoController, 'adicionar']).as('balcao.adicionar')
+    router
+      .put('/balcao/itens/:variacaoId', [AdminBalcaoController, 'alterar'])
+      .as('balcao.alterar')
+      .where('variacaoId', uuid)
+    router
+      .delete('/balcao/itens/:variacaoId', [AdminBalcaoController, 'remover'])
+      .as('balcao.remover')
+      .where('variacaoId', uuid)
+    router.post('/balcao/limpar', [AdminBalcaoController, 'limpar']).as('balcao.limpar')
+    router.post('/balcao/vendas', [AdminBalcaoController, 'registrar']).as('balcao.registrar')
+    router
+      .post('/balcao/vendas/:id/cancelar', [AdminBalcaoController, 'cancelar'])
+      .as('balcao.cancelar')
       .where('id', uuid)
 
     router.get('/relatorios', [AdminRelatoriosController, 'index']).as('relatorios.index')
